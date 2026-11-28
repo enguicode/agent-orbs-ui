@@ -206,8 +206,8 @@
   #mv[hidden] { display: none; }
   .mv-stage { position: absolute; inset: 0; overflow: hidden; }
   #mvFrame { position: absolute; top: 0; left: 0; width: 412px; height: 915px; border: 0; transform-origin: 0 0; }
-  /* one pill on the left edge: ‹ previous, number, › next */
-  .mv-tab { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 38px; display: flex; flex-direction: column; align-items: center; border-radius: 0 16px 16px 0; border: 1px solid var(--border); border-left: 0; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); }
+  /* one pill on the right edge (thumb side): ‹ previous, number, › next; drag it up or down */
+  .mv-tab { position: absolute; right: 0; top: 0; width: 38px; display: flex; flex-direction: column; align-items: center; border-radius: 16px 0 0 16px; border: 1px solid var(--border); border-right: 0; touch-action: none; cursor: grab; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); }
   .mv-tab button { width: 100%; height: 46px; background: none; border: 0; color: var(--text); font-size: 20px; touch-action: manipulation; }
   .mv-tab span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--sub); }
 </style>
@@ -220,7 +220,7 @@
         <div class="mono" style="color:var(--mint)">AGENT ORBS UI · CARAS POLY-ORB</div>
         <h1>30 propuestas ultra futuristas</h1>
       </div>
-      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; las pestañas ‹ › de la izquierda pasan de diseño y «atrás» vuelve a la lista.</span></p>
+      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña ‹ › de la derecha pasa de diseño (arrástrala para subirla o bajarla) y «atrás» vuelve a la lista.</span></p>
       <div class="filter-pills" id="filterPills">
         <button class="f-btn active" data-g="all">TODAS (30)</button>
         <button class="f-btn" data-g="t1">TANDA 1</button>
@@ -416,6 +416,7 @@ function renderViewer() {
   if (f.dataset.src !== src) { f.dataset.src = src; f.contentWindow.location.replace(src); }
   document.getElementById('mvNum').textContent = item.name.slice(0, 2);
   fitViewer();
+  placeTab();
 }
 function goViewer(file, screen) { history.replaceState(null, '', '#' + file + ':' + screen); renderViewer(); }
 function stepViewer(dir) {
@@ -423,7 +424,27 @@ function stepViewer(dir) {
   const idx = list.findIndex(x => x.file === v.file);
   goViewer(list[(Math.max(idx, 0) + dir + list.length) % list.length].file, 'home');
 }
-// the left tabs step through the designs; the phone's back button returns to the list
+// the tab steps through the designs; the phone's back button returns to the list
+const tab = document.querySelector('.mv-tab');
+function placeTab(y) {
+  const max = window.innerHeight - tab.offsetHeight - 8;
+  // default: low on the right, where the thumb is, above the mocks' message boxes
+  y = y ?? Number(localStorage.getItem('mvTabY') || max - 110);
+  tab.style.top = Math.max(8, Math.min(max, y)) + 'px';
+}
+let drag = null;
+tab.addEventListener('pointerdown', e => { drag = { y0: e.clientY, top0: tab.offsetTop, moved: false }; tab.setPointerCapture(e.pointerId); });
+tab.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dy = e.clientY - drag.y0;
+  if (Math.abs(dy) > 6) drag.moved = true;
+  if (drag.moved) placeTab(drag.top0 + dy);
+});
+tab.addEventListener('pointerup', () => {
+  if (drag?.moved) { localStorage.setItem('mvTabY', tab.offsetTop); tab.addEventListener('click', e => e.stopPropagation(), { capture: true, once: true }); }
+  drag = null;
+});
+window.addEventListener('resize', () => placeTab());
 document.getElementById('mvPrev').onclick = () => stepViewer(-1);
 document.getElementById('mvNext').onclick = () => stepViewer(1);
 window.addEventListener('hashchange', () => { renderViewer(); renderList(); });
