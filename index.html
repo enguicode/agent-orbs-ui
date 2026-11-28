@@ -206,9 +206,11 @@
   #mv[hidden] { display: none; }
   .mv-stage { position: absolute; inset: 0; overflow: hidden; }
   #mvFrame { position: absolute; top: 0; left: 0; width: 412px; height: 915px; border: 0; transform-origin: 0 0; }
-  #mvNext { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 38px; height: 72px; border-radius: 0 14px 14px 0; border: 1px solid var(--border); border-left: 0; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: manipulation; }
-  #mvNext b { font-size: 18px; line-height: 1; }
-  #mvNext span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--sub); }
+  .mv-tab { position: absolute; left: 0; top: 50%; width: 38px; height: 72px; border-radius: 0 14px 14px 0; border: 1px solid var(--border); border-left: 0; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: manipulation; }
+  #mvPrev { transform: translateY(calc(-100% - 6px)); }
+  #mvNext { transform: translateY(6px); }
+  .mv-tab b { font-size: 18px; line-height: 1; }
+  .mv-tab span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--sub); }
 </style>
 </head>
 <body>
@@ -219,7 +221,7 @@
         <div class="mono" style="color:var(--mint)">AGENT ORBS UI · CARAS POLY-ORB</div>
         <h1>30 propuestas ultra futuristas</h1>
       </div>
-      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña › de la izquierda pasa a la siguiente y «atrás» vuelve a la lista.</span></p>
+      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; las pestañas ‹ › de la izquierda pasan de diseño y «atrás» vuelve a la lista.</span></p>
       <div class="filter-pills" id="filterPills">
         <button class="f-btn active" data-g="all">TODAS (30)</button>
         <button class="f-btn" data-g="t1">TANDA 1</button>
@@ -257,7 +259,8 @@
 
 <div id="mv" hidden>
   <div class="mv-stage" id="mvStage"><iframe id="mvFrame" title="Diseño"></iframe></div>
-  <button id="mvNext" aria-label="Siguiente diseño"><b>›</b><span id="mvNum"></span></button>
+  <button class="mv-tab" id="mvPrev" aria-label="Diseño anterior"><b>‹</b></button>
+  <button class="mv-tab" id="mvNext" aria-label="Siguiente diseño"><b>›</b><span id="mvNum"></span></button>
 </div>
 <script>
 const CATALOG = [
@@ -422,7 +425,8 @@ function stepViewer(dir) {
   const idx = list.findIndex(x => x.file === v.file);
   goViewer(list[(Math.max(idx, 0) + dir + list.length) % list.length].file, 'home');
 }
-// the left tab steps through the designs; the phone's back button returns to the list
+// the left tabs step through the designs; the phone's back button returns to the list
+document.getElementById('mvPrev').onclick = () => stepViewer(-1);
 document.getElementById('mvNext').onclick = () => stepViewer(1);
 window.addEventListener('hashchange', () => { renderViewer(); renderList(); });
 window.addEventListener('resize', () => { if (!document.getElementById('mv').hidden) fitViewer(); });
