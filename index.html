@@ -200,6 +200,19 @@
     box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78);
     display: block;
   }
+
+  /* phone viewer: one design full screen, bottom bar to move between designs */
+  #mv { position: fixed; inset: 0; z-index: 10; background: #000; display: flex; flex-direction: column; }
+  #mv[hidden] { display: none; }
+  .mv-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  #mvFrame { position: absolute; top: 0; left: 0; width: 412px; height: 915px; border: 0; transform-origin: 0 0; }
+  .mv-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); }
+  .mv-bar > button { flex: 0 0 48px; height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 18px; touch-action: manipulation; }
+  .mv-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  #mvName { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .mv-seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+  .mv-seg button { padding: 6px 14px; background: none; border: 0; color: var(--sub); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; touch-action: manipulation; }
+  .mv-seg button.on { background: var(--text); color: #07080d; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -210,7 +223,7 @@
         <div class="mono" style="color:var(--mint)">AGENT ORBS UI · CARAS POLY-ORB</div>
         <h1>30 propuestas ultra futuristas</h1>
       </div>
-      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para abrir su portada; «chat» abre la otra pantalla.</span></p>
+      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; abajo pasas a la siguiente o cambias entre portada y chat.</span></p>
       <div class="filter-pills" id="filterPills">
         <button class="f-btn active" data-g="all">TODAS (30)</button>
         <button class="f-btn" data-g="t1">TANDA 1</button>
@@ -246,6 +259,16 @@
   </main>
 </div>
 
+<div id="mv" hidden>
+  <div class="mv-stage" id="mvStage"><iframe id="mvFrame" title="Diseño"></iframe></div>
+  <nav class="mv-bar">
+    <button id="mvList" aria-label="Lista">☰</button>
+    <button id="mvPrev" aria-label="Anterior">◀</button>
+    <div class="mv-mid"><span id="mvName"></span>
+      <div class="mv-seg"><button data-s="home">PORTADA</button><button data-s="chat">CHAT</button></div></div>
+    <button id="mvNext" aria-label="Siguiente">▶</button>
+  </nav>
+</div>
 <script>
 const CATALOG = [
   { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'01-solar.html', name:'01 · Sistema solar', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
@@ -301,7 +324,7 @@ function renderList() {
     html += `<button class="item-btn ${item.file === activeFile ? 'active' : ''}" style="--swatch:${item.color}" data-file="${item.file}" onclick="selectFile('${item.file}')">
       <div class="it-row">
         <span class="it-name"><i class="dot" style="background:${item.color}"></i>${item.name}</span>
-        <a class="mono it-tag" href="${item.file}#chat" onclick="event.stopPropagation()">CHAT ↗</a>
+        <span class="mono it-tag">${item.tag}</span>
       </div>
     </button>`;
   }
@@ -317,7 +340,7 @@ function renderList() {
 const isPhone = matchMedia('(max-width: 860px)');
 
 function selectFile(file) {
-  if (isPhone.matches) { location.href = file + '#home'; return; }
+  if (isPhone.matches) { openedHere = true; location.hash = file + ':home'; return; }
   activeFile = file;
   document.getElementById('frame').src = file + '#home';
   document.getElementById('frameChat').src = file + '#chat';
@@ -375,6 +398,50 @@ window.addEventListener('resize', applyScale);
 
 renderList();
 applyScale();
+
+// Phone viewer state lives in the URL hash (#05-mission.html:chat) so the back button and shared links work.
+let openedHere = false;
+function viewerState() {
+  const [file, screen] = decodeURIComponent(location.hash.slice(1)).split(':');
+  return CATALOG.some(x => x.file === file) ? { file, screen: screen === 'chat' ? 'chat' : 'home' } : null;
+}
+function fitViewer() {
+  const st = document.getElementById('mvStage'), f = document.getElementById('mvFrame');
+  const s = Math.min(st.clientWidth / 412, st.clientHeight / 915);
+  f.style.transform = `translate(${(st.clientWidth - 412 * s) / 2}px, ${(st.clientHeight - 915 * s) / 2}px) scale(${s})`;
+}
+function renderViewer() {
+  const v = isPhone.matches && viewerState(), mv = document.getElementById('mv');
+  mv.hidden = !v;
+  document.body.style.overflow = v ? 'hidden' : '';
+  if (!v) return;
+  activeFile = v.file;
+  const item = CATALOG.find(x => x.file === v.file), list = filteredList();
+  // the query forces a full load (the mocks read the hash only on load); location.replace keeps the
+  // iframe out of the history, so the back button and ☰ leave the viewer instead of paging the iframe
+  const f = document.getElementById('mvFrame'), src = `${v.file}?${v.screen}#${v.screen}`;
+  if (f.dataset.src !== src) { f.dataset.src = src; f.contentWindow.location.replace(src); }
+  document.getElementById('mvName').textContent = `${item.name} · ${list.findIndex(x => x.file === v.file) + 1}/${list.length}`;
+  document.querySelectorAll('.mv-seg button').forEach(b => b.classList.toggle('on', b.dataset.s === v.screen));
+  fitViewer();
+}
+function goViewer(file, screen) { history.replaceState(null, '', '#' + file + ':' + screen); renderViewer(); }
+function stepViewer(dir) {
+  const v = viewerState(), list = filteredList().length ? filteredList() : CATALOG;
+  const idx = list.findIndex(x => x.file === v.file);
+  goViewer(list[(Math.max(idx, 0) + dir + list.length) % list.length].file, v.screen);
+}
+document.getElementById('mvPrev').onclick = () => stepViewer(-1);
+document.getElementById('mvNext').onclick = () => stepViewer(1);
+document.querySelectorAll('.mv-seg button').forEach(b => b.onclick = () => goViewer(viewerState().file, b.dataset.s));
+document.getElementById('mvList').onclick = () => {
+  if (openedHere) history.back();
+  else { history.replaceState(null, '', location.pathname); renderViewer(); }
+  renderList();
+};
+window.addEventListener('hashchange', () => { renderViewer(); renderList(); });
+window.addEventListener('resize', () => { if (!document.getElementById('mv').hidden) fitViewer(); });
+renderViewer();
 </script>
 </body>
 </html>
