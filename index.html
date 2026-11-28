@@ -204,10 +204,12 @@
   /* phone viewer: one design full screen, bottom bar to move between designs */
   #mv { position: fixed; inset: 0; z-index: 10; background: #000; display: flex; flex-direction: column; }
   #mv[hidden] { display: none; }
-  .mv-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  .mv-stage { position: absolute; inset: 0; overflow: hidden; }
   #mvFrame { position: absolute; top: 0; left: 0; width: 412px; height: 915px; border: 0; transform-origin: 0 0; }
-  .mv-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); }
+  .mv-bar { position: absolute; left: 0; right: 0; bottom: 0; transition: transform .25s ease, opacity .25s; display: flex; align-items: center; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); }
   .mv-bar > button { flex: 0 0 48px; height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 18px; touch-action: manipulation; }
+  .mv-bar.off { transform: translateY(100%); opacity: 0; pointer-events: none; }
+  #mvHandle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 34px; height: 64px; border-radius: 14px 0 0 14px; border: 1px solid var(--border); border-right: 0; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); color: var(--text); font-size: 16px; touch-action: manipulation; }
   .mv-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
   #mvName { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .mv-seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
@@ -261,8 +263,9 @@
 
 <div id="mv" hidden>
   <div class="mv-stage" id="mvStage"><iframe id="mvFrame" title="Diseño"></iframe></div>
-  <nav class="mv-bar">
-    <button id="mvList" aria-label="Lista">☰</button>
+  <button id="mvHandle" aria-label="Mostrar controles">⋮</button>
+  <nav class="mv-bar" id="mvBar">
+    <button id="mvList" aria-label="Lista">≡</button>
     <button id="mvPrev" aria-label="Anterior">◀</button>
     <div class="mv-mid"><span id="mvName"></span>
       <div class="mv-seg"><button data-s="home">PORTADA</button><button data-s="chat">CHAT</button></div></div>
@@ -405,11 +408,26 @@ function viewerState() {
   const [file, screen] = decodeURIComponent(location.hash.slice(1)).split(':');
   return CATALOG.some(x => x.file === file) ? { file, screen: screen === 'chat' ? 'chat' : 'home' } : null;
 }
+// Fill the screen: the mock keeps its 412 px width and takes the phone's height (at least 780 px,
+// below that the layouts start to overlap, so very short screens get thin side bars instead).
 function fitViewer() {
   const st = document.getElementById('mvStage'), f = document.getElementById('mvFrame');
-  const s = Math.min(st.clientWidth / 412, st.clientHeight / 915);
-  f.style.transform = `translate(${(st.clientWidth - 412 * s) / 2}px, ${(st.clientHeight - 915 * s) / 2}px) scale(${s})`;
+  const W = st.clientWidth, H = st.clientHeight, s = Math.min(W / 412, H / 780);
+  f.style.height = `${H / s}px`;
+  f.style.transform = `translateX(${(W - 412 * s) / 2}px) scale(${s})`;
 }
+// The bar floats over the mock and hides itself; the edge tab brings it back.
+let barTimer;
+function showBar() {
+  document.getElementById('mvBar').classList.remove('off');
+  clearTimeout(barTimer);
+  barTimer = setTimeout(() => document.getElementById('mvBar').classList.add('off'), 3500);
+}
+document.getElementById('mvHandle').onclick = () => {
+  const bar = document.getElementById('mvBar');
+  if (bar.classList.contains('off')) showBar(); else { clearTimeout(barTimer); bar.classList.add('off'); }
+};
+document.getElementById('mvBar').addEventListener('pointerdown', showBar);
 function renderViewer() {
   const v = isPhone.matches && viewerState(), mv = document.getElementById('mv');
   mv.hidden = !v;
@@ -424,6 +442,7 @@ function renderViewer() {
   document.getElementById('mvName').textContent = `${item.name} · ${list.findIndex(x => x.file === v.file) + 1}/${list.length}`;
   document.querySelectorAll('.mv-seg button').forEach(b => b.classList.toggle('on', b.dataset.s === v.screen));
   fitViewer();
+  showBar();
 }
 function goViewer(file, screen) { history.replaceState(null, '', '#' + file + ':' + screen); renderViewer(); }
 function stepViewer(dir) {
