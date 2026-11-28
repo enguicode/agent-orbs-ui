@@ -1,0 +1,33 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>16 Panal</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap');
+body{background:#0d0a04;color:#fff4dc;font-family:'Chakra Petch',sans-serif}
+.hd{padding:22px 18px 0;font-weight:700;font-size:24px}.hd small{display:block;font-weight:400;font-size:13px;color:#a8925f}
+.hex{position:absolute;width:170px;height:196px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ffb80014;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:12px}
+.hex::before{content:"";position:absolute;inset:0;clip-path:inherit;background:linear-gradient(#ffb800,#ffb80033);z-index:-1}
+.hex .in{position:absolute;inset:2px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#140f06;z-index:-1}
+.hex b{font-size:14px}.hex.hot .in{background:radial-gradient(#3a2a08,#140f06)}
+.hex.red::before{background:linear-gradient(#ff6b85,#ff6b8533)}
+.hex.dim{opacity:.45}.hex.plus{color:#ffb800;font-size:40px}
+.ask{position:absolute;left:16px;right:16px;bottom:22px;padding:14px;background:#ffb80014;border:1px solid #ffb80066;font-size:15px;line-height:1.35}
+.ask b{color:#ffb800}
+.ch .m{margin:0 16px 12px;padding:12px 14px;font-size:15px;line-height:1.36;background:#1a1408;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.ch .me{background:#2a200a;margin-left:60px}.ch .q{background:#ffb80022;color:#fff}
+</style></head><body>
+<section data-screen="home"><div class="hd">Panal<small>Una celda por agente · brillan las que te esperan</small></div>
+ <div class="hex hot" style="left:120px;top:110px"><div class="in"></div><canvas data-orb="a3f19c02" data-mood="waiting" style="width:110px;height:110px"></canvas><b style="color:#ffb800">Portada</b>te pregunta</div>
+ <div class="hex red" style="left:30px;top:262px"><div class="in"></div><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:100px;height:100px"></canvas><b style="color:#ff6b85">Versión</b>bloqueado</div>
+ <div class="hex" style="left:210px;top:262px"><div class="in"></div><canvas data-orb="c91d0a77" data-mood="working" style="width:100px;height:100px"></canvas><b>agent-orbs</b>trabajando</div>
+ <div class="hex" style="left:120px;top:414px"><div class="in"></div><canvas data-orb="4e8b2f10" data-mood="working" style="width:100px;height:100px"></canvas><b>Consultas</b>9 de 14</div>
+ <div class="hex dim" style="left:-60px;top:414px"><div class="in"></div><canvas data-orb="e05a6c3b" data-mood="resting" style="width:80px;height:80px"></canvas><b>Copia</b></div>
+ <div class="hex plus" style="left:300px;top:414px"><div class="in"></div>+</div>
+ <div class="hex dim" style="left:30px;top:566px"><div class="in"></div><canvas data-orb="1d77f9e8" data-mood="resting" style="width:80px;height:80px"></canvas><b>Portal</b></div>
+ <div class="ask"><b>Portada:</b> ¿contraste alto o acabado suave?</div>
+</section>
+<section data-screen="chat" class="ch">
+ <div class="hex hot" style="left:121px;top:14px"><div class="in"></div><canvas data-orb="a3f19c02" data-mood="waiting" style="width:130px;height:130px"></canvas><b style="color:#ffb800">Portada</b></div>
+ <div style="position:absolute;top:240px;left:0;right:0">
+ <div class="m me">La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="m">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+ <div class="m q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div></div>
+ <div style="position:absolute;left:16px;right:16px;bottom:20px;padding:14px;border:1px solid #ffb80066;color:#a8925f">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

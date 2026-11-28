@@ -1,0 +1,34 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>17 Topografía</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap');
+body{background:#06100c;color:#d7f5e6;font-family:'IBM Plex Mono',monospace}
+.map{position:absolute;inset:0;background:
+ repeating-radial-gradient(circle at 30% 30%,transparent 0 22px,#3cffa61f 22px 23px),
+ repeating-radial-gradient(circle at 78% 52%,transparent 0 18px,#ff6b851a 18px 19px),
+ repeating-radial-gradient(circle at 40% 78%,transparent 0 26px,#3cffa614 26px 27px)}
+.p{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:11px}.p b{display:block;font-size:13px}
+.p .c{font-size:10px;color:#6fa58c}
+.hd{position:absolute;top:16px;left:16px;font-size:13px}.hd b{font-size:20px;display:block}
+.leg{position:absolute;top:16px;right:16px;text-align:right;font-size:11px;color:#6fa58c;line-height:1.5}
+.bar{position:absolute;left:12px;right:12px;bottom:18px;padding:12px;background:#06100cee;border:1px solid #3cffa655;font-size:13px;line-height:1.4}
+.bar b{color:#f4b84a}.bar .r{display:flex;gap:8px;margin-top:8px}.bar button{flex:1;padding:10px;border:1px solid #3cffa6;font-weight:600}.bar .go{background:#3cffa6;color:#06100c}
+.ch .m{margin:0 14px 12px;font-size:14px;line-height:1.45;padding-left:12px;border-left:1px dashed #3cffa666}
+.ch .m small{display:block;color:#6fa58c;font-size:11px}.ch .q{border-left:2px solid #f4b84a;color:#fff}
+</style></head><body>
+<section data-screen="home"><div class="map"></div>
+ <div class="hd"><b>Terreno</b>altura = lo que te necesitan</div>
+ <div class="leg">▲ cima: te espera<br>· valle: descansa</div>
+ <div class="p" style="left:124px;top:275px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:150px;height:150px"></canvas><b style="color:#f4b84a">Portada</b><span class="c">cota 920 · te pregunta</span></div>
+ <div class="p" style="left:320px;top:475px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:120px;height:120px"></canvas><b style="color:#ff6b85">Versión</b><span class="c">cota 870 · bloqueado</span></div>
+ <div class="p" style="left:165px;top:510px"><canvas data-orb="c91d0a77" data-mood="working" style="width:80px;height:80px"></canvas><b>agent-orbs</b><span class="c">cota 410</span></div>
+ <div class="p" style="left:290px;top:180px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:76px;height:76px"></canvas><b>Consultas</b><span class="c">cota 380</span></div>
+ <div class="p" style="left:80px;top:670px;opacity:.55"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:56px;height:56px"></canvas><b>Copia</b><span class="c">valle</span></div>
+ <div class="bar"><b>Portada</b> pregunta: ¿contraste alto o acabado suave?<div class="r"><button>Ver mapa</button><button class="go">Contestar</button></div></div>
+</section>
+<section data-screen="chat" class="ch"><div class="map" style="opacity:.6"></div>
+ <div style="position:relative;display:flex;align-items:center;gap:6px;padding:14px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:120px;height:120px"></canvas><div><b style="font-size:20px">Portada</b><div style="color:#f4b84a;font-size:12px">cota 920 · te espera</div></div></div>
+ <div style="position:relative">
+ <div class="m"><small>TÚ 22:02</small>La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="m"><small>PORTADA 22:04</small>La cabecera pierde contraste con poca luz.</div>
+ <div class="m q"><small style="color:#f4b84a">PREGUNTA 22:05</small>¿Contraste alto en la cabecera, o dejo el acabado suave?</div></div>
+ <div style="position:absolute;left:12px;right:12px;bottom:18px;padding:13px;border:1px solid #3cffa655;color:#6fa58c">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

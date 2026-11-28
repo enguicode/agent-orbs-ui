@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Orbs UI · 30 propuestas futuristas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080d;
+    --panel: #10121b;
+    --card: #151824;
+    --border: rgba(255, 255, 255, 0.11);
+    --text: #f4f5fa;
+    --sub: #949bb0;
+    --accent: #ffb84d;
+    --mint: #3ff0c4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    font-size: 9.5px;
+  }
+  .app {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    overflow: hidden;
+  }
+  @media (max-width: 860px) {
+    html, body { overflow: auto; height: auto; }
+    .app { height: auto; grid-template-columns: 1fr; overflow: visible; }
+    /* phone: the prototypes are phone-sized, so tapping opens them full screen instead of the preview stage */
+    .sidebar { height: auto; border-right: none; }
+    .stage, .desk-only { display: none; }
+    .mob-only { display: inline; }
+  }
+  @media (min-width: 861px) { .mob-only { display: none; } }
+
+  /* Left Catalog Sidebar */
+  .sidebar {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .sb-top {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .sb-top h1 { font-size: 19px; line-height: 1.15; }
+  .sb-top p { font-size: 12px; color: var(--sub); line-height: 1.38; }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .f-btn {
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--sub);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .f-btn.active {
+    background: var(--text);
+    color: #07080d;
+    border-color: var(--text);
+    font-weight: 600;
+  }
+
+  .list-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+  .group-head {
+    color: var(--accent);
+    font-size: 8.5px;
+    margin: 10px 0 3px 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .group-head:first-child { margin-top: 2px; }
+
+  .item-btn {
+    text-align: left;
+    padding: 10px 11px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid transparent;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: background 0.16s, border-color 0.16s;
+  }
+  .item-btn:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+  .item-btn.active {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: var(--swatch, var(--mint));
+    box-shadow: inset 3px 0 0 var(--swatch, var(--mint));
+  }
+  .it-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .it-name { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .it-tag { font-size: 8px; color: var(--sub); }
+  .it-desc { font-size: 11px; color: var(--sub); line-height: 1.3; }
+
+  /* Right Preview Stage */
+  .stage {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 14px 20px 18px;
+    background: radial-gradient(ellipse 80% 60% at 50% 25%, #121526 0%, #07080d 72%);
+    overflow: hidden;
+  }
+  .stage-bar {
+    width: 100%;
+    max-width: 864px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .st-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .st-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .ctrl-btn {
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .ctrl-btn:hover { border-color: rgba(255, 255, 255, 0.32); }
+
+  .frame-viewport {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+  }
+  .frame-scaler {
+    width: 864px;
+    height: 945px;
+    display: flex;
+    gap: 40px;
+    transform-origin: center center;
+    flex-shrink: 0;
+  }
+  figure { margin: 0; }
+  figcaption { color: var(--sub); margin: 0 0 10px 6px; font-size: 11px; }
+  .preview-frame {
+    width: 412px;
+    height: 915px;
+    border: none;
+    border-radius: 42px;
+    background: #000;
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78);
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-top">
+      <div>
+        <div class="mono" style="color:var(--mint)">AGENT ORBS UI · CARAS POLY-ORB</div>
+        <h1>30 propuestas ultra futuristas</h1>
+      </div>
+      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para abrir su portada; «chat» abre la otra pantalla.</span></p>
+      <div class="filter-pills" id="filterPills">
+        <button class="f-btn active" data-g="all">TODAS (30)</button>
+        <button class="f-btn" data-g="t1">TANDA 1</button>
+        <button class="f-btn" data-g="t2">TANDA 2</button>
+        <button class="f-btn" data-g="t3">TANDA 3</button>
+        <button class="f-btn" data-g="t4">TANDA 4</button>
+        <button class="f-btn" data-g="t5">TANDA 5</button>
+        <button class="f-btn" data-g="t6">TANDA 6</button>
+      </div>
+    </div>
+    <div class="list-scroll" id="listScroll"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-bar">
+      <div class="st-left">
+        <span class="mono" style="color:var(--mint)" id="counter">1 / 30</span>
+        <span class="st-title" id="activeTitle">01 · Sistema solar</span>
+      </div>
+      <div class="st-controls">
+        <button class="ctrl-btn" onclick="step(-1)">◀ ANT</button>
+        <button class="ctrl-btn" onclick="step(1)">SIG ▶</button>
+        <button class="ctrl-btn" id="fitBtn" onclick="toggleFit()">AJUSTAR</button>
+        <a class="ctrl-btn" id="openDirect" href="01-solar.html" target="_blank">ABRIR ↗</a>
+      </div>
+    </div>
+    <div class="frame-viewport" id="viewport">
+      <div class="frame-scaler" id="scaler">
+        <figure><figcaption class="mono">PORTADA</figcaption><iframe class="preview-frame" id="frame" src="01-solar.html#home" title="Portada"></iframe></figure>
+        <figure><figcaption class="mono">CHAT</figcaption><iframe class="preview-frame" id="frameChat" src="01-solar.html#chat" title="Chat"></iframe></figure>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CATALOG = [
+  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'01-solar.html', name:'01 · Sistema solar', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'02-visor.html', name:'02 · Visor', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'03-grid.html', name:'03 · Plataforma', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'04-stasis.html', name:'04 · Cápsulas', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'05-mission.html', name:'05 · Control de misión', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'06-tower.html', name:'06 · Torre', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'07-network.html', name:'07 · Red neuronal', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'08-deck.html', name:'08 · Baraja holográfica', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'09-lanes.html', name:'09 · Carriles', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'10-dial.html', name:'10 · Dial', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'11-dome.html', name:'11 · Planetario', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'12-cockpit.html', name:'12 · Cabina', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'13-timeline.html', name:'13 · Línea temporal', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'14-slices.html', name:'14 · Cortes', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'15-gravity.html', name:'15 · Gravedad', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'16-hive.html', name:'16 · Panal', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'17-terrain.html', name:'17 · Topografía', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'18-carousel.html', name:'18 · Carrusel 3D', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'19-stream.html', name:'19 · Flujo único', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'20-table.html', name:'20 · Mesa táctica', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'21-reels.html', name:'21 · Pantalla completa', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'22-bento.html', name:'22 · Bento', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'23-thumb.html', name:'23 · Abanico al pulgar', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'24-spatial.html', name:'24 · Ventanas espaciales', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'25-editorial.html', name:'25 · Revista del futuro', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'26-scope.html', name:'26 · Osciloscopio', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'27-warp.html', name:'27 · Túnel', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'28-metro.html', name:'28 · Metro', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'29-voice.html', name:'29 · Asistente central', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'30-layers.html', name:'30 · Capas de cristal', tag:'TANDA 6', color:'#6cb8ff', desc:'' }
+];
+
+let activeFile = CATALOG[0].file;
+let activeFilter = 'all';
+let autoFit = true;
+
+function filteredList() {
+  return activeFilter === 'all' ? CATALOG : CATALOG.filter(x => x.g === activeFilter);
+}
+
+function renderList() {
+  const list = filteredList();
+  const scroll = document.getElementById('listScroll');
+  let html = '';
+  let lastGroup = '';
+  for (const item of list) {
+    if (item.group !== lastGroup) {
+      lastGroup = item.group;
+      html += `<div class="mono group-head"><span>${item.group}</span></div>`;
+    }
+    html += `<button class="item-btn ${item.file === activeFile ? 'active' : ''}" style="--swatch:${item.color}" data-file="${item.file}" onclick="selectFile('${item.file}')">
+      <div class="it-row">
+        <span class="it-name"><i class="dot" style="background:${item.color}"></i>${item.name}</span>
+        <a class="mono it-tag" href="${item.file}#chat" onclick="event.stopPropagation()">CHAT ↗</a>
+      </div>
+    </button>`;
+  }
+  scroll.innerHTML = html;
+
+  const idxAll = CATALOG.findIndex(x => x.file === activeFile);
+  const cur = CATALOG[idxAll] || CATALOG[0];
+  document.getElementById('counter').textContent = `${idxAll + 1} / ${CATALOG.length}`;
+  document.getElementById('activeTitle').textContent = cur.name;
+  document.getElementById('openDirect').href = cur.file;
+}
+
+const isPhone = matchMedia('(max-width: 860px)');
+
+function selectFile(file) {
+  if (isPhone.matches) { location.href = file + '#home'; return; }
+  activeFile = file;
+  document.getElementById('frame').src = file + '#home';
+  document.getElementById('frameChat').src = file + '#chat';
+  renderList();
+  const btn = document.querySelector(`.item-btn[data-file="${file}"]`);
+  if (btn) btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function step(dir) {
+  const list = filteredList();
+  const idx = list.findIndex(x => x.file === activeFile);
+  const next = list[((idx < 0 ? 0 : idx) + dir + list.length) % list.length];
+  selectFile(next.file);
+}
+
+function applyScale() {
+  const vp = document.getElementById('viewport');
+  const sc = document.getElementById('scaler');
+  if (!autoFit || window.innerWidth <= 860) {
+    sc.style.transform = 'none';
+    sc.style.margin = '0';
+    return;
+  }
+  const availH = vp.clientHeight - 8;
+  const availW = vp.clientWidth - 8;
+  const scale = Math.min(1, availH / 945, availW / 864);
+  sc.style.transform = `scale(${scale.toFixed(4)})`;
+}
+
+function toggleFit() {
+  autoFit = !autoFit;
+  document.getElementById('fitBtn').textContent = autoFit ? 'AJUSTAR' : '100%';
+  applyScale();
+}
+
+document.querySelectorAll('#filterPills .f-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#filterPills .f-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.g;
+    const list = filteredList();
+    if (!list.some(x => x.file === activeFile) && list.length) {
+      selectFile(list[0].file);
+    } else {
+      renderList();
+    }
+  };
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+});
+window.addEventListener('resize', applyScale);
+
+renderList();
+applyScale();
+</script>
+</body>
+</html>

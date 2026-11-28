@@ -1,0 +1,33 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>30 Capas de cristal</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;700&display=swap');
+body{background:linear-gradient(#0a0f14,#030507);color:#eaf2f6;font-family:'Plus Jakarta Sans',sans-serif}
+.stack{position:absolute;left:50%;top:120px;perspective:900px;transform:translateX(-50%);width:340px}
+.sl{position:relative;height:120px;margin-bottom:-36px;border-radius:20px;background:linear-gradient(135deg,#ffffff1c,#ffffff06);border:1px solid #9be7ff44;transform:rotateX(52deg) rotateZ(-8deg);box-shadow:0 20px 40px #0008;display:flex;align-items:center;padding-left:20px;gap:10px}
+
+.sl b{font:700 15px 'Space Mono';transform:rotateZ(8deg) rotateX(-52deg)}.sl b small{display:block;font:400 11px 'Plus Jakarta Sans';color:var(--c)}
+.sl.top{border-color:#f4b84a;background:linear-gradient(135deg,#f4b84a33,#f4b84a08)}
+.hd{position:absolute;top:22px;left:20px;font:700 22px 'Space Mono'}.hd small{display:block;font:400 13px 'Plus Jakarta Sans';color:#7d97a5}
+.q{position:absolute;left:16px;right:16px;bottom:22px;padding:16px;border-radius:20px;background:#ffffff0d;border:1px solid #f4b84a66}
+.q small{color:#f4b84a;font:400 12px 'Space Mono'}.q p{font-size:16px;line-height:1.35;margin-top:4px}.q .r{display:flex;gap:8px;margin-top:12px}.q button{flex:1;padding:12px;border-radius:14px;background:#ffffff14;font-weight:700}.q .go{background:#f4b84a;color:#030507}
+.ch .m{margin:0 16px 12px;padding:12px 15px;border-radius:16px;background:linear-gradient(135deg,#ffffff16,#ffffff06);border:1px solid #9be7ff33;font-size:15px;line-height:1.36}
+.ch .me{margin-left:60px}.ch .qq{border-color:#f4b84a;background:linear-gradient(135deg,#f4b84a26,#f4b84a08)}
+</style></head><body>
+<section data-screen="home"><div class="hd">CAPAS<small>Arriba la que te necesita; desliza para hojear</small></div>
+ <div class="sl top" style="position:absolute;left:36px;right:36px;top:210px;z-index:5"></div>
+ <div style="position:absolute;left:40px;top:195px;z-index:10;display:flex;align-items:flex-end;gap:8px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:150px;height:150px"></canvas><b style="font:700 16px 'Space Mono';padding-bottom:37px">PORTADA<small style="display:block;font:400 12px 'Plus Jakarta Sans';color:#f4b84a">te pregunta</small></b></div>
+ <div class="sl" style="position:absolute;left:36px;right:36px;top:330px;z-index:4"></div>
+ <div style="position:absolute;left:40px;top:345px;z-index:9;display:flex;align-items:flex-end;gap:8px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:120px;height:120px"></canvas><b style="font:700 16px 'Space Mono';padding-bottom:30px">VERSIÓN<small style="display:block;font:400 12px 'Plus Jakarta Sans';color:#ff6b85">bloqueado</small></b></div>
+ <div class="sl" style="position:absolute;left:36px;right:36px;top:450px;z-index:3"></div>
+ <div style="position:absolute;left:40px;top:481px;z-index:8;display:flex;align-items:flex-end;gap:8px"><canvas data-orb="c91d0a77" data-mood="working" style="width:104px;height:104px"></canvas><b style="font:700 16px 'Space Mono';padding-bottom:26px">AGENT-ORBS<small style="display:block;font:400 12px 'Plus Jakarta Sans';color:#5fe3c4">trabajando</small></b></div>
+ <div class="sl" style="position:absolute;left:36px;right:36px;top:570px;z-index:2"></div>
+ <div style="position:absolute;left:40px;top:605px;z-index:7;display:flex;align-items:flex-end;gap:8px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:100px;height:100px"></canvas><b style="font:700 16px 'Space Mono';padding-bottom:25px">CONSULTAS<small style="display:block;font:400 12px 'Plus Jakarta Sans';color:#5fe3c4">9 de 14</small></b></div>
+ <div class="q"><small>PORTADA · 3 MIN</small><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p><div class="r"><button>+ Capa nueva</button><button class="go">Contestar</button></div></div>
+</section>
+<section data-screen="chat" class="ch">
+ <div style="position:relative;height:260px;perspective:900px"><div class="sl top" style="position:absolute;left:36px;right:36px;top:110px;--c:#f4b84a"></div><canvas data-orb="a3f19c02" data-mood="waiting" style="position:absolute;left:111px;top:10px;width:190px;height:190px"></canvas></div>
+ <div style="font:700 22px 'Space Mono';text-align:center;margin-bottom:14px">PORTADA <span style="font:400 13px 'Plus Jakarta Sans';color:#f4b84a">te espera</span></div>
+ <div class="m me">La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="m">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+ <div class="m qq">¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ <div style="position:absolute;left:16px;right:16px;bottom:22px;padding:15px;border-radius:18px;background:#ffffff0d;border:1px solid #9be7ff33;color:#7d97a5">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

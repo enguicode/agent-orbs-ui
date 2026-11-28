@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>10 Dial</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Sora:wght@300;400;600&display=swap');
+body{background:#000;color:#f7f2e6;font-family:Sora,sans-serif}
+.sel{position:absolute;left:50%;top:40px;transform:translateX(-50%);text-align:center;width:360px}
+.sel h2{font:700 20px Syncopate;margin-top:-4px}.sel .st{color:#f5d27a;font-size:13px;margin-top:6px}.sel p{font-size:15.5px;line-height:1.4;margin-top:10px;color:#d8d2c4}
+.wheel{position:absolute;left:50%;top:600px;width:620px;height:620px;transform:translate(-50%,0);border-radius:50%;border:1px solid #f5d27a55;
+ background:repeating-conic-gradient(from 0deg,#f5d27a33 0 .6deg,transparent .6deg 6deg);box-shadow:0 0 80px #f5d27a22 inset}
+.wheel::after{content:"";position:absolute;inset:80px;border-radius:50%;border:1px solid #f5d27a22;background:#000}
+.r{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:11px;color:#8e877a}
+.notch{position:absolute;left:50%;top:584px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid #f5d27a}
+.go{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:13px 26px;border:1px solid #f5d27a;color:#f5d27a;font:700 12px Syncopate;letter-spacing:.1em}
+.log{position:absolute;top:290px;left:18px;right:18px}
+.log div{margin-bottom:12px;padding:12px 14px;border-radius:2px;font-size:14.5px;line-height:1.38;border-top:1px solid #f5d27a33;background:#0c0c0f}
+.log .me{color:#a59d8c;background:none}.log .q{border-top-color:#f5d27a;background:#f5d27a10}
+</style></head><body>
+<section data-screen="home">
+ <div class="sel"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:250px;height:250px;margin:0 auto"></canvas><h2>PORTADA</h2><div class="st">Te espera · 3 min</div><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p></div>
+ <div class="notch"></div>
+ <div class="wheel"></div>
+ <div class="r" style="left:206px;top:650px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:70px;height:70px"></canvas></div>
+ <div class="r" style="left:110px;top:680px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:60px;height:60px"></canvas>Versión</div>
+ <div class="r" style="left:302px;top:680px"><canvas data-orb="c91d0a77" data-mood="working" style="width:60px;height:60px"></canvas>agent-orbs</div>
+ <div class="r" style="left:36px;top:760px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:52px;height:52px"></canvas>Consultas</div>
+ <div class="r" style="left:376px;top:760px"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:52px;height:52px"></canvas>Copia</div>
+ <button class="go">GIRA · CONTESTAR</button>
+</section>
+<section data-screen="chat">
+ <div class="sel" style="top:20px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:190px;height:190px;margin:0 auto"></canvas><h2>PORTADA</h2><div class="st">Te espera · Opus alto</div></div>
+ <div class="log">
+  <div class="me">La portada se lee mal con poca luz, ¿la miras?</div>
+  <div>El fallo viene de que la cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+  <div class="q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ </div>
+ <div style="position:absolute;left:18px;right:18px;bottom:20px;padding:14px;border-bottom:1px solid #f5d27a77;color:#8e877a">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>07 Red neuronal</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Tomorrow:wght@400;600&display=swap');
+body{background:#05040c;color:#ecebff;font-family:Tomorrow,sans-serif}
+svg.net{position:absolute;inset:0}
+.n{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:12px}.n b{display:block;font-size:13px}
+.me{position:absolute;left:50%;top:770px;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:2px solid #3ef0ff;display:grid;place-items:center;font-weight:600;color:#3ef0ff;box-shadow:0 0 24px #3ef0ff88,inset 0 0 18px #3ef0ff44}
+.hd{position:absolute;top:20px;left:18px;font-size:22px;font-weight:600}.hd small{display:block;font-size:12px;color:#8b86b8;font-weight:400}
+.pulse{fill:#f4b84a}
+.bub{position:absolute;padding:8px 10px;background:#f4b84a14;border:1px solid #f4b84a77;border-radius:10px;font-size:12.5px;width:170px;line-height:1.3}
+/* chat: thread as a chain of nodes */
+.chain{position:absolute;left:0;right:0;top:170px}
+.c{position:relative;margin:0 18px 22px 64px;padding:10px 13px;border:1px solid #8d7bff55;border-radius:12px;background:#8d7bff10;font-size:14.5px;line-height:1.35}
+.c::before{content:"";position:absolute;left:-36px;top:12px;width:14px;height:14px;border-radius:50%;background:#8d7bff;box-shadow:0 0 12px #8d7bff}
+.c::after{content:"";position:absolute;left:-30px;top:26px;width:2px;height:calc(100% + 8px);background:#8d7bff66}
+.c.u{border-color:#3ef0ff55;background:#3ef0ff0d}.c.u::before{background:#3ef0ff;box-shadow:0 0 12px #3ef0ff}
+.c.q{border-color:#f4b84a}.c.q::before{background:#f4b84a;box-shadow:0 0 14px #f4b84a}.c.q::after{display:none}
+</style></head><body>
+<section data-screen="home">
+ <svg class="net" viewBox="0 0 412 915"><g stroke="#8d7bff" stroke-opacity=".45" fill="none">
+  <path d="M206 770 L110 250"/><path d="M206 770 L300 380"/><path d="M206 770 L90 520"/><path d="M206 770 L320 600"/><path d="M110 250 L300 380"/><path d="M90 520 L300 380"/><path d="M320 600 L330 170" stroke-dasharray="3 5"/></g>
+  <g stroke="#f4b84a" stroke-width="2"><path d="M206 770 L110 250" stroke-dasharray="6 10"/></g>
+  <circle class="pulse" cx="150" cy="470" r="4"/><circle cx="260" cy="560" r="3" fill="#ff6b85"/></svg>
+ <div class="hd">Red<small>Tú en el centro de abajo · cada nodo, un agente</small></div>
+ <div class="n" style="left:110px;top:250px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:150px;height:150px"></canvas><b style="color:#f4b84a">Portada</b></div>
+ <div class="bub" style="left:200px;top:150px">¿Contraste alto o acabado suave?</div>
+ <div class="n" style="left:300px;top:380px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:140px;height:140px"></canvas><b style="color:#ff6b85">Versión</b></div>
+ <div class="n" style="left:90px;top:520px"><canvas data-orb="c91d0a77" data-mood="working" style="width:96px;height:96px"></canvas><b>agent-orbs</b></div>
+ <div class="n" style="left:320px;top:600px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:96px;height:96px"></canvas><b>Consultas</b></div>
+ <div class="n" style="left:340px;top:170px;opacity:.5"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:56px;height:56px"></canvas></div>
+ <div class="me">TÚ</div>
+</section>
+<section data-screen="chat">
+ <div style="position:absolute;top:16px;left:16px;right:16px;display:flex;align-items:center;gap:10px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:130px;height:130px"></canvas><div style="font-size:22px;font-weight:600">Portada<div style="font-size:12px;color:#f4b84a;font-weight:400">nodo activo · te espera</div></div></div>
+ <div class="chain">
+  <div class="c u">La portada se lee mal con poca luz, ¿la miras?</div>
+  <div class="c">Leí portada.css y ejecuté 12 pruebas.</div>
+  <div class="c">El fallo viene de que la cabecera pierde contraste con poca luz.</div>
+  <div class="c q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ </div>
+ <div style="position:absolute;left:16px;right:16px;bottom:20px;padding:14px;border-radius:12px;border:1px solid #3ef0ff66;color:#8b86b8">Conectar respuesta…</div>
+</section><script type="module" src="flow.js"></script></body></html>

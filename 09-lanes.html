@@ -1,0 +1,50 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>09 Carriles</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400;600&display=swap');
+body{background:#020806;color:#c8ffe4;font-family:'Kode Mono',monospace}
+.hd{padding:18px 16px 10px;font-size:13px;color:#2bffa8;display:flex;justify-content:space-between}
+.lanes{position:absolute;top:50px;bottom:84px;left:0;right:-150px;display:flex}
+.ln{flex:none;width:170px;border-right:1px solid #2bffa822;display:flex;flex-direction:column;align-items:center;padding-top:6px;overflow:hidden;position:relative}
+.ln.hot{background:linear-gradient(#f4b84a12,transparent 40%)}
+.ln h3{font-size:14px;margin-top:2px}.ln .st{font-size:11px;color:var(--c)}
+.ln pre{align-self:stretch;margin:12px 10px 0;font:400 11.5px/1.55 'Kode Mono';color:#2bffa8aa;white-space:pre-wrap}
+.ln pre b{color:#fff;font-weight:600}.ln pre em{font-style:normal;color:var(--c)}
+.ln::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,#020806)}
+.cmd{position:absolute;left:12px;right:12px;bottom:20px;display:flex;border:1px solid #2bffa8}.cmd span{flex:1;padding:14px 12px;color:#2bffa8}.cmd b{padding:14px;background:#2bffa8;color:#020806}
+.term{position:absolute;top:220px;left:14px;right:14px;font:400 14px/1.55 'Kode Mono'}
+.term p{margin-bottom:14px}.term .u{color:#7fb8a0}.term .u::before{content:"tú › ";color:#2bffa8}.term .a::before{content:"portada › ";color:#f4b84a}
+.term .q{color:#fff;background:#f4b84a14;border-left:2px solid #f4b84a;padding:8px 10px}
+.term .tool{color:#2bffa877;font-size:12px}
+</style></head><body>
+<section data-screen="home">
+ <div class="hd"><span>agentes://carriles</span><span>5h 38% · sem 61%</span></div>
+ <div class="lanes">
+  <div class="ln hot" style="--c:#f4b84a"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:150px;height:150px"></canvas><h3>Portada</h3><div class="st">● TE ESPERA</div><pre>leyó portada.css
+12 pruebas ✓
+<b>poca luz → bajo contraste</b>
+dos arreglos ✓
+
+<em>? contraste alto o suave</em>
+<em>  esperando respuesta_</em></pre></div>
+  <div class="ln" style="--c:#ff6b85"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:150px;height:150px"></canvas><h3>Versión</h3><div class="st">● BLOQUEADO</div><pre>build: 14 artefactos
+releases: sin permiso
+<b>falta permiso de escritura</b>
+
+<em>! ¿publico la 2.4?</em></pre></div>
+  <div class="ln" style="--c:#2bffa8"><canvas data-orb="4e8b2f10" data-mood="working" style="width:150px;height:150px"></canvas><h3>Consultas</h3><div class="st">● 9/14</div><pre>query_0412.sql ✓
+query_0413.sql ✓
+query_0414.sql …
+<b>leyendo 10 de 14</b></pre></div>
+ </div>
+ <div class="cmd"><span>&gt; nuevo encargo_</span><b>⏎</b></div>
+</section>
+<section data-screen="chat">
+ <div class="hd"><span>agentes://portada</span><span style="color:#f4b84a">● te espera</span></div>
+ <div style="position:absolute;top:40px;left:50%;transform:translateX(-50%)"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:180px;height:180px"></canvas></div>
+ <div class="term">
+  <p class="u">La portada se lee mal con poca luz, ¿la miras?</p>
+  <p class="tool">  ▸ read portada.css · run tests (12) ✓</p>
+  <p class="a">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</p>
+  <p class="q">¿Contraste alto en la cabecera, o dejo el acabado suave?</p>
+ </div>
+ <div class="cmd"><span>&gt; _</span><b>⏎</b></div>
+</section><script type="module" src="flow.js"></script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>13 Línea temporal</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Teko:wght@400;600&family=Saira:wght@300;500&display=swap');
+body{background:#07090d;color:#eef2f7;font-family:Saira,sans-serif}
+.now{position:absolute;left:0;right:0;top:330px;height:2px;background:#ff4d6d;box-shadow:0 0 14px #ff4d6d}
+.now span{position:absolute;right:12px;top:-26px;font:600 22px Teko;color:#ff4d6d}
+.t{position:absolute;left:58px;right:12px;display:flex;align-items:center;gap:6px}
+.t time{position:absolute;left:-50px;font:400 22px Teko;color:#5b6679}
+.t b{display:block;font-weight:500;font-size:16px}.t p{font-size:13px;color:#8d97a8;line-height:1.3}
+.past{opacity:.45}
+.axis{position:absolute;left:52px;top:0;bottom:0;width:1px;background:#ffffff18}
+.hd{position:absolute;top:16px;left:58px;font:600 36px Teko;line-height:1}.hd small{display:block;font:300 13px Saira;color:#8d97a8}
+.fut{position:absolute;left:58px;right:14px;top:690px;padding:14px;border:1px dashed #4dd2ff66;border-radius:12px;color:#4dd2ff;font-size:14px}
+.ch .m{position:relative;margin:0 14px 16px 74px;font-size:15px;line-height:1.38}
+.ch .m time{position:absolute;left:-62px;top:-4px;font:400 24px Teko;color:#5b6679}
+.ch .q{padding:12px;border-left:3px solid #f4b84a;background:#f4b84a10}
+</style></head><body>
+<section data-screen="home"><div class="axis"></div>
+ <div class="hd">Ahora y antes<small>Lo que pasa arriba, lo que viene abajo</small></div>
+ <div class="t past" style="top:96px"><time>ayer</time><canvas data-orb="1d77f9e8" data-mood="resting" style="width:54px;height:54px"></canvas><div><b>Portal docs</b><p>Tres ideas en la spec</p></div></div>
+ <div class="t past" style="top:160px"><time>21:20</time><canvas data-orb="e05a6c3b" data-mood="resting" style="width:60px;height:60px"></canvas><div><b>Copia ✓</b><p>4,2 GB copiados</p></div></div>
+ <div class="t" style="top:220px"><time>21:50</time><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:100px;height:100px"></canvas><div><b style="color:#ff6b85">Versión</b><p>¿Publico la versión 2.4?</p></div></div>
+ <div class="now"><span>AHORA 22:05</span></div>
+ <div class="t" style="top:345px"><time>22:05</time><canvas data-orb="a3f19c02" data-mood="waiting" style="width:170px;height:170px"></canvas><div><b style="color:#f4b84a;font-size:19px">Portada</b><p style="color:#eef2f7;font-size:15px">¿Contraste alto o acabado suave?</p></div></div>
+ <div class="t" style="top:530px"><time>~22:20</time><canvas data-orb="4e8b2f10" data-mood="working" style="width:90px;height:90px"></canvas><div><b>Consultas</b><p>Termina en ~15 min (9/14)</p></div></div>
+ <div class="t" style="top:620px"><time>~22:30</time><canvas data-orb="c91d0a77" data-mood="working" style="width:70px;height:70px"></canvas><div><b>agent-orbs</b><p>Capturas</p></div></div>
+ <div class="fut">+ Programar un encargo nuevo</div>
+</section>
+<section data-screen="chat" class="ch"><div class="axis" style="left:62px"></div>
+ <div style="display:flex;align-items:center;gap:8px;padding:16px 14px 20px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:120px;height:120px"></canvas><div style="font:600 34px Teko;line-height:1">PORTADA<div style="font:300 13px Saira;color:#f4b84a">te espera desde las 22:05</div></div></div>
+ <div class="m" style="color:#8d97a8"><time>22:02</time>La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="m"><time>22:03</time>Leí portada.css y ejecuté 12 pruebas.</div>
+ <div class="m"><time>22:04</time>La cabecera pierde contraste con poca luz.</div>
+ <div class="m q"><time>22:05</time>¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ <div style="position:absolute;left:74px;right:14px;bottom:20px;padding:14px;border-bottom:2px solid #ff4d6d;color:#8d97a8">Responder ahora</div>
+</section><script type="module" src="flow.js"></script></body></html>

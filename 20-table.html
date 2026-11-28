@@ -1,0 +1,32 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>20 Mesa táctica</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow:wght@400;600&display=swap');
+body{background:#04070d;color:#e3ecff;font-family:Barlow,sans-serif}
+.tbl{position:absolute;left:50%;top:330px;width:560px;height:560px;transform:translate(-50%,-50%) rotateX(58deg) rotateZ(45deg);
+ background:repeating-linear-gradient(0deg,#3d8bff22 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#3d8bff22 0 1px,transparent 1px 40px),radial-gradient(#0d1a33,#04070d 70%);border:2px solid #3d8bff66}
+.pc{position:absolute;transform:translate(-50%,-85%);text-align:center}
+.pc b{display:block;font:400 13px 'Russo One';margin-top:-6px}
+.pc::after{content:"";display:block;width:80px;height:20px;margin:-8px auto 0;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent)}
+.hd{position:absolute;top:20px;left:18px;font:400 22px 'Russo One'}.hd small{display:block;font:400 13px Barlow;color:#7f93ba}
+.brief{position:absolute;left:14px;right:14px;bottom:20px;padding:14px;background:#0a1222;border:1px solid #3d8bff55;border-radius:10px}
+.brief h3{font:400 14px 'Russo One';color:#f4b84a}.brief p{font-size:15px;line-height:1.35;margin-top:4px}
+.brief .r{display:flex;gap:8px;margin-top:10px}.brief button{flex:1;padding:11px;border-radius:8px;background:#14203a;font-weight:600}.brief .go{background:#f4b84a;color:#04070d}
+.ch .m{margin:0 14px 10px;padding:11px 13px;border-radius:8px;background:#0a1222;border:1px solid #3d8bff33;font-size:15px;line-height:1.36}
+.ch .me{margin-left:60px;background:#14203a}.ch .q{border-color:#f4b84a}
+</style></head><body>
+<section data-screen="home"><div class="tbl"></div>
+ <div class="hd">Mesa táctica<small>Tus agentes como piezas sobre el tablero</small></div>
+ <div class="pc" style="left:206px;top:300px;--c:#f4b84a"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:140px;height:140px"></canvas><b style="color:#f4b84a">PORTADA</b></div>
+ <div class="pc" style="left:90px;top:390px;--c:#ff6b85"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:110px;height:110px"></canvas><b style="color:#ff6b85">VERSIÓN</b></div>
+ <div class="pc" style="left:320px;top:400px;--c:#5fe3c4"><canvas data-orb="c91d0a77" data-mood="working" style="width:96px;height:96px"></canvas><b>AGENT-ORBS</b></div>
+ <div class="pc" style="left:210px;top:500px;--c:#5fe3c4"><canvas data-orb="4e8b2f10" data-mood="working" style="width:96px;height:96px"></canvas><b>CONSULTAS</b></div>
+ <div class="pc" style="left:330px;top:220px;--c:#7f93ba;opacity:.5"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:64px;height:64px"></canvas><b>COPIA</b></div>
+ <div class="brief"><h3>PORTADA · TE PREGUNTA</h3><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p><div class="r"><button>+ Pieza nueva</button><button class="go">Contestar</button></div></div>
+</section>
+<section data-screen="chat" class="ch"><div class="tbl" style="top:150px;opacity:.6"></div>
+ <div class="pc" style="left:206px;top:200px;--c:#f4b84a"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:200px;height:200px"></canvas><b style="color:#f4b84a;font-size:18px">PORTADA</b></div>
+ <div style="position:absolute;top:310px;left:0;right:0">
+ <div class="m me">La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="m">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+ <div class="m q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div></div>
+ <div style="position:absolute;left:14px;right:14px;bottom:20px;padding:14px;border-radius:10px;background:#0a1222;border:1px solid #3d8bff55;color:#7f93ba">Orden para Portada</div>
+</section><script type="module" src="flow.js"></script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>28 Metro</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&display=swap');
+body{background:#0b0d12;color:#f1f3f8;font-family:'Red Hat Display',sans-serif}
+svg{position:absolute;inset:0}
+.st{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:12px;font-weight:500}.st b{display:block;font-weight:900;font-size:13px}
+.hd{position:absolute;top:18px;left:18px;font-weight:900;font-size:26px}.hd small{display:block;font-weight:500;font-size:13px;color:#8a92a6}
+.leg{position:absolute;top:24px;right:16px;font-size:11px;line-height:1.7;text-align:right;color:#8a92a6}.leg i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-left:6px;vertical-align:middle}
+.q{position:absolute;left:14px;right:14px;bottom:20px;padding:14px;border-radius:16px;background:#151924;border-left:6px solid #f4b84a}
+.q p{font-size:15px;line-height:1.35}.q b{color:#f4b84a}.q .r{display:flex;gap:8px;margin-top:10px}.q button{flex:1;padding:11px;border-radius:12px;background:#222837;font-weight:700}.q .go{background:#f4b84a;color:#0b0d12}
+.ch .stop{position:relative;margin:0 16px 0 58px;padding:0 0 16px;font-size:15px;line-height:1.36}
+.ch .stop::before{content:"";position:absolute;left:-30px;top:4px;width:14px;height:14px;border-radius:50%;background:#0b0d12;border:4px solid var(--c,#f4b84a)}
+.ch .line{position:absolute;left:37px;top:240px;bottom:90px;width:6px;border-radius:3px;background:#f4b84a}
+.ch small{display:block;font-size:12px;color:#8a92a6}
+</style></head><body>
+<section data-screen="home">
+ <svg viewBox="0 0 412 915" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M40 140 H200 L260 200 V320 L206 374" stroke="#f4b84a"/><path d="M370 160 V300 L320 350 H150 L100 400 V600" stroke="#5fe3c4"/>
+  <path d="M40 520 H260 L330 590 V690" stroke="#ff6b85"/><path d="M380 420 L300 500 H200" stroke="#a78bff"/></svg>
+ <div class="hd">Red de metro<small>Una línea por agente</small></div>
+ <div class="leg">Portada<i style="background:#f4b84a"></i><br>agent-orbs<i style="background:#5fe3c4"></i><br>Versión<i style="background:#ff6b85"></i><br>Consultas<i style="background:#a78bff"></i></div>
+ <div class="st" style="left:206px;top:374px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:130px;height:130px"></canvas><b style="color:#f4b84a">Portada · aquí te espera</b></div>
+ <div class="st" style="left:100px;top:600px"><canvas data-orb="c91d0a77" data-mood="working" style="width:80px;height:80px"></canvas><b>agent-orbs</b></div>
+ <div class="st" style="left:330px;top:640px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:110px;height:110px"></canvas><b style="color:#ff6b85">Versión · parada</b></div>
+ <div class="st" style="left:200px;top:500px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:70px;height:70px"></canvas><b>Consultas</b></div>
+ <div class="q"><p><b>Portada</b> ha parado en tu estación: ¿contraste alto o acabado suave?</p><div class="r"><button>+ Línea nueva</button><button class="go">Contestar</button></div></div>
+</section>
+<section data-screen="chat" class="ch">
+ <div style="display:flex;align-items:center;gap:6px;padding:14px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:120px;height:120px"></canvas><div style="font-weight:900;font-size:26px">Línea Portada<div style="font-weight:500;font-size:13px;color:#f4b84a">parada actual: tu respuesta</div></div></div>
+ <div class="line" style="top:170px"></div><div style="height:30px"></div>
+ <div class="stop" style="--c:#8a92a6"><small>Tú · 22:02</small>La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="stop"><small>Portada · 22:03</small>Leí portada.css y ejecuté 12 pruebas.</div>
+ <div class="stop"><small>Portada · 22:04</small>La cabecera pierde contraste con poca luz.</div>
+ <div class="stop" style="font-weight:700"><small style="color:#f4b84a">Parada actual · 22:05</small>¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ <div style="position:absolute;left:14px;right:14px;bottom:20px;padding:15px;border-radius:16px;background:#151924;color:#8a92a6">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

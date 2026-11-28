@@ -1,0 +1,33 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>22 Bento</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;600;800&display=swap');
+body{background:#0a0a0a;color:#fafafa;font-family:Geist,sans-serif}
+.g{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:120px;gap:10px;padding:14px}
+.t{position:relative;border-radius:22px;background:#141414;border:1px solid #ffffff10;overflow:hidden;padding:12px}
+.t small{font-size:12px;color:#8a8a8a}.t b{display:block;font-weight:600;font-size:15px}
+.t canvas{position:absolute}
+.hero{grid-column:span 2;grid-row:span 3;background:radial-gradient(70% 60% at 70% 40%,#3a2a08,#141414)}
+.hero canvas{right:-30px;top:10px}.hero .tx{position:absolute;left:16px;bottom:16px;right:16px}
+.hero h2{font-weight:800;font-size:34px;line-height:1}.hero p{font-size:15px;margin-top:6px;line-height:1.35;max-width:300px}
+.hero .r{display:flex;gap:8px;margin-top:12px}.hero button{padding:10px 16px;border-radius:14px;background:#262626;font-weight:600}.hero .go{background:#f4b84a;color:#0a0a0a}
+.tall{grid-row:span 2}.tall canvas{left:50%;bottom:10px;transform:translateX(-50%)}
+.t.red{background:radial-gradient(80% 60% at 50% 80%,#3a0e18,#141414)}
+.meter{font-weight:800;font-size:30px;margin-top:4px}.bar{height:6px;border-radius:3px;background:#262626;margin-top:6px}.bar i{display:block;height:100%;border-radius:3px;background:#5fe3c4}
+.new{background:#f4b84a;color:#0a0a0a;display:grid;place-items:center;font-weight:800;font-size:16px}
+.ch .m{margin:0 14px 10px;padding:12px 14px;border-radius:18px;background:#141414;font-size:15px;line-height:1.36}
+.ch .me{margin-left:70px;background:#262626}.ch .q{background:#f4b84a1a;border:1px solid #f4b84a55}
+</style></head><body>
+<section data-screen="home"><div class="g">
+ <div class="t hero"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:240px;height:240px"></canvas><div class="tx"><small style="color:#f4b84a">Te espera · 3 min</small><h2>Portada</h2><p>¿Aplico contraste alto o dejo el acabado suave?</p><div class="r"><button class="go">Contestar</button><button>Abrir</button></div></div></div>
+ <div class="t tall red"><small style="color:#ff6b85">Bloqueado</small><b>Versión</b><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:140px;height:140px"></canvas></div>
+ <div class="t"><small>Trabajando</small><b>agent-orbs</b><canvas data-orb="c91d0a77" data-mood="working" style="width:70px;height:70px;right:6px;bottom:6px"></canvas></div>
+ <div class="t"><small>Consultas</small><div class="meter">9/14</div><div class="bar"><i style="width:64%"></i></div><canvas data-orb="4e8b2f10" data-mood="working" style="width:52px;height:52px;right:6px;top:6px"></canvas></div>
+ <div class="t"><small>Uso 5 h · semana</small><div class="meter">38% · 61%</div></div>
+ <div class="t new">+ Nuevo encargo</div>
+</div></section>
+<section data-screen="chat" class="ch"><div class="g" style="grid-auto-rows:100px">
+ <div class="t hero" style="grid-row:span 2"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:200px;height:200px;top:0"></canvas><div class="tx"><small style="color:#f4b84a">Te espera</small><h2>Portada</h2></div></div></div>
+ <div class="m me">La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="m">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+ <div class="m q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ <div style="position:absolute;left:14px;right:14px;bottom:20px;padding:15px;border-radius:20px;background:#141414;color:#8a8a8a">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

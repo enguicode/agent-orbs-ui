@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>24 Ventanas espaciales</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap');
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='412' height='915'%3E%3Cdefs%3E%3CradialGradient id='a' cx='.3' cy='.3'%3E%3Cstop offset='0' stop-color='%23365b8c'/%3E%3Cstop offset='1' stop-color='%230a1020'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='412' height='915' fill='url(%23a)'/%3E%3C/svg%3E");color:#fff;font-family:'Inter Tight',sans-serif}
+.w{position:absolute;border-radius:28px;background:#ffffff1c;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid #ffffff30;box-shadow:0 30px 60px #0006;padding:14px;overflow:hidden}
+.w small{font-size:12px;color:#ffffffb0}.w b{display:block;font-size:17px;font-weight:600}
+.w p{font-size:15px;line-height:1.35;margin-top:8px}
+.w .r{display:flex;gap:8px;margin-top:12px}.w button{flex:1;padding:11px;border-radius:16px;background:#ffffff26;font-weight:600}.w .go{background:#fff;color:#0a1020}
+.grab{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:40px;height:5px;border-radius:3px;background:#ffffff66}
+.dock{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:10px;padding:8px;border-radius:30px;background:#ffffff1c;backdrop-filter:blur(20px);border:1px solid #ffffff30}
+.ch .m{margin-top:10px;padding:11px 14px;border-radius:20px;background:#ffffff14;font-size:15px;line-height:1.36}
+.ch .me{margin-left:50px;background:#ffffff2e}.ch .q{background:#f4b84a33;border:1px solid #f4b84a99}
+</style></head><body>
+<section data-screen="home">
+ <div class="w" style="left:200px;top:40px;width:190px;height:190px;opacity:.75;transform:scale(.92)"><small>Trabajando</small><b>agent-orbs</b><canvas data-orb="c91d0a77" data-mood="working" style="width:120px;height:120px;margin:4px auto 0"></canvas></div>
+ <div class="w" style="left:16px;top:90px;width:200px;height:230px"><small style="color:#ff9fb0">Bloqueado</small><b>Versión</b><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:140px;height:140px;margin:6px auto 0"></canvas><div class="grab"></div></div>
+ <div class="w" style="left:24px;right:24px;top:330px"><div style="display:flex;align-items:center;gap:8px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:130px;height:130px"></canvas><div><small style="color:#ffd98a">Te espera · 3 min</small><b style="font-size:24px">Portada</b></div></div><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p><div class="r"><button>Abrir</button><button class="go">Contestar</button></div><div class="grab"></div></div>
+ <div class="w" style="left:60px;top:650px;width:200px;height:110px;opacity:.8;display:flex;align-items:center;gap:6px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:80px;height:80px"></canvas><div><b>Consultas</b><small>9 de 14</small></div></div>
+ <div class="dock"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:44px;height:44px"></canvas><canvas data-orb="1d77f9e8" data-mood="resting" style="width:44px;height:44px"></canvas><span style="width:44px;height:44px;border-radius:50%;background:#fff;color:#0a1020;display:grid;place-items:center;font-size:24px">+</span></div>
+</section>
+<section data-screen="chat" class="ch">
+ <div class="w" style="left:14px;right:14px;top:20px;bottom:20px">
+  <div style="display:flex;align-items:center;gap:6px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:120px;height:120px"></canvas><div><small style="color:#ffd98a">Te espera</small><b style="font-size:24px">Portada</b></div></div>
+  <div class="m me">La portada se lee mal con poca luz, ¿la miras?</div>
+  <div class="m">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+  <div class="m q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+  <div style="position:absolute;left:14px;right:14px;bottom:24px;padding:14px;border-radius:20px;background:#ffffff14;color:#ffffffa0">Mensaje</div><div class="grab"></div></div>
+</section><script type="module" src="flow.js"></script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>02 Visor</title>
+<link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&display=swap');
+body{background:#000;color:#bfffe9;font-family:Rajdhani,sans-serif}
+.v{position:absolute;inset:0;background:radial-gradient(130% 75% at 50% 42%,#062a24 0,#020a09 55%,#000 80%)}
+.arc{position:absolute;left:-60px;right:-60px;top:60px;height:520px;border:1px solid #3dffc455;border-radius:50%;border-bottom-color:transparent}
+.arc.b{top:84px;left:-30px;right:-30px;border-style:dashed;border-color:#3dffc422;border-bottom-color:transparent}
+.target{position:absolute;left:50%;top:300px;transform:translate(-50%,-50%)}
+.lock{position:absolute;inset:-26px;border:2px solid #ffcf3d;border-radius:4px;clip-path:polygon(0 0,28% 0,28% 3px,3px 3px,3px 28%,0 28%,0 72%,3px 72%,3px calc(100% - 3px),28% calc(100% - 3px),28% 100%,72% 100%,72% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 72%,100% 72%,100% 28%,calc(100% - 3px) 28%,calc(100% - 3px) 3px,72% 3px,72% 0,100% 0,100% 100%,0 100%)}
+.tag{position:absolute;left:50%;top:430px;transform:translateX(-50%);text-align:center;width:330px}
+.tag b{font-size:24px;font-weight:700;color:#ffcf3d;letter-spacing:.04em}.tag p{font-size:17px;line-height:1.25;margin-top:4px;color:#e9fff7}
+.side{position:absolute;top:110px;font-size:13px;line-height:1.5;color:#3dffc4}.side.l{left:16px}.side.r{right:16px;text-align:right}
+.side i{display:block;width:60px;height:3px;background:#3dffc433;margin:3px 0 8px}.side i s{display:block;height:100%;background:#3dffc4}.side.r i{margin-left:auto}
+.radar{position:absolute;left:50%;bottom:-150px;width:400px;height:400px;transform:translateX(-50%);border-radius:50%;border:1px solid #3dffc466;
+ background:repeating-radial-gradient(circle,transparent 0 48px,#3dffc422 48px 49px),conic-gradient(from -40deg,#3dffc433,transparent 18%)}
+.blip{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:12px;font-weight:600}
+.cmd{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px}
+.cmd button{padding:10px 18px;border:1px solid #3dffc4;font-weight:700;letter-spacing:.08em}.cmd .go{background:#ffcf3d;border-color:#ffcf3d;color:#000}
+.hd{position:absolute;top:18px;left:0;right:0;text-align:center;font-weight:700;letter-spacing:.4em;font-size:13px;color:#3dffc4}
+/* chat: comms channel */
+.ch .wave{position:absolute;top:150px;left:0;right:0;height:60px;background:repeating-linear-gradient(90deg,#3dffc4 0 2px,transparent 2px 6px);-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent),radial-gradient(60% 50%,#000,transparent);mask-composite:intersect;opacity:.35}
+.ch .who{position:absolute;top:44px;left:50%;transform:translateX(-50%);text-align:center}
+.log{position:absolute;top:290px;left:18px;right:18px;font-size:16px;line-height:1.35}
+.log p{margin-bottom:14px;padding-left:12px;border-left:2px solid #3dffc455}
+.log .me{border-color:#8fa8a0;color:#8fa8a0}.log .ask{border-color:#ffcf3d;color:#fff;font-size:18px;font-weight:600}
+.log small{display:block;font-size:11px;color:#3dffc499;letter-spacing:.1em}
+.say{position:absolute;left:16px;right:16px;bottom:20px;display:flex;border:1px solid #3dffc4}.say span{flex:1;padding:14px;color:#3dffc488}.say button{padding:0 18px;background:#3dffc4;color:#000;font-weight:700}
+</style></head><body>
+<section data-screen="home"><div class="v"></div>
+ <div class="hd">OBJETIVO FIJADO</div>
+ <div class="arc"></div><div class="arc b"></div>
+ <div class="side l">MEMORIA 5 H<i><s style="width:38%"></s></i>SEMANA<i><s style="width:61%"></s></i></div>
+ <div class="side r">EN MARCHA 2<i><s style="width:40%"></s></i>TE ESPERAN 2<i><s style="width:40%;background:#ffcf3d"></s></i></div>
+ <div class="target"><div class="lock"></div><canvas data-orb="a3f19c02" data-mood="waiting" style="width:220px;height:220px"></canvas></div>
+ <div class="tag"><b>PORTADA · TE PREGUNTA</b><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p></div>
+ <div class="radar">
+  <div class="blip" style="left:120px;top:60px;color:#ff6b85"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:56px;height:56px"></canvas>Versión</div>
+  <div class="blip" style="left:200px;top:40px"><canvas data-orb="c91d0a77" data-mood="working" style="width:48px;height:48px"></canvas>agent-orbs</div>
+  <div class="blip" style="left:285px;top:66px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:48px;height:48px"></canvas>Consultas</div>
+ </div>
+ <div class="cmd"><button>Saltar</button><button class="go">Contestar</button></div>
+</section>
+<section data-screen="chat" class="ch"><div class="v"></div>
+ <div class="who"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:110px;height:110px;margin:0 auto"></canvas><div style="font-weight:700;letter-spacing:.2em;font-size:13px;color:#3dffc4;margin-top:4px">CANAL · PORTADA</div></div>
+ <div class="wave"></div>
+ <div class="log">
+  <p class="me"><small>TÚ · 22:02</small>La portada se lee mal con poca luz, ¿la miras y me dices qué arreglo propones?</p>
+  <p><small>PORTADA · 22:04</small>El fallo viene de que la cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</p>
+  <p class="ask"><small>PORTADA PREGUNTA · 22:05</small>¿Contraste alto en la cabecera, o dejo el acabado suave?</p>
+ </div>
+ <div class="say"><span>Transmitir respuesta…</span><button>ENVIAR</button></div>
+</section>
+<script type="module" src="flow.js"></script></body></html>

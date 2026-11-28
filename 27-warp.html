@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>27 Túnel</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Outfit:wght@300;500&display=swap');
+body{background:#000;color:#eaf6ff;font-family:Outfit,sans-serif;overflow:hidden}
+.tun{position:absolute;left:50%;top:380px}
+.tun i{position:absolute;border:1px solid #5ab8ff;border-radius:50%;transform:translate(-50%,-50%)}
+.streak{position:absolute;left:50%;top:380px;width:900px;height:900px;transform:translate(-50%,-50%);background:repeating-conic-gradient(#5ab8ff22 0 .4deg,transparent .4deg 9deg);-webkit-mask:radial-gradient(circle,transparent 30px,#000 400px)}
+.o{position:absolute;transform:translate(-50%,-50%);text-align:center}.o b{display:block;font-weight:500;font-size:13px}
+.hd{position:absolute;top:22px;left:0;right:0;text-align:center;font:400 20px Audiowide;letter-spacing:.1em}.hd small{display:block;font:300 12px Outfit;color:#8fb5d6;letter-spacing:0}
+.q{position:absolute;left:16px;right:16px;bottom:24px;padding:16px;border-radius:18px;background:#0a1628e6;border:1px solid #f4b84a77}
+.q small{color:#f4b84a;font-size:12px}.q p{font-size:16px;margin-top:4px;line-height:1.35}.q .r{display:flex;gap:8px;margin-top:12px}.q button{flex:1;padding:12px;border-radius:12px;background:#14243f;font-weight:500}.q .go{background:#f4b84a;color:#000}
+.ch .m{margin:0 16px 12px;padding:12px 15px;border-radius:16px;background:#0a1628e6;border:1px solid #5ab8ff33;font-size:15px;line-height:1.36;position:relative}
+.ch .me{margin-left:60px}.ch .qq{border-color:#f4b84a}
+</style></head><body>
+<section data-screen="home"><div class="streak"></div>
+ <div class="tun"><i style="width:60px;height:60px;opacity:.2"></i><i style="width:160px;height:160px;opacity:.3"></i><i style="width:320px;height:320px;opacity:.4"></i><i style="width:560px;height:560px;opacity:.5"></i></div>
+ <div class="hd">HIPERESPACIO<small>Lo urgente viene hacia ti; lo tranquilo se aleja</small></div>
+ <div class="o" style="left:206px;top:375px;opacity:.4"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:36px;height:36px"></canvas></div>
+ <div class="o" style="left:250px;top:330px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:66px;height:66px"></canvas><b>Consultas</b></div>
+ <div class="o" style="left:150px;top:310px"><canvas data-orb="c91d0a77" data-mood="working" style="width:74px;height:74px"></canvas><b>agent-orbs</b></div>
+ <div class="o" style="left:320px;top:470px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:140px;height:140px"></canvas><b style="color:#ff6b85">Versión</b></div>
+ <div class="o" style="left:120px;top:560px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:230px;height:230px"></canvas></div>
+ <div class="q"><small>PORTADA · TE PREGUNTA · 3 MIN</small><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p><div class="r"><button>+ Lanzar encargo</button><button class="go">Contestar</button></div></div>
+</section>
+<section data-screen="chat" class="ch"><div class="streak" style="top:150px"></div>
+ <div style="position:absolute;left:50%;top:150px;transform:translate(-50%,-50%)"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:240px;height:240px"></canvas></div>
+ <div style="position:absolute;top:290px;left:0;right:0"><div style="text-align:center;font:400 22px Audiowide;margin-bottom:14px">PORTADA <span style="font:300 13px Outfit;color:#f4b84a">te espera</span></div>
+ <div class="m me">La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="m">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+ <div class="m qq">¿Contraste alto en la cabecera, o dejo el acabado suave?</div></div>
+ <div style="position:absolute;left:16px;right:16px;bottom:22px;padding:15px;border-radius:18px;background:#0a1628;border:1px solid #5ab8ff55;color:#8fb5d6">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

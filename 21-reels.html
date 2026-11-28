@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>21 Pantalla completa</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;900&display=swap');
+body{background:#000;color:#fff;font-family:Archivo,sans-serif}
+.bg{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 38%,#5a3d0a,#000 75%)}
+.big{position:absolute;left:50%;top:330px;transform:translate(-50%,-50%)}
+.dots{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
+.dots i{width:6px;height:6px;border-radius:3px;background:#fff5}.dots i.on{height:24px;background:#f4b84a}
+.info{position:absolute;left:18px;right:70px;bottom:120px}
+.info small{color:#f4b84a;font-weight:600}.info h1{font-weight:900;font-size:44px;line-height:.95;margin:4px 0 10px}.info p{font-size:17px;line-height:1.35}
+.side{position:absolute;right:14px;bottom:130px;display:flex;flex-direction:column;gap:18px;align-items:center;font-size:11px}
+.side span{width:48px;height:48px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center;font-size:20px}
+.reply{position:absolute;left:14px;right:14px;bottom:30px;display:flex;gap:8px}.reply button{flex:1;padding:15px;border-radius:30px;background:#ffffff1a;font-weight:600}.reply .go{background:#f4b84a;color:#000}
+.peek{position:absolute;left:0;right:0;bottom:-60px;height:80px;display:grid;place-items:start center;opacity:.4}
+.ch .m{margin:0 16px 12px;font-size:16px;line-height:1.38}.ch .me{color:#aaa}.ch .q{font-weight:600;font-size:19px;color:#f4b84a}
+</style></head><body>
+<section data-screen="home"><div class="bg"></div>
+ <div style="position:absolute;top:18px;left:0;right:0;text-align:center;font-weight:600;font-size:14px">Te esperan <b>2</b> · Trabajan <b>2</b></div>
+ <canvas class="big" data-orb="a3f19c02" data-mood="waiting" style="width:360px;height:360px"></canvas>
+ <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+ <div class="info"><small>TE PREGUNTA · 3 MIN</small><h1>Portada</h1><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p></div>
+ <div class="side"><span>◎</span>Chat<span>⌖</span>Anclar<span>＋</span>Nuevo</div>
+ <div class="reply"><button class="go">Contraste alto</button><button>Suave</button></div>
+</section>
+<section data-screen="chat" class="ch"><div class="bg" style="opacity:.6"></div>
+ <canvas class="big" data-orb="a3f19c02" data-mood="waiting" style="width:240px;height:240px;top:150px"></canvas>
+ <div style="position:absolute;top:290px;left:0;right:0"><h1 style="font-weight:900;font-size:34px;margin:0 16px 16px">Portada</h1>
+ <div class="m me">Tú: La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="m">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+ <div class="m q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div></div>
+ <div style="position:absolute;left:14px;right:14px;bottom:24px;padding:15px 18px;border-radius:30px;background:#ffffff1a;color:#aaa">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

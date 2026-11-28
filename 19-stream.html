@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>19 Flujo único</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Orbitron:wght@600&display=swap');
+body{background:#09090b;color:#f4f4f5;font-family:'Instrument Sans',sans-serif}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 6px}.hd b{font:600 18px Orbitron;letter-spacing:.08em}
+.pills{display:flex;gap:6px;padding:6px 16px 12px;overflow:hidden}
+.pills span{display:flex;align-items:center;gap:4px;padding:3px 10px 3px 3px;border-radius:30px;background:#18181b;font-size:12px;white-space:nowrap}
+.ev{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:10px 16px;border-top:1px solid #ffffff0d}
+.ev p{font-size:14.5px;line-height:1.36}.ev small{display:block;font-size:12px;color:#a1a1aa;margin-bottom:3px}.ev small b{color:var(--c)}
+.ev.q{background:linear-gradient(90deg,#f4b84a14,transparent)}.ev.q .bt{display:flex;gap:6px;margin-top:8px}.ev.q button{padding:8px 12px;border-radius:10px;background:#27272a;font-size:13px}.ev.q .go{background:#f4b84a;color:#09090b;font-weight:600}
+.in{position:absolute;left:12px;right:12px;bottom:18px;padding:14px;border-radius:16px;background:#18181b;color:#71717a}
+</style></head><body>
+<section data-screen="home"><div class="hd"><b>FLUJO</b><span style="font-size:12px;color:#a1a1aa">todos los agentes, un solo hilo</span></div>
+ <div class="pills"><span><canvas data-orb="a3f19c02" data-mood="waiting" style="width:26px;height:26px"></canvas>Portada</span><span><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:26px;height:26px"></canvas>Versión</span><span><canvas data-orb="c91d0a77" data-mood="working" style="width:26px;height:26px"></canvas>agent-orbs</span><span><canvas data-orb="4e8b2f10" data-mood="working" style="width:26px;height:26px"></canvas>Consultas</span></div>
+ <div class="ev q" style="--c:#f4b84a"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:92px;height:92px"></canvas><div><small><b>Portada</b> · ahora · pregunta</small><p>¿Aplico contraste alto o dejo el acabado suave?</p><div class="bt"><button class="go">Contraste alto</button><button>Suave</button><button>Abrir</button></div></div></div>
+ <div class="ev" style="--c:#5fe3c4"><canvas data-orb="4e8b2f10" data-mood="working" style="width:72px;height:72px"></canvas><div><small><b>Consultas</b> · hace 1 min</small><p>Revisadas 9 de 14 consultas.</p></div></div>
+ <div class="ev" style="--c:#ff6b85"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:80px;height:80px"></canvas><div><small><b>Versión</b> · hace 15 min · bloqueado</small><p>Falta permiso de escritura. ¿Publico en /srv/releases/v2.4?</p></div></div>
+ <div class="ev" style="--c:#5fe3c4"><canvas data-orb="c91d0a77" data-mood="working" style="width:72px;height:72px"></canvas><div><small><b>agent-orbs</b> · hace 20 min</small><p>Capturas como móvil hechas; reviso la de 412 px.</p></div></div>
+ <div class="ev" style="--c:#a1a1aa;opacity:.6"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:60px;height:60px"></canvas><div><small><b>Copia</b> · 21:20 · terminado</small><p>4,2 GB copiados y verificados.</p></div></div>
+ <div class="in">Escribe a cualquiera con @nombre…</div>
+</section>
+<section data-screen="chat"><div class="hd"><b>PORTADA</b><span style="font-size:12px;color:#f4b84a">filtrado · te espera</span></div>
+ <div style="display:grid;place-items:center;padding:6px 0 8px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:170px;height:170px"></canvas></div>
+ <div class="ev" style="--c:#a1a1aa"><div style="font:600 13px Orbitron;color:#a1a1aa">TÚ</div><div><small>22:02</small><p>La portada se lee mal con poca luz, ¿la miras?</p></div></div>
+ <div class="ev" style="--c:#f4b84a"><div style="font:600 13px Orbitron;color:#f4b84a">PORTADA</div><div><small>22:04</small><p>La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</p></div></div>
+ <div class="ev q" style="--c:#f4b84a"><div style="font:600 13px Orbitron;color:#f4b84a">PORTADA</div><div><small>22:05 · pregunta</small><p>¿Contraste alto en la cabecera, o dejo el acabado suave?</p><div class="bt"><button class="go">Contraste alto</button><button>Suave</button></div></div></div>
+ <div class="in">Mensaje a Portada</div>
+</section><script type="module" src="flow.js"></script></body></html>

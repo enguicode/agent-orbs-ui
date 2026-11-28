@@ -1,0 +1,46 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>03 Plataforma</title>
+<link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;800&display=swap');
+body{background:#07020f;color:#f7e9ff;font-family:Oxanium,sans-serif}
+.sky{position:absolute;inset:0 0 45% 0;background:linear-gradient(#07020f,#2a0838 70%,#ff2bd6 100%)}
+.sun{position:absolute;left:50%;top:300px;width:240px;height:240px;transform:translate(-50%,-50%);border-radius:50%;background:repeating-linear-gradient(#ffd23f 0 14px,transparent 14px 20px),linear-gradient(#ffd23f,#ff2bd6);-webkit-mask:linear-gradient(#000 50%,transparent 50%);mask:linear-gradient(#000 50%,transparent 50%);opacity:.25}
+.floor{position:absolute;left:-50%;right:-50%;top:55%;bottom:-20%;transform:perspective(380px) rotateX(62deg);transform-origin:top;
+ background:repeating-linear-gradient(90deg,#ff2bd6aa 0 2px,transparent 2px 56px),repeating-linear-gradient(0deg,#ff2bd6aa 0 2px,transparent 2px 56px),#0a0314}
+.hd{position:absolute;top:22px;left:20px;font-weight:800;font-size:30px;letter-spacing:.02em}.hd small{display:block;font-weight:400;font-size:13px;color:#d49fe6}
+.o{position:absolute;transform:translate(-50%,-100%);text-align:center}
+.o b{display:block;font-weight:600;white-space:nowrap}.o::after{content:"";display:block;margin:-6px auto 0;width:70%;height:12px;border-radius:50%;background:radial-gradient(closest-side,#ff2bd6,transparent)}
+.holo{position:absolute;padding:8px 10px;border:1px solid #22e4ff;background:#22e4ff14;font-size:13px;line-height:1.25;color:#cff8ff;width:170px}
+.holo::before{content:"";position:absolute;left:20px;bottom:-26px;width:1px;height:26px;background:#22e4ff}
+.new{position:absolute;right:18px;bottom:22px;padding:14px 20px;background:linear-gradient(90deg,#ff2bd6,#ffd23f);color:#07020f;font-weight:800;border-radius:2px}
+/* chat: projector */
+.proj{position:absolute;left:50%;top:330px;transform:translateX(-50%);width:260px;height:40px;border-radius:50%;background:radial-gradient(closest-side,#22e4ff,#22e4ff22 60%,transparent);}
+.beam{position:absolute;left:50%;top:90px;width:200px;height:260px;transform:translateX(-50%);background:linear-gradient(transparent,#22e4ff22);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)}
+.panes{position:absolute;left:14px;right:14px;top:400px;perspective:600px}
+.pn{padding:12px 14px;margin-bottom:10px;border:1px solid #22e4ff66;background:#22e4ff10;font-size:15px;line-height:1.35;transform:rotateX(8deg)}
+.pn.me{border-color:#ff2bd677;background:#ff2bd612;margin-left:40px}.pn.ask{border-color:#ffd23f;background:#ffd23f14}
+.in{position:absolute;left:14px;right:14px;bottom:20px;display:flex;gap:8px}.in span{flex:1;padding:13px;border:1px solid #ff2bd6;color:#d49fe6}.in button{padding:0 18px;background:#ff2bd6;color:#07020f;font-weight:800}
+</style></head><body>
+<section data-screen="home"><div class="sky"></div><div class="sun"></div><div class="floor"></div>
+ <div class="hd">Agentes<small>4 en la plataforma · 2 te esperan</small></div>
+ <div class="holo" style="left:22px;top:170px">Portada: ¿contraste alto o acabado suave?</div>
+ <div class="holo" style="left:214px;top:250px;border-color:#ff6b85;color:#ffd6de;background:#ff6b8514">Versión: ¿publico la versión 2.4?</div>
+ <div class="o" style="left:80px;top:470px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:150px;height:150px"></canvas><b>Portada</b></div>
+ <div class="o" style="left:320px;top:520px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:170px;height:170px"></canvas><b>Versión</b></div>
+ <div class="o" style="left:170px;top:430px"><canvas data-orb="c91d0a77" data-mood="working" style="width:84px;height:84px"></canvas><b style="font-size:12px">agent-orbs</b></div>
+ <div class="o" style="left:250px;top:395px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:60px;height:60px"></canvas><b style="font-size:11px">Consultas</b></div>
+ <div class="o" style="left:150px;top:740px"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:110px;height:110px"></canvas><b>Copia ✓</b></div>
+ <button class="new">Nuevo encargo</button>
+</section>
+<section data-screen="chat"><div class="sky" style="inset:0 0 60% 0"></div>
+ <div style="position:absolute;top:20px;left:18px;font-weight:800;font-size:22px">Portada<small style="display:block;font-weight:400;font-size:13px;color:#ffd23f">te espera · 3 min</small></div>
+ <div class="beam"></div>
+ <div style="position:absolute;left:50%;top:100px;transform:translateX(-50%)"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:230px;height:230px"></canvas></div>
+ <div class="proj"></div>
+ <div class="panes">
+  <div class="pn me">La portada se lee mal con poca luz, ¿la miras?</div>
+  <div class="pn">El fallo viene de que la cabecera pierde contraste con poca luz.</div>
+  <div class="pn ask">¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ </div>
+ <div class="in"><span>Mensaje</span><button>↑</button></div>
+</section>
+<script type="module" src="flow.js"></script></body></html>

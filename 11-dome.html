@@ -1,0 +1,33 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>11 Planetario</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Genos:wght@400;600;700&display=swap');
+body{background:#020310;color:#f3f1ff;font-family:Genos,sans-serif}
+.dome{position:absolute;left:-90px;right:-90px;top:-120px;height:760px;border-radius:50%;background:radial-gradient(circle at 50% 55%,#151a4a 0,#070926 55%,#020310 72%);box-shadow:inset 0 0 0 1px #ffd86b22}
+.mer{position:absolute;left:50%;top:50%;border:1px solid #ffd86b1c;border-radius:50%;transform:translate(-50%,-50%)}
+svg{position:absolute;inset:0}
+.s{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:16px}.s b{display:block;font-weight:600;font-size:17px}
+.hd{position:absolute;top:24px;left:0;right:0;text-align:center;font-size:15px;letter-spacing:.3em;color:#ffd86b}
+.card{position:absolute;left:16px;right:16px;bottom:22px;padding:16px;border-radius:20px;background:#0b0d26;border:1px solid #ffd86b44}
+.card p{font-size:19px;line-height:1.2}.card small{color:#ffd86b;font-size:14px}
+.card .r{display:flex;gap:8px;margin-top:12px}.card button{flex:1;padding:12px;border-radius:14px;background:#18194a;font-weight:600;font-size:16px}.card .go{background:#ffd86b;color:#020310}
+.ch .b{margin:0 16px 12px;padding:12px 14px;border-radius:18px;background:#0b0d26;font-size:17px;line-height:1.25;border:1px solid #9f8bff33}
+.ch .me{background:#18194a;margin-left:60px}.ch .q{border-color:#ffd86b}
+</style></head><body>
+<section data-screen="home"><div class="dome"><div class="mer" style="width:300px;height:300px"></div><div class="mer" style="width:520px;height:520px"></div></div>
+ <svg viewBox="0 0 412 915"><g stroke="#ffd86b" stroke-opacity=".3"><path d="M206 300 L95 190 M206 300 L320 200 M206 300 L110 430 M206 300 L310 440 M95 190 L320 200"/></g></svg>
+ <div class="hd">PLANETARIO</div>
+ <div class="s" style="left:206px;top:300px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:180px;height:180px"></canvas><b style="color:#ffd86b">Portada</b></div>
+ <div class="s" style="left:95px;top:190px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:100px;height:100px"></canvas><b style="color:#ff6b85">Versión</b></div>
+ <div class="s" style="left:320px;top:200px"><canvas data-orb="c91d0a77" data-mood="working" style="width:90px;height:90px"></canvas><b>agent-orbs</b></div>
+ <div class="s" style="left:110px;top:440px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:84px;height:84px"></canvas><b>Consultas</b></div>
+ <div class="s" style="left:310px;top:450px;opacity:.6"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:64px;height:64px"></canvas><b>Copia</b></div>
+ <div class="card"><small>Portada te pregunta · 3 min</small><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p><div class="r"><button>Abrir</button><button class="go">Contestar</button></div></div>
+</section>
+<section data-screen="chat" class="ch"><div class="dome" style="height:520px;top:-200px"></div>
+ <div class="hd" style="top:14px">PORTADA</div>
+ <div style="position:absolute;left:50%;top:44px;transform:translateX(-50%)"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:210px;height:210px"></canvas></div>
+ <div style="position:absolute;top:330px;left:0;right:0">
+  <div class="b me">La portada se lee mal con poca luz, ¿la miras?</div>
+  <div class="b">La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+  <div class="b q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div></div>
+ <div style="position:absolute;left:16px;right:16px;bottom:20px;padding:14px;border-radius:20px;background:#0b0d26;color:#8e8cb8;font-size:17px">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

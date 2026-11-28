@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>01 Sistema solar</title>
+<link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Saira:wght@300;500&display=swap');
+body{background:radial-gradient(circle at 50% 47%,#14203a 0,#05070f 60%);color:#dfe9ff;font-family:Saira,sans-serif}
+.hd{position:absolute;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:baseline}
+.hd h1{font:400 15px Michroma;letter-spacing:.25em}.hd span{font-size:12px;color:#7d8bb0}
+.sys{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:400px;height:400px}
+.ring{position:absolute;left:50%;top:50%;border:1px solid #6f8cff33;border-radius:50%;transform:translate(-50%,-50%)}
+.ring.r1{width:170px;height:170px;border-color:#ffb02066;box-shadow:0 0 30px #ffb02022 inset}.ring.r2{width:290px;height:290px}.ring.r3{width:396px;height:396px;border-style:dashed}
+.core{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff,#8fb3ff 40%,#2a3d8a 70%,transparent 72%);box-shadow:0 0 40px #8fb3ff}
+.p{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.p b{display:block;font-weight:500;font-size:12px;white-space:nowrap}.p i{font-style:normal;font-size:10.5px;color:#7d8bb0}
+.wait b{color:#ffcf6a}.block b{color:#ff6b85}
+.feed{position:absolute;left:16px;right:16px;bottom:20px;padding:14px 16px;border:1px solid #ffb02055;background:#0b1020cc;backdrop-filter:blur(8px);border-radius:4px}
+.feed small{color:#ffb020;font-size:11px;letter-spacing:.12em}.feed p{margin-top:4px;font-size:14.5px;line-height:1.35}
+.feed .row{display:flex;gap:8px;margin-top:10px}.feed button{flex:1;padding:10px;border:1px solid #ffb020;color:#ffb020;font-size:13px}.feed button.go{background:#ffb020;color:#05070f}
+/* chat */
+.ch{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+.top{display:flex;align-items:center;gap:12px;padding:18px 18px 10px}
+.top h2{font:400 13px Michroma;letter-spacing:.08em}.top small{display:block;color:#ffcf6a;font:300 12px Saira;letter-spacing:0;margin-top:4px}
+.trace{position:relative;padding:6px 18px 0 62px}
+.trace::before{content:"";position:absolute;left:38px;top:0;bottom:0;width:1px;background:linear-gradient(#6f8cff,transparent)}
+.m{position:relative;margin:0 0 16px;font-size:15px;line-height:1.4}
+.m::before{content:"";position:absolute;left:-28px;top:6px;width:9px;height:9px;border-radius:50%;background:#6f8cff;box-shadow:0 0 10px #6f8cff}
+.m.me{color:#9fb3e6}.m.me::before{background:#05070f;border:1px solid #9fb3e6;box-shadow:none}
+.m.ask{padding:12px 14px;border:1px solid #ffb02066;background:#ffb0200d}.m.ask::before{background:#ffb020;box-shadow:0 0 12px #ffb020}
+.m em{display:block;font-style:normal;font-size:11px;color:#56638a;margin-top:3px}
+.in{margin:0 14px 18px;display:flex;gap:8px}.in span{flex:1;border-bottom:1px solid #6f8cff66;padding:12px 4px;color:#56638a}.in button{width:46px;border-radius:50%;background:#6f8cff;color:#05070f}
+</style></head><body>
+<section data-screen="home">
+ <div class="hd"><h1>ÓRBITA</h1><span>2 te esperan · 2 en marcha</span></div>
+ <div class="sys">
+  <div class="ring r3"></div><div class="ring r2"></div><div class="ring r1"></div><div class="core"></div>
+  <div class="p wait" style="left:120px;top:150px"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:96px;height:96px"></canvas><b>Portada</b><i>te pregunta</i></div>
+  <div class="p block" style="left:285px;top:250px"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:96px;height:96px"></canvas><b>Versión</b><i>bloqueado</i></div>
+  <div class="p" style="left:330px;top:95px"><canvas data-orb="c91d0a77" data-mood="working" style="width:70px;height:70px"></canvas><b>agent-orbs</b></div>
+  <div class="p" style="left:60px;top:290px"><canvas data-orb="4e8b2f10" data-mood="working" style="width:70px;height:70px"></canvas><b>Consultas 9/14</b></div>
+  <div class="p" style="left:200px;top:372px"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:44px;height:44px"></canvas><b>Copia</b></div>
+  <div class="p" style="left:368px;top:330px;opacity:.5"><canvas data-orb="1d77f9e8" data-mood="resting" style="width:40px;height:40px"></canvas></div>
+ </div>
+ <div class="feed"><small>PORTADA · TE PREGUNTA</small><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p><div class="row"><button>Abrir</button><button class="go">Nuevo encargo</button></div></div>
+</section>
+<section data-screen="chat"><div class="ch">
+ <div class="top"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:64px;height:64px"></canvas><h2>DISEÑO DE PORTADA<small>Te espera desde hace 3 min · Opus alto</small></h2></div>
+ <div class="trace">
+  <p class="m me">La portada se lee mal con poca luz, ¿la miras y me dices qué arreglo propones?<em>22:02 · leído</em></p>
+  <p class="m">Leí portada.css y ejecuté 12 pruebas.<em>22:03</em></p>
+  <p class="m">El fallo viene de que la cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.<em>22:04</em></p>
+  <p class="m ask">¿Aplico el contraste alto en la cabecera, o dejo el acabado suave en toda la página?<em>22:05</em></p>
+ </div>
+ <div class="in"><span>Responder a Portada…</span><button>↑</button></div>
+</div></section>
+<script type="module" src="flow.js"></script></body></html>

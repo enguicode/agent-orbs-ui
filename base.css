@@ -1,0 +1,7 @@
+/* Shared reset for the orb-future mocks: phone frame 412x915, one <section data-screen> per screen. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:412px;height:915px;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas[data-orb]{display:block}
+section[data-screen]{position:absolute;inset:0;overflow:hidden}
+section[hidden]{display:none}
+button{font:inherit;color:inherit;background:none;border:0}

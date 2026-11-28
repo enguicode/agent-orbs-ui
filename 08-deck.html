@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>08 Baraja holográfica</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600&display=swap');
+body{background:radial-gradient(90% 60% at 50% 40%,#1d1240,#07041a);color:#f2ecff;font-family:Manrope,sans-serif}
+.hd{position:absolute;top:22px;left:20px;font:700 22px Unbounded}.hd small{display:block;font:400 13px Manrope;color:#9a90c8;margin-top:4px}
+.deck{position:absolute;left:50%;top:150px;width:300px;height:520px;transform:translateX(-50%);perspective:900px}
+.card{position:absolute;inset:0;border-radius:26px;border:1px solid transparent;background:linear-gradient(#150c33,#150c33) padding-box,linear-gradient(135deg,#8ff4ff,#a78bff,#ff7ad9) border-box;box-shadow:0 30px 60px #0008}
+.card.k3{transform:translate3d(36px,-28px,-160px) rotateY(-14deg);opacity:.45}.card.k2{transform:translate3d(18px,-14px,-80px) rotateY(-7deg);opacity:.7}
+.card.k1{display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center}
+.card.k1 h2{font:700 21px Unbounded;margin-top:6px}.card.k1 .st{font-size:13px;color:#f4b84a;margin-top:4px}
+.card.k1 p{font-size:16px;line-height:1.4;margin-top:14px}
+.card .sheen{position:absolute;inset:0;border-radius:26px;background:linear-gradient(115deg,transparent 30%,#ffffff14 45%,transparent 60%)}
+.btns{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:18px}
+.btns button{width:64px;height:64px;border-radius:50%;border:1px solid #a78bff88;font-size:22px}.btns .go{width:auto;padding:0 26px;border-radius:32px;background:linear-gradient(90deg,#8ff4ff,#a78bff,#ff7ad9);color:#14082a;font:700 14px Unbounded}
+.k1 .pg{margin-top:auto;font-size:12px;color:#9a90c8}
+/* chat: the card opened */
+.open{position:absolute;inset:14px;border-radius:28px;border:1px solid transparent;background:linear-gradient(#120a2b,#120a2b) padding-box,linear-gradient(135deg,#8ff4ff,#a78bff,#ff7ad9) border-box;padding:14px}
+.open .t{display:flex;align-items:center;gap:6px}.open h2{font:700 20px Unbounded}.open small{display:block;color:#f4b84a;font-size:12px;font-family:Manrope}
+.b{margin-top:10px;padding:12px 14px;border-radius:18px;font-size:14.5px;line-height:1.38;background:#ffffff0a}
+.b.me{background:#a78bff2e;margin-left:40px}.b.q{background:#f4b84a14;border:1px solid #f4b84a66}
+.open .in{position:absolute;left:14px;right:14px;bottom:14px;padding:14px;border-radius:20px;background:#ffffff0a;color:#9a90c8}
+</style></head><body>
+<section data-screen="home">
+ <div class="hd">Baraja<small>Una carta por agente · desliza para pasar</small></div>
+ <div class="deck">
+  <div class="card k3"></div><div class="card k2"></div>
+  <div class="card k1"><div class="sheen"></div><canvas data-orb="a3f19c02" data-mood="waiting" style="width:240px;height:240px"></canvas><h2>Portada</h2><div class="st">Te espera · 3 min</div><p>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</p><div class="pg">1 de 6</div></div>
+ </div>
+ <div class="btns"><button>✕</button><button class="go">Contestar</button><button>＋</button></div>
+</section>
+<section data-screen="chat"><div class="open">
+ <div class="t"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:120px;height:120px"></canvas><h2>Portada<small>Te espera · Opus alto</small></h2></div>
+ <div class="b me">La portada se lee mal con poca luz, ¿la miras?</div>
+ <div class="b">Leí portada.css y ejecuté 12 pruebas. La cabecera pierde contraste con poca luz.</div>
+ <div class="b q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ <div class="in">Mensaje</div></div>
+</section><script type="module" src="flow.js"></script></body></html>

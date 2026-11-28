@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>14 Cortes</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Figtree:wght@400;500&display=swap');
+body{background:#000;color:#fff;font-family:Figtree,sans-serif}
+.sl{position:relative;height:183px;overflow:hidden;border-bottom:1px solid #ffffff14}
+.sl canvas{position:absolute;top:50%;transform:translateY(-50%)}
+.sl.l canvas{left:-90px}.sl.r canvas{right:-90px}
+.sl .tx{position:absolute;top:50%;transform:translateY(-50%);width:220px}
+.sl.l .tx{right:18px;text-align:right}.sl.r .tx{left:18px}
+.sl h2{font:800 30px Syne;line-height:.95;letter-spacing:-.02em}.sl p{font-size:14px;color:#c9c9c9;margin-top:6px}.sl i{font-style:normal;font-size:13px;color:var(--c)}
+.sl.hot{background:linear-gradient(90deg,#f4b84a22,transparent 70%)}
+.ch .big{position:absolute;left:-140px;top:-140px}
+.ch .msgs{position:absolute;top:310px;left:16px;right:16px}
+.ch .msgs div{margin-bottom:12px;font-size:16px;line-height:1.38}.ch .me{color:#9a9a9a}.ch .q{font:800 22px Syne;line-height:1.15;color:#f4b84a}
+</style></head><body>
+<section data-screen="home">
+ <div class="sl r hot" style="--c:#f4b84a"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:300px;height:300px"></canvas><div class="tx"><i>Te espera · 3 min</i><h2>Portada</h2><p>¿Contraste alto o acabado suave?</p></div></div>
+ <div class="sl l" style="--c:#ff6b85"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:300px;height:300px"></canvas><div class="tx"><i>Bloqueado</i><h2>Versión</h2><p>¿Publico la versión 2.4?</p></div></div>
+ <div class="sl r" style="--c:#5fe3c4"><canvas data-orb="c91d0a77" data-mood="working" style="width:300px;height:300px"></canvas><div class="tx"><i>Trabajando</i><h2>agent-orbs</h2><p>Capturas como móvil</p></div></div>
+ <div class="sl l" style="--c:#5fe3c4"><canvas data-orb="4e8b2f10" data-mood="working" style="width:300px;height:300px"></canvas><div class="tx"><i>9 de 14</i><h2>Consultas</h2><p>Revisando consultas</p></div></div>
+ <div class="sl r" style="--c:#999;opacity:.5"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:300px;height:300px"></canvas><div class="tx"><i>Hecho</i><h2>Copia</h2></div></div>
+</section>
+<section data-screen="chat" class="ch">
+ <canvas class="big" data-orb="a3f19c02" data-mood="waiting" style="width:480px;height:480px"></canvas>
+ <div style="position:absolute;right:18px;top:200px;text-align:right"><div style="font:800 44px Syne;line-height:.9">Portada</div><div style="color:#f4b84a;font-size:14px">te espera</div></div>
+ <div class="msgs">
+  <div class="me">Tú: La portada se lee mal con poca luz, ¿la miras?</div>
+  <div>La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</div>
+  <div class="q">¿Contraste alto en la cabecera, o dejo el acabado suave?</div></div>
+ <div style="position:absolute;left:16px;right:16px;bottom:20px;padding:16px;border-radius:30px;background:#141414;color:#888">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>

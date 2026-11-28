@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>29 Asistente central</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@300;500;700&display=swap');
+body{background:radial-gradient(80% 50% at 50% 42%,#1c1430,#050409);color:#f4f0ff;font-family:Urbanist,sans-serif}
+.core{position:absolute;left:50%;top:330px;transform:translate(-50%,-50%)}
+.halo{position:absolute;left:50%;top:330px;width:380px;height:380px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #c7a6ff33;box-shadow:0 0 80px #c7a6ff22,inset 0 0 60px #c7a6ff22}
+.say{position:absolute;left:24px;right:24px;top:540px;text-align:center}.say p{font-weight:300;font-size:23px;line-height:1.25}.say small{color:#f4b84a;font-weight:500}
+.sats{position:absolute;left:0;right:0;top:60px;display:flex;justify-content:center;gap:16px}
+.sats div{text-align:center;font-size:11px;color:#a99cc8}
+.chips{position:absolute;left:16px;right:16px;bottom:110px;display:flex;gap:8px;justify-content:center}
+.chips button{padding:10px 16px;border-radius:20px;border:1px solid #c7a6ff55;font-weight:500}.chips .go{background:#f4b84a;color:#050409;border:none}
+.mic{position:absolute;left:16px;right:16px;bottom:24px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:32px;background:#ffffff0d;color:#a99cc8}
+.mic span{flex:1}.mic b{width:48px;height:48px;border-radius:50%;background:#c7a6ff;color:#050409;display:grid;place-items:center;font-size:20px}
+.ch .t{position:absolute;left:18px;right:18px;top:330px}
+.ch .t p{font-size:16px;line-height:1.4;margin-bottom:14px;font-weight:300}.ch .me{text-align:right;color:#a99cc8}.ch .q{font-weight:500 !important;font-size:20px !important;color:#fff}
+</style></head><body>
+<section data-screen="home">
+ <div class="sats">
+  <div><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:60px;height:60px"></canvas>Versión</div>
+  <div><canvas data-orb="c91d0a77" data-mood="working" style="width:60px;height:60px"></canvas>agent-orbs</div>
+  <div><canvas data-orb="4e8b2f10" data-mood="working" style="width:60px;height:60px"></canvas>Consultas</div>
+  <div style="opacity:.5"><canvas data-orb="e05a6c3b" data-mood="resting" style="width:60px;height:60px"></canvas>Copia</div></div>
+ <div class="halo"></div>
+ <canvas class="core" data-orb="a3f19c02" data-mood="waiting" style="width:300px;height:300px"></canvas>
+ <div class="say"><small>PORTADA DICE</small><p>«¿Aplico contraste alto en la cabecera, o dejo el acabado suave?»</p></div>
+ <div class="chips"><button class="go">Contraste alto</button><button>Suave</button><button>Más</button></div>
+ <div class="mic"><span>Habla o escribe a Portada…</span><b>●</b></div>
+</section>
+<section data-screen="chat" class="ch">
+ <div class="halo" style="top:170px;width:280px;height:280px"></div>
+ <canvas class="core" data-orb="a3f19c02" data-mood="waiting" style="width:230px;height:230px;top:170px"></canvas>
+ <div class="t">
+  <p class="me">La portada se lee mal con poca luz, ¿la miras?</p>
+  <p>La cabecera pierde contraste con poca luz. Los dos arreglos pasan las pruebas.</p>
+  <p class="q">¿Contraste alto en la cabecera, o dejo el acabado suave?</p></div>
+ <div class="mic"><span>Mensaje</span><b>●</b></div>
+</section><script type="module" src="flow.js"></script></body></html>

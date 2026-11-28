@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>12 Cabina</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Quantico:wght@400;700&display=swap');
+body{background:#0b0c0e;color:#e9edf2;font-family:Quantico,sans-serif}
+.win{position:absolute;top:0;height:430px;background:radial-gradient(1px 1px at 30% 20%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fffa,transparent),radial-gradient(1px 1px at 50% 80%,#fff8,transparent),linear-gradient(#050816,#0d1430);overflow:hidden;display:grid;place-items:center}
+.w1{left:0;width:150px;clip-path:polygon(0 0,100% 0,88% 100%,0 85%)}.w2{left:140px;width:132px;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}.w3{right:0;width:150px;clip-path:polygon(0 0,100% 0,100% 85%,12% 100%)}
+.frame{position:absolute;left:0;right:0;top:420px;bottom:0;background:linear-gradient(#1a1c20,#0b0c0e);border-top:2px solid #2c3038}
+.lbl{position:absolute;top:360px;font-size:12px;text-align:center;width:130px}
+.dash{position:absolute;left:14px;right:14px;top:440px}
+.screen{padding:14px;border-radius:6px;background:#06110d;border:1px solid #2bffa833;color:#a8ffd8;font-size:15px;line-height:1.35;box-shadow:inset 0 0 20px #2bffa81a}
+.screen small{color:#f4b84a;display:block;font-size:12px;margin-bottom:4px}
+.gauges{display:flex;gap:10px;margin-top:12px}
+.g{flex:1;height:90px;border-radius:6px;background:#121418;border:1px solid #2c3038;display:grid;place-items:center;font-size:11px;color:#8a919c;text-align:center}
+.g b{display:block;font-size:22px;color:#e9edf2}
+.sw{display:flex;gap:10px;margin-top:12px}.sw button{flex:1;padding:16px 8px;border-radius:6px;background:#1c1f25;border-bottom:3px solid #000;font-weight:700;font-size:13px}.sw .go{background:#f4b84a;color:#0b0c0e}
+.ch .screen{margin-bottom:10px}
+</style></head><body>
+<section data-screen="home">
+ <div class="win w1"><canvas data-orb="7b20e4d1" data-mood="blocked" style="width:120px;height:120px"></canvas></div>
+ <div class="win w2"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:140px;height:140px"></canvas></div>
+ <div class="win w3"><canvas data-orb="4e8b2f10" data-mood="working" style="width:110px;height:110px"></canvas></div>
+ <div class="lbl" style="left:8px;color:#ff6b85">VERSIÓN</div><div class="lbl" style="left:141px;color:#f4b84a">PORTADA</div><div class="lbl" style="right:6px;color:#2bffa8">CONSULTAS</div>
+ <div class="frame"></div>
+ <div class="dash">
+  <div class="screen"><small>COMUNICACIÓN ENTRANTE · PORTADA</small>¿Aplico contraste alto en la cabecera o dejo el acabado suave?</div>
+  <div class="gauges"><div class="g"><div><b>38%</b>5 HORAS</div></div><div class="g"><div><b>61%</b>SEMANA</div></div><div class="g"><div><b>2</b>EN VUELO</div></div></div>
+  <div class="sw"><button>CANAL</button><button>VERSIÓN</button><button class="go">CONTESTAR</button></div>
+  <div class="sw"><button style="background:#2bffa8;color:#0b0c0e">+ NUEVO ENCARGO</button></div>
+ </div>
+</section>
+<section data-screen="chat" class="ch">
+ <div class="win" style="left:0;right:0;height:300px;clip-path:polygon(0 0,100% 0,100% 80%,85% 100%,15% 100%,0 80%)"><canvas data-orb="a3f19c02" data-mood="waiting" style="width:230px;height:230px"></canvas></div>
+ <div class="frame" style="top:290px"></div>
+ <div class="dash" style="top:310px">
+  <div class="screen" style="color:#8a919c"><small style="color:#8a919c">TÚ · 22:02</small>La portada se lee mal con poca luz, ¿la miras?</div>
+  <div class="screen"><small style="color:#2bffa8">PORTADA · 22:04</small>La cabecera pierde contraste con poca luz.</div>
+  <div class="screen" style="border-color:#f4b84a"><small>PORTADA PREGUNTA · 22:05</small>¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ </div>
+ <div style="position:absolute;left:14px;right:14px;bottom:20px;display:flex;gap:8px"><span style="flex:1;padding:16px;border-radius:6px;background:#121418;border:1px solid #2c3038;color:#8a919c">Mensaje</span><button style="padding:0 18px;border-radius:6px;background:#f4b84a;color:#0b0c0e;font-weight:700">TX</button></div>
+</section><script type="module" src="flow.js"></script></body></html>

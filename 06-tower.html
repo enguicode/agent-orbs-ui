@@ -1,0 +1,39 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=412"><title>06 Torre</title><link rel="stylesheet" href="base.css"><style>
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Figtree:wght@400;600&display=swap');
+body{background:#06080c;color:#eef3ff;font-family:Figtree,sans-serif}
+.shaft{position:absolute;left:31%;top:0;bottom:0;width:4px;transform:translateX(-50%);background:linear-gradient(#5c7cff00,#5c7cff 20%,#00ffd5 80%,#00ffd500);box-shadow:0 0 16px #5c7cff}
+.hd{position:absolute;top:18px;left:18px;font:800 40px 'Big Shoulders Display';line-height:.9}.hd small{display:block;font:400 13px Figtree;color:#8590c0;margin-top:6px}
+.fl{position:absolute;left:0;right:0;height:150px;border-top:1px solid #5c7cff33;display:flex;align-items:center}
+.fl .n{position:absolute;left:14px;top:8px;font:800 14px 'Big Shoulders Display';color:#5c7cff}
+.fl .o{position:absolute;left:31%;transform:translateX(-50%)}
+.fl .t{position:absolute;width:150px;font-size:13px;line-height:1.3}.fl .t b{display:block;font-size:15px}
+.fl .t{left:auto!important;right:16px;top:44px;width:170px;text-align:left!important}
+.fl.cur{background:linear-gradient(90deg,transparent,#f4b84a1c,transparent);border-top-color:#f4b84a88}
+.car{position:absolute;left:31%;transform:translateX(-50%);width:130px;height:150px;border:1px solid #f4b84a;box-shadow:0 0 30px #f4b84a55}
+.new{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);padding:14px 24px;background:#00ffd5;color:#06080c;font:800 18px 'Big Shoulders Display';letter-spacing:.06em}
+.log{position:absolute;left:0;right:0;top:250px;bottom:80px}
+.lg{position:relative;margin:0 16px 18px;padding:12px 14px;border-left:2px solid #5c7cff;background:#5c7cff10;font-size:15px;line-height:1.35}
+.lg small{display:block;font:800 13px 'Big Shoulders Display';color:#5c7cff;letter-spacing:.06em}
+.lg.me{border-color:#8590c0;background:none;color:#aab3d8}.lg.ask{border-color:#f4b84a;background:#f4b84a12}.lg.ask small{color:#f4b84a}
+.in{position:absolute;left:16px;right:16px;bottom:20px;padding:14px;border:1px solid #5c7cff66;color:#8590c0}
+</style></head><body>
+<section data-screen="home"><div class="shaft"></div>
+ <div class="hd">TORRE<small>Planta por agente · arriba los que te necesitan</small></div>
+ <div class="fl cur r" style="top:110px"><span class="n">P5</span><div class="car" style="top:0"></div><canvas class="o" data-orb="a3f19c02" data-mood="waiting" style="width:130px;height:130px"></canvas><div class="t"><b style="color:#f4b84a">Portada</b>¿Contraste alto o acabado suave?</div></div>
+ <div class="fl l" style="top:260px"><span class="n">P4</span><canvas class="o" data-orb="7b20e4d1" data-mood="blocked" style="width:120px;height:120px"></canvas><div class="t" style="left:auto;right:16px;text-align:right"><b style="color:#ff6b85">Versión</b>¿Publico la versión 2.4?</div></div>
+ <div class="fl r" style="top:410px"><span class="n">P3</span><canvas class="o" data-orb="c91d0a77" data-mood="working" style="width:100px;height:100px"></canvas><div class="t"><b>agent-orbs</b>Capturas como móvil</div></div>
+ <div class="fl l" style="top:560px"><span class="n">P2</span><canvas class="o" data-orb="4e8b2f10" data-mood="working" style="width:100px;height:100px"></canvas><div class="t" style="left:auto;right:16px;text-align:right"><b>Consultas</b>9 de 14 consultas</div></div>
+ <div class="fl r" style="top:710px;opacity:.55"><span class="n">P1</span><canvas class="o" data-orb="e05a6c3b" data-mood="resting" style="width:80px;height:80px"></canvas><div class="t"><b>Copia</b>Terminado</div></div>
+ <button class="new">NUEVO ENCARGO</button>
+</section>
+<section data-screen="chat"><div class="shaft" style="left:34px"></div>
+ <div style="position:absolute;top:14px;left:70px;right:14px;height:210px;border:1px solid #f4b84a;box-shadow:0 0 40px #f4b84a33;display:flex;align-items:center;gap:6px">
+  <canvas data-orb="a3f19c02" data-mood="waiting" style="width:190px;height:190px"></canvas>
+  <div><div style="font:800 34px 'Big Shoulders Display';line-height:.95">PORTADA</div><div style="color:#f4b84a;font-size:13px;margin-top:6px">Planta 5 · te espera</div></div></div>
+ <div class="log" style="left:56px">
+  <div class="lg me"><small>TÚ</small>La portada se lee mal con poca luz, ¿la miras?</div>
+  <div class="lg"><small>PORTADA</small>El fallo viene de que la cabecera pierde contraste con poca luz.</div>
+  <div class="lg ask"><small>PREGUNTA</small>¿Contraste alto en la cabecera, o dejo el acabado suave?</div>
+ </div>
+ <div class="in" style="left:70px">Mensaje</div>
+</section><script type="module" src="flow.js"></script></body></html>
