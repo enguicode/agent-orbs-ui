@@ -206,15 +206,9 @@
   #mv[hidden] { display: none; }
   .mv-stage { position: absolute; inset: 0; overflow: hidden; }
   #mvFrame { position: absolute; top: 0; left: 0; width: 412px; height: 915px; border: 0; transform-origin: 0 0; }
-  .mv-bar { position: absolute; left: 0; right: 0; bottom: 0; transition: transform .25s ease, opacity .25s; display: flex; align-items: center; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--border); }
-  .mv-bar > button { flex: 0 0 48px; height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 18px; touch-action: manipulation; }
-  .mv-bar.off { transform: translateY(100%); opacity: 0; pointer-events: none; }
-  #mvHandle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 34px; height: 64px; border-radius: 14px 0 0 14px; border: 1px solid var(--border); border-right: 0; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); color: var(--text); font-size: 16px; touch-action: manipulation; }
-  .mv-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-  #mvName { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .mv-seg { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
-  .mv-seg button { padding: 6px 14px; background: none; border: 0; color: var(--sub); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .08em; touch-action: manipulation; }
-  .mv-seg button.on { background: var(--text); color: #07080d; font-weight: 600; }
+  #mvNext { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 38px; height: 72px; border-radius: 0 14px 14px 0; border: 1px solid var(--border); border-left: 0; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: manipulation; }
+  #mvNext b { font-size: 18px; line-height: 1; }
+  #mvNext span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--sub); }
 </style>
 </head>
 <body>
@@ -225,7 +219,7 @@
         <div class="mono" style="color:var(--mint)">AGENT ORBS UI · CARAS POLY-ORB</div>
         <h1>30 propuestas ultra futuristas</h1>
       </div>
-      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; abajo pasas a la siguiente o cambias entre portada y chat.</span></p>
+      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña › de la izquierda pasa a la siguiente y «atrás» vuelve a la lista.</span></p>
       <div class="filter-pills" id="filterPills">
         <button class="f-btn active" data-g="all">TODAS (30)</button>
         <button class="f-btn" data-g="t1">TANDA 1</button>
@@ -263,14 +257,7 @@
 
 <div id="mv" hidden>
   <div class="mv-stage" id="mvStage"><iframe id="mvFrame" title="Diseño"></iframe></div>
-  <button id="mvHandle" aria-label="Mostrar controles">⋮</button>
-  <nav class="mv-bar" id="mvBar">
-    <button id="mvList" aria-label="Lista">≡</button>
-    <button id="mvPrev" aria-label="Anterior">◀</button>
-    <div class="mv-mid"><span id="mvName"></span>
-      <div class="mv-seg"><button data-s="home">PORTADA</button><button data-s="chat">CHAT</button></div></div>
-    <button id="mvNext" aria-label="Siguiente">▶</button>
-  </nav>
+  <button id="mvNext" aria-label="Siguiente diseño"><b>›</b><span id="mvNum"></span></button>
 </div>
 <script>
 const CATALOG = [
@@ -343,7 +330,7 @@ function renderList() {
 const isPhone = matchMedia('(max-width: 860px)');
 
 function selectFile(file) {
-  if (isPhone.matches) { openedHere = true; location.hash = file + ':home'; return; }
+  if (isPhone.matches) { location.hash = file + ':home'; return; }
   activeFile = file;
   document.getElementById('frame').src = file + '#home';
   document.getElementById('frameChat').src = file + '#chat';
@@ -403,7 +390,6 @@ renderList();
 applyScale();
 
 // Phone viewer state lives in the URL hash (#05-mission.html:chat) so the back button and shared links work.
-let openedHere = false;
 function viewerState() {
   const [file, screen] = decodeURIComponent(location.hash.slice(1)).split(':');
   return CATALOG.some(x => x.file === file) ? { file, screen: screen === 'chat' ? 'chat' : 'home' } : null;
@@ -416,18 +402,6 @@ function fitViewer() {
   f.style.height = `${H / s}px`;
   f.style.transform = `translateX(${(W - 412 * s) / 2}px) scale(${s})`;
 }
-// The bar floats over the mock and hides itself; the edge tab brings it back.
-let barTimer;
-function showBar() {
-  document.getElementById('mvBar').classList.remove('off');
-  clearTimeout(barTimer);
-  barTimer = setTimeout(() => document.getElementById('mvBar').classList.add('off'), 3500);
-}
-document.getElementById('mvHandle').onclick = () => {
-  const bar = document.getElementById('mvBar');
-  if (bar.classList.contains('off')) showBar(); else { clearTimeout(barTimer); bar.classList.add('off'); }
-};
-document.getElementById('mvBar').addEventListener('pointerdown', showBar);
 function renderViewer() {
   const v = isPhone.matches && viewerState(), mv = document.getElementById('mv');
   mv.hidden = !v;
@@ -439,25 +413,17 @@ function renderViewer() {
   // iframe out of the history, so the back button and ☰ leave the viewer instead of paging the iframe
   const f = document.getElementById('mvFrame'), src = `${v.file}?${v.screen}#${v.screen}`;
   if (f.dataset.src !== src) { f.dataset.src = src; f.contentWindow.location.replace(src); }
-  document.getElementById('mvName').textContent = `${item.name} · ${list.findIndex(x => x.file === v.file) + 1}/${list.length}`;
-  document.querySelectorAll('.mv-seg button').forEach(b => b.classList.toggle('on', b.dataset.s === v.screen));
+  document.getElementById('mvNum').textContent = item.name.slice(0, 2);
   fitViewer();
-  showBar();
 }
 function goViewer(file, screen) { history.replaceState(null, '', '#' + file + ':' + screen); renderViewer(); }
 function stepViewer(dir) {
   const v = viewerState(), list = filteredList().length ? filteredList() : CATALOG;
   const idx = list.findIndex(x => x.file === v.file);
-  goViewer(list[(Math.max(idx, 0) + dir + list.length) % list.length].file, v.screen);
+  goViewer(list[(Math.max(idx, 0) + dir + list.length) % list.length].file, 'home');
 }
-document.getElementById('mvPrev').onclick = () => stepViewer(-1);
+// the left tab steps through the designs; the phone's back button returns to the list
 document.getElementById('mvNext').onclick = () => stepViewer(1);
-document.querySelectorAll('.mv-seg button').forEach(b => b.onclick = () => goViewer(viewerState().file, b.dataset.s));
-document.getElementById('mvList').onclick = () => {
-  if (openedHere) history.back();
-  else { history.replaceState(null, '', location.pathname); renderViewer(); }
-  renderList();
-};
 window.addEventListener('hashchange', () => { renderViewer(); renderList(); });
 window.addEventListener('resize', () => { if (!document.getElementById('mv').hidden) fitViewer(); });
 renderViewer();
