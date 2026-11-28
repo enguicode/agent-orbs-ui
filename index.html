@@ -206,10 +206,9 @@
   #mv[hidden] { display: none; }
   .mv-stage { position: absolute; inset: 0; overflow: hidden; }
   #mvFrame { position: absolute; top: 0; left: 0; width: 412px; height: 915px; border: 0; transform-origin: 0 0; }
-  .mv-tab { position: absolute; left: 0; top: 50%; width: 38px; height: 72px; border-radius: 0 14px 14px 0; border: 1px solid var(--border); border-left: 0; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; touch-action: manipulation; }
-  #mvPrev { transform: translateY(calc(-100% - 6px)); }
-  #mvNext { transform: translateY(6px); }
-  .mv-tab b { font-size: 18px; line-height: 1; }
+  /* one pill on the left edge: ‹ previous, number, › next */
+  .mv-tab { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 38px; display: flex; flex-direction: column; align-items: center; border-radius: 0 16px 16px 0; border: 1px solid var(--border); border-left: 0; background: rgba(16,18,27,.72); backdrop-filter: blur(8px); }
+  .mv-tab button { width: 100%; height: 46px; background: none; border: 0; color: var(--text); font-size: 20px; touch-action: manipulation; }
   .mv-tab span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--sub); }
 </style>
 </head>
@@ -259,8 +258,7 @@
 
 <div id="mv" hidden>
   <div class="mv-stage" id="mvStage"><iframe id="mvFrame" title="Diseño"></iframe></div>
-  <button class="mv-tab" id="mvPrev" aria-label="Diseño anterior"><b>‹</b></button>
-  <button class="mv-tab" id="mvNext" aria-label="Siguiente diseño"><b>›</b><span id="mvNum"></span></button>
+  <div class="mv-tab"><button id="mvPrev" aria-label="Diseño anterior">‹</button><span id="mvNum"></span><button id="mvNext" aria-label="Siguiente diseño">›</button></div>
 </div>
 <script>
 const CATALOG = [
