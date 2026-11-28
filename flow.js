@@ -27,7 +27,7 @@ const OPEN = /^(contest|abrir|respond|chat|entrar|gira|canal|◎)/i;
 document.addEventListener('click', e => {
   const sec = e.target.closest('section[data-screen]');
   if (!sec) return;
-  if (swiped) { swiped = false; return; } // the click that ends a swipe
+  if (swiped) return; // the click that ends a swipe
   if (e.target.closest('.fx-back')) return go('#home');
   if (e.target.closest('[data-next]')) return cycle(1);
   if (e.target.closest('[data-open]')) return go('#chat/' + featured);
@@ -43,10 +43,41 @@ document.addEventListener('click', e => {
   if (agent) go('#chat/' + agent);
 });
 // single-card homes: swipe sideways to pass to the next agent
-let x0, swiped = false;
+let x0, swiped = false; // swiped lasts until the next press: touch may send no click after a swipe
+document.addEventListener('pointerdown', () => { swiped = false; }, true);
 home.addEventListener('pointerdown', e => { x0 = e.clientX; });
 home.addEventListener('pointerup', e => {
-  if (home.dataset.cycle !== undefined && x0 != null && Math.abs(e.clientX - x0) > 40) { swiped = true; setTimeout(() => { swiped = false; }); cycle(e.clientX < x0 ? 1 : -1); }
+  if (home.dataset.cycle !== undefined && x0 != null && Math.abs(e.clientX - x0) > 40) { swiped = true; cycle(e.clientX < x0 ? 1 : -1); }
   x0 = null;
 });
+// chats: drag down to close; the chat follows the finger and goes back if released early
+let pull = null;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function settle(from, to) {
+  chat.style.transform = '';
+  return chat.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }],
+    { duration: still.matches ? 0 : 180, easing: 'ease-out' }).finished;
+}
+chat.addEventListener('pointerdown', e => { if (e.isPrimary) pull = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dy: 0 }; });
+chat.addEventListener('pointermove', e => {
+  if (e.pointerId !== pull?.id) return;
+  const dx = e.clientX - pull.x, dy = e.clientY - pull.y;
+  if (!pull.on) {
+    if (Math.hypot(dx, dy) < 15) return;
+    if (dy < Math.abs(dx)) { pull = null; return; } // sideways or upwards: not a close
+    pull.on = true; chat.setPointerCapture(e.pointerId);
+  }
+  pull.dy = Math.max(0, dy);
+  chat.style.transform = `translateY(${pull.dy}px)`;
+});
+function release(e) {
+  if (e.pointerId !== pull?.id) return;
+  const { on, dy, t } = pull; pull = null;
+  if (!on) return;
+  swiped = true;
+  const close = e.type === 'pointerup' && (dy > 110 || (dy > 40 && dy / (e.timeStamp - t) > 0.3)); // far enough, or a flick
+  if (close) settle(dy, innerHeight).then(() => go('#home')); else settle(dy, 0);
+}
+chat.addEventListener('pointerup', release);
+chat.addEventListener('pointercancel', release);
 show();

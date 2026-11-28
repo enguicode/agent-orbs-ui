@@ -19,6 +19,8 @@
     --mint: #3ff0c4;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* no pull-to-refresh; only on html: on body too, the phone list stops scrolling */
+  html { overscroll-behavior-y: none; }
   html, body {
     height: 100%;
     background: var(--bg);
@@ -432,8 +434,10 @@ function placeTab(y) {
   y = y ?? Number(localStorage.getItem('mvTabY') || max - 110);
   tab.style.top = Math.max(8, Math.min(max, y)) + 'px';
 }
-let drag = null;
-tab.addEventListener('pointerdown', e => { drag = { y0: e.clientY, top0: tab.offsetTop, moved: false }; tab.setPointerCapture(e.pointerId); });
+// touch sends no click after a drag, a mouse does: the flag lasts until the next press, so no real tap is lost
+let drag = null, dragged = false;
+tab.addEventListener('click', e => { if (dragged) e.stopPropagation(); }, true);
+tab.addEventListener('pointerdown', e => { dragged = false; drag = { y0: e.clientY, top0: tab.offsetTop, moved: false }; tab.setPointerCapture(e.pointerId); });
 tab.addEventListener('pointermove', e => {
   if (!drag) return;
   const dy = e.clientY - drag.y0;
@@ -441,7 +445,7 @@ tab.addEventListener('pointermove', e => {
   if (drag.moved) placeTab(drag.top0 + dy);
 });
 tab.addEventListener('pointerup', () => {
-  if (drag?.moved) { localStorage.setItem('mvTabY', tab.offsetTop); tab.addEventListener('click', e => e.stopPropagation(), { capture: true, once: true }); }
+  if (drag?.moved) { localStorage.setItem('mvTabY', tab.offsetTop); dragged = true; }
   drag = null;
 });
 window.addEventListener('resize', () => placeTab());

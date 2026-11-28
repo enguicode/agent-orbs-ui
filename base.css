@@ -1,6 +1,8 @@
 /* Shared reset for the orb-future mocks: phone frame 412x915, one <section data-screen> per screen. */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;-webkit-font-smoothing:antialiased}
+html,body{width:100%;height:100%;overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+/* nothing scrolls in the mocks: without this the browser takes the swipe and cancels our pointer events */
+html{touch-action:none}
 canvas[data-orb]{display:block}
 section[data-screen]{position:absolute;inset:0;overflow:hidden}
 section[hidden]{display:none}
