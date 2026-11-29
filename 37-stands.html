@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#240a1b">
+<title>37 · Grada</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+:root{--font:'Bricolage Grotesque';--bg:#240a1b;--ink:#fff1f6;--dim:#d0a3b8;--line:#653350;--panel:#3c162e;--accent:#ffbd8a;--on-accent:#30120a;--me:#8a2f5b;--bot:#451b36;--r:20px}
+.home{display:flex;flex-direction:column;background:radial-gradient(90% 46% at 50% 66%,#7c2c53,#240a1b)}
+.usage{flex:none}
+.stage{position:relative;flex:1;min-height:0;touch-action:none;overflow:hidden}
+.step{position:absolute;left:-25%;width:150%;height:190px;border-radius:50%;border-top:2px solid #b66a8d;background:linear-gradient(#5a2342aa,transparent 60%);pointer-events:none}
+.seat{position:absolute;left:0;top:0;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;will-change:transform}
+.seat .orb{width:128px}
+.seat .name{position:absolute;left:50%;top:113px;width:116px;margin-left:-58px;font-size:14px;line-height:1.15;opacity:0;transition:opacity .2s}
+.seat.front .name{opacity:1}
+.seat .marks{position:absolute;right:6px;top:2px;display:flex;gap:2px;transform:scale(var(--inv));transform-origin:100% 0}
+.seat[aria-pressed=true]::before{content:"";position:absolute;inset:12px;border-radius:50%;border:2px solid var(--accent)}
+.stage.snap .seat,.stage.snap .step{transition:transform .5s cubic-bezier(.22,.9,.3,1),opacity .4s}
+.podium{flex:none;padding:10px 14px calc(10px + var(--bottom));background:#3c162e;border-top:2px solid #b66a8d;border-radius:50% 50% 0 0/22px 22px 0 0}
+.talk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;min-height:112px;align-content:center}
+.talk .name{font-size:21px;line-height:1.1;grid-column:1/-1}
+.talk .line{display:flex;gap:12px;grid-column:1/-1;flex-wrap:wrap}
+.talk .say{grid-column:1/-1;font-size:15px}
+.keys{display:grid;grid-template-columns:50px 50px 1fr auto;gap:8px}
+.keys .icon{width:50px;height:50px;border:1px solid var(--line)}
+.keys .btn{min-height:50px;border-radius:25px}
+.chat{background:radial-gradient(60% 190px at 50% 0,#a13d6b,#240a1b)}
+.head{grid-template-columns:44px 1fr 44px;justify-items:center;padding-bottom:0}
+.head>.icon:first-child{grid-area:1/1}.head>.icon:last-child{grid-area:1/3}
+.head>.orb{grid-area:1/2;width:104px;margin-bottom:-6px}
+.who{grid-area:2/1/3/4;text-align:center}.who .name{-webkit-line-clamp:1}
+.mates{flex:none;display:flex;justify-content:center;gap:2px;height:64px;border-bottom:2px solid #b66a8d;border-radius:0 0 50% 50%/0 0 16px 16px;overflow:hidden}
+.mates button{width:60px;height:60px;border-radius:50%}
+.mates .orb{width:60px}
+.birth{background:radial-gradient(90px 70px at 50% 55%,#a13d6b,transparent)}
+.birth::before{content:"";position:absolute;left:8%;right:8%;top:94px;height:120px;border-radius:50%;border-top:2px solid #e39abd;background:#5a2342}
+.birth .orb{margin-top:-14px}
+.empty::before{content:"";width:100%;height:56px;border-radius:50%;border-top:2px solid #e39abd;box-shadow:0 -26px 0 -2px #240a1b,0 -28px 0 -2px #b66a8d}
+.is-empty :is(.podium,.stage){display:none}
+@media (max-height:500px){.mates{display:none}.who{grid-area:1/2;padding-left:56px}.head>.orb{justify-self:start}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+
+const CAPS = [3, 4, 5, 6]; // seats per row; every later row has 6
+const cap = r => CAPS[Math.min(r, CAPS.length - 1)];
+let mates, rowMates = () => [];
+
+start({
+  id: '37',
+  empty: { title: 'La grada está vacía', text: 'Cada encargo ocupa un asiento. Quien te necesite se sentará delante.' },
+  chat: {
+    build(api) { mates = h('nav.mates', { 'aria-label': 'Agentes de su fila' }); api.head.after(mates); },
+    update(a, api) {
+      // the rest of the row keeps watching from behind the stage
+      const list = rowMates(a.id).map(id => api.store.get(id)).filter(Boolean);
+      mates.hidden = !list.length;
+      api.keyed(mates, list, x => x.id, x => h('button', { onclick: () => api.switchTo(x.id) }, api.orb(x.id, x.phase)), (b, x) => {
+        api.setOrb(b.firstChild, x.id, x.phase); b.setAttribute('aria-label', api.describe(x));
+      });
+    },
+  },
+  home(el, api) {
+    let pos = 0, sel = null, list = [], rows = [];
+    const seats = h('div'), steps = h('div'), stage = h('.stage.snap', {}, steps, seats);
+    const talk = h('button.talk', {}, api.fact('name', 'clamp1'), h('.line', {}, api.stateTag(), api.fact('at'), api.fact('pin'), api.fact('new')), api.fact('say', 'clamp2'));
+    const nearer = h('button.icon', { 'aria-label': 'Fila de atrás', onclick: () => goRow(Math.round(pos) + 1) }, '↑');
+    const farther = h('button.icon', { 'aria-label': 'Fila de delante', onclick: () => goRow(Math.round(pos) - 1) }, '↓');
+    el.append(api.usageEl(), stage, h('.podium', {}, talk, h('.keys', {}, nearer, farther, h('button.btn', { onclick: () => api.open(sel) }, 'Abrir chat'), api.newButton('Encargo'))));
+    talk.addEventListener('click', () => api.open(sel));
+
+    const rowOf = id => rows.findIndex(r => r.includes(id));
+    rowMates = id => (rows[rowOf(id)] || []).filter(x => x !== id).slice(0, 5);
+    function paint() {
+      const W = stage.clientWidth, H = stage.clientHeight, front = Math.round(pos);
+      const y = d => (d >= 0 ? H - 92 - (H - 150) * (1 - 1 / (1 + .62 * d)) * 1.28 : H - 92 - d * 190);
+      rows.forEach((ids, r) => {
+        const d = r - pos, n = Math.max(ids.length, r ? Math.min(cap(r), 4) : ids.length);
+        const depth = d >= 0 ? 1 / (1 + .36 * d) : 1 - d * .4, s = depth * Math.min(1, W / n / 116);
+        const shown = d > -.95 && d < 4.6;
+        ids.forEach((id, j) => {
+          const seat = seats._nodes.get(id), off = (j - (ids.length - 1) / 2) * Math.min(W / n, 150), u = off / (W / 2);
+          seat.style.transform = `translate(${W / 2 + off}px,${y(d) + u * u * 16}px) scale(${s})`;
+          seat.style.setProperty('--inv', Math.min(2.6, 1 / s));
+          seat.style.opacity = d < 0 ? Math.max(0, 1 + d * 1.2) : d > 3.6 ? Math.max(0, 4.6 - d) : 1;
+          seat.style.visibility = shown ? '' : 'hidden';
+          // too small to tap: bring its row closer first
+          seat.style.pointerEvents = s * 128 < 44 ? 'none' : ''; seat.tabIndex = s * 128 < 44 ? -1 : 0; seat.style.zIndex = 50 - Math.round(d * 5);
+          seat.classList.toggle('front', r === front); seat.setAttribute('aria-pressed', id === sel);
+        });
+        const step = steps._nodes.get(r);
+        step.style.transform = `translateY(${y(d) + 30 * s}px)`; step.style.opacity = shown ? Math.max(0, Math.min(1, 1 + d)) * .9 : 0;
+      });
+      nearer.disabled = front >= rows.length - 1; farther.disabled = front <= 0;
+      const a = api.store.get(sel);
+      if (a) { api.fill(talk, a); talk.setAttribute('aria-label', `Abrir el chat. ${api.describe(a)}`); }
+    }
+    function goRow(r, id) {
+      pos = Math.max(0, Math.min(rows.length - 1, r));
+      const ids = rows[pos];
+      if (id) sel = id; else if (ids && !ids.includes(sel)) sel = ids[Math.floor((ids.length - 1) / 2)];
+      stage.classList.add('snap'); paint();
+    }
+    new ResizeObserver(() => paint()).observe(stage);
+
+    let d = null, moved = false;
+    stage.addEventListener('pointerdown', e => { moved = false; d = { y: e.clientY, pos, t: performance.now() }; });
+    stage.addEventListener('pointermove', e => {
+      if (!d) return;
+      const dy = e.clientY - d.y;
+      if (!moved && Math.abs(dy) > 9) { moved = true; stage.setPointerCapture(e.pointerId); stage.classList.remove('snap'); }
+      if (moved) { pos = Math.max(-.3, Math.min(rows.length - .7, d.pos + dy / 130)); paint(); }
+    });
+    const release = e => {
+      if (!d) return;
+      const dy = e.clientY - d.y, quick = performance.now() - d.t < 300 && Math.abs(dy) > 30, from = d.pos;
+      d = null;
+      if (moved) goRow(quick && Math.round(pos) === Math.round(from) ? Math.round(from) + Math.sign(dy) : Math.round(pos));
+    };
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    stage.addEventListener('click', e => { if (moved) { e.stopPropagation(); moved = false; } }, true);
+
+    function make(a) {
+      const s = h('button.seat', {}, api.orb(a.id, a.phase), h('.marks', {}, api.glyph(), api.fact('new')), api.fact('name', 'clamp2'));
+      api.bind(s, a.id, () => {
+        const r = rowOf(a.id);
+        if (a.id === sel && r === Math.round(pos)) api.open(a.id); else goRow(r, a.id);
+      });
+      return s;
+    }
+    return {
+      render(next) {
+        list = next; rows = [];
+        for (let i = 0, r = 0; i < list.length; r++) { rows.push(list.slice(i, i + cap(r)).map(a => a.id)); i += cap(r); }
+        api.keyed(steps, rows.map((_, r) => r), r => r, () => h('.step'));
+        api.keyed(seats, list, a => a.id, make, (s, a) => { api.fill(s, a); api.setOrb(s.firstChild, a.id, a.phase); s.setAttribute('aria-label', api.describe(a)); });
+        if (!list.some(a => a.id === sel)) sel = list.find(a => a.phase === 'wait')?.id || list[0]?.id || null;
+        if (pos > rows.length - 1) pos = Math.max(0, rows.length - 1);
+        paint();
+      },
+      orb: id => seats.querySelector(`.orb[data-agent="${id}"]`),
+      reveal(id) {
+        if (rowOf(id) < 0) return;
+        stage.classList.remove('snap'); pos = rowOf(id); sel = id; paint(); stage.offsetWidth; stage.classList.add('snap');
+      },
+    };
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#16191d">
+<title>40 · Dúo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+:root{--font:'Hanken Grotesk';--bg:#16191d;--ink:#f7f5f0;--dim:#b4b8be;--line:#444a53;--panel:#252a31;--accent:#f1e27d;--on-accent:#201d05;--me:#4b5566;--bot:#2b3139;--r:18px;--cut:44%}
+.home{display:flex;flex-direction:column}
+.usage{flex:none}
+.crew{flex:1;min-height:0;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;padding:2px 6px 14px}
+.one{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;flex:0 0 33.33%;padding:0 6px 12px;min-width:0}
+.one .orb{width:88px;margin-bottom:-6px}
+.one .name{font-size:15px;line-height:1.15;max-width:100%}
+.one .say{line-height:1.25}
+.one .line{display:flex;gap:0 8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.one:is([data-phase=wait],[data-phase=block]){flex-basis:50%}
+.one:is([data-phase=wait],[data-phase=block]) .orb{width:136px;margin:-8px 0 -10px}
+.one:is([data-phase=wait],[data-phase=block]) .name{font-size:18px}
+.one[data-phase=work]{flex-basis:50%}
+.one[data-phase=work] .orb{width:112px}
+.one .new{position:absolute;top:6px;left:calc(50% + 30px)}
+.one .pin{font-size:14px}
+.one[aria-current=true]::before{content:"";position:absolute;top:14px;width:62px;height:62px;border-radius:50%;border:2px dashed var(--accent)}
+.peek{position:relative;flex:none;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:18px 12px calc(10px + var(--bottom));background:var(--panel);border-radius:26px 26px 0 0;touch-action:none}
+.peek::before,.split::before{content:"";position:absolute;left:50%;top:8px;width:52px;height:5px;margin-left:-26px;border-radius:3px;background:var(--accent)}
+.peek>button:first-child{min-height:50px;text-align:left;min-width:0;font-size:15px;color:var(--dim)}
+.peek b{display:block;color:var(--ink);font-size:17px;line-height:1.2;font-weight:600}
+.in-chat .peek{visibility:hidden}
+.in-chat .crew{margin-bottom:calc(var(--chat-h,0px) - var(--peek,78px));padding-bottom:20px}
+.chat{top:var(--cut);padding-top:0;background:var(--panel);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px #000a}
+.chat.moving{transition:top .34s cubic-bezier(.22,.9,.3,1)}
+.chat.full{border-radius:0;padding-top:var(--top)}
+.split{position:absolute;left:25%;right:25%;top:0;height:22px;z-index:4}
+.split::after{content:"";position:absolute;inset:-22px 0 0}
+.chat.full .split::after{inset:0 0 -22px}
+.head{padding-top:16px;padding-bottom:0}
+.head>.orb{width:76px;margin:-4px 0}
+.agent .bubble{background:#343b45}
+.box{background:var(--bg)}
+.birth::before{content:"";position:absolute;width:74px;height:74px;border-radius:50%;border:2px dashed var(--accent)}
+.empty{z-index:2;background:var(--bg);inset:54px 0 0}
+.empty::before{content:"";width:100px;height:112px;border-radius:22px;border:2px solid var(--line);background:linear-gradient(transparent 49%,var(--accent) 49% 51%,var(--panel) 51%)}
+@media (max-height:500px){.head{padding-top:8px}.split{height:10px}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+
+const app = document.getElementById('app');
+let chat, cut = 0, from = 0, crew;
+const H = () => app.clientHeight;
+const half = () => (H() < 500 ? 0 : Math.round(H() * .44));
+
+function place(px, animate) {
+  cut = px;
+  chat.classList.toggle('moving', !!animate); chat.classList.toggle('full', px <= 0);
+  chat.style.setProperty('--cut', `${px}px`);
+  // the crew keeps only the space above the split, so all of it can still be reached
+  app.style.setProperty('--chat-h', `${H() - Math.max(px, half() || px)}px`);
+}
+function handleLabel(btn) { btn.setAttribute('aria-label', cut <= 0 ? 'Bajar el chat a la mitad' : 'Ampliar el chat'); }
+let handle;
+
+start({
+  id: '40', split: true,
+  empty: { title: 'Aquí no hay nadie todavía', text: 'Arriba estará tu equipo y abajo, la conversación.' },
+  drag: {
+    start() { from = cut; },
+    move(dy) { place(Math.max(0, from + dy)); },
+    end(dy, v) {
+      const fromFull = from <= 0, fast = v > .3 && dy > 40;
+      if (fromFull ? dy > H() * .62 : dy > 110 || fast) return true;
+      place(fromFull ? (dy > 70 || fast ? half() : 0) : dy < -60 ? 0 : half(), true);
+      handleLabel(handle);
+      return half() === 0 && dy > 110;
+    },
+  },
+  chat: {
+    build(api) {
+      chat = api.chat;
+      handle = h('button.split', { 'data-small': true, onclick: () => { place(cut <= 0 ? half() : 0, true); handleLabel(handle); } });
+      api.head.append(handle);
+      // writing needs the whole screen
+      api.foot.addEventListener('focusin', e => { if (e.target.tagName === 'TEXTAREA') { place(0, true); handleLabel(handle); } });
+      let last = 0;
+      new ResizeObserver(() => { if (H() !== last && api.current) place(cut > 0 ? half() : 0); last = H(); }).observe(app);
+    },
+    before(id, prev) {
+      if (!prev) { place(half()); handleLabel(handle); }
+      requestAnimationFrame(() => [...crew.children].find(c => c.dataset.id === id)?.scrollIntoView({ block: 'nearest' }));
+    },
+  },
+  home(el, api) {
+    let lastId = null;
+    crew = h('.crew.scroll');
+    const name = h('b.clamp1'), raise = h('button', { onclick: () => lastId && api.open(lastId) }, name, h('span', {}, 'Sube para abrir su chat'));
+    const peek = h('.peek', {}, raise, api.newButton('Encargo'));
+    el.append(api.usageEl(), crew, peek);
+    new ResizeObserver(() => app.style.setProperty('--peek', `${peek.offsetHeight}px`)).observe(peek);
+
+    // pulling the lower panel up opens the chat of the agent it names
+    let y0 = null, dy = 0;
+    peek.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; });
+    peek.addEventListener('pointermove', e => {
+      if (y0 === null) return;
+      dy = y0 - e.clientY;
+      if (dy > 8) { peek.setPointerCapture(e.pointerId); peek.style.transform = `translateY(${-Math.min(90, dy)}px)`; }
+    });
+    const release = ok => {
+      if (y0 === null) return;
+      y0 = null; peek.style.transform = '';
+      if (ok && dy > 50 && lastId) api.open(lastId);
+    };
+    peek.addEventListener('pointerup', () => release(true));
+    peek.addEventListener('pointercancel', () => release(false));
+    peek.addEventListener('click', e => { if (dy > 8) { e.stopPropagation(); dy = 0; } }, true);
+
+    function make(a) {
+      const b = h('button.one', { 'data-id': a.id }, api.orb(a.id, a.phase), api.fact('name', 'clamp2'), h('.line', {}, api.stateTag(), api.fact('at')), api.fact('say', 'clamp2'), api.fact('pin'), api.fact('new'));
+      api.bind(b, a.id);
+      return b;
+    }
+    return {
+      render(list) {
+        api.keyed(crew, list, a => a.id, make, (b, a) => {
+          api.fill(b, a); api.setOrb(b.firstChild, a.id, a.phase); b.setAttribute('aria-label', api.describe(a));
+          b.setAttribute('aria-current', a.id === api.current);
+        });
+        if (api.current) lastId = api.current;
+        if (!list.some(a => a.id === lastId)) lastId = list[0]?.id || null;
+        name.textContent = api.store.get(lastId)?.name || '';
+      },
+      orb: id => crew.querySelector(`.orb[data-agent="${id}"]`),
+      reveal(id) { this.orb(id)?.closest('.one').scrollIntoView({ block: 'nearest' }); },
+    };
+  },
+});
+</script>
+</body>
+</html>

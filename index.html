@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Orbs UI · 30 propuestas futuristas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+<title>Agent Orbs UI · 40 propuestas futuristas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -220,17 +220,19 @@
     <div class="sb-top">
       <div>
         <div class="mono" style="color:var(--mint)">AGENT ORBS UI · CARAS POLY-ORB</div>
-        <h1>30 propuestas ultra futuristas</h1>
+        <h1>40 propuestas ultra futuristas</h1>
       </div>
-      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Datos de ejemplo en <strong>shared.js</strong>; caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña ‹ › de la derecha pasa de diseño (arrástrala para subirla o bajarla) y «atrás» vuelve a la lista.</span></p>
+      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Las nuevas, <strong>31–40</strong>, son apps completas: puedes escribir, crear encargos y probar el gesto propio de cada una. Datos de ejemplo en <strong>shared.js</strong> (01–30) y <strong>kit/data.js</strong> (31–40); caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña ‹ › de la derecha pasa de diseño (arrástrala para subirla o bajarla) y «atrás» vuelve a la lista.</span></p>
       <div class="filter-pills" id="filterPills">
-        <button class="f-btn active" data-g="all">TODAS (30)</button>
+        <button class="f-btn active" data-g="all">TODAS (40)</button>
         <button class="f-btn" data-g="t1">TANDA 1</button>
         <button class="f-btn" data-g="t2">TANDA 2</button>
         <button class="f-btn" data-g="t3">TANDA 3</button>
         <button class="f-btn" data-g="t4">TANDA 4</button>
         <button class="f-btn" data-g="t5">TANDA 5</button>
         <button class="f-btn" data-g="t6">TANDA 6</button>
+        <button class="f-btn" data-g="t7">TANDA 7</button>
+        <button class="f-btn" data-g="t8">TANDA 8</button>
       </div>
     </div>
     <div class="list-scroll" id="listScroll"></div>
@@ -239,7 +241,7 @@
   <main class="stage">
     <div class="stage-bar">
       <div class="st-left">
-        <span class="mono" style="color:var(--mint)" id="counter">1 / 30</span>
+        <span class="mono" style="color:var(--mint)" id="counter">1 / 40</span>
         <span class="st-title" id="activeTitle">01 · Sistema solar</span>
       </div>
       <div class="st-controls">
@@ -293,7 +295,17 @@ const CATALOG = [
   { g:'t6', group:'TANDA 6 (26–30)', file:'27-warp.html', name:'27 · Túnel', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
   { g:'t6', group:'TANDA 6 (26–30)', file:'28-metro.html', name:'28 · Metro', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
   { g:'t6', group:'TANDA 6 (26–30)', file:'29-voice.html', name:'29 · Asistente central', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
-  { g:'t6', group:'TANDA 6 (26–30)', file:'30-layers.html', name:'30 · Capas de cristal', tag:'TANDA 6', color:'#6cb8ff', desc:'' }
+  { g:'t6', group:'TANDA 6 (26–30)', file:'30-layers.html', name:'30 · Capas de cristal', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'31-pendulums.html', name:'31 · Péndulos', tag:'TANDA 7', color:'#9edcff', desc:'Tira de un hilo', kit:true },
+  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'32-lens.html', name:'32 · Lente', tag:'TANDA 7', color:'#9edcff', desc:'Pellizca para acercar', kit:true },
+  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'33-prism.html', name:'33 · Prisma', tag:'TANDA 7', color:'#9edcff', desc:'Gira las caras', kit:true },
+  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'34-dock.html', name:'34 · Muelle', tag:'TANDA 7', color:'#9edcff', desc:'Mantén y arrastra al muelle', kit:true },
+  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'35-wave.html', name:'35 · Onda', tag:'TANDA 7', color:'#9edcff', desc:'Desliza y sube', kit:true },
+  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'36-score.html', name:'36 · Partitura', tag:'TANDA 8', color:'#ffbd8a', desc:'Arrastra el tiempo', kit:true },
+  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'37-stands.html', name:'37 · Grada', tag:'TANDA 8', color:'#ffbd8a', desc:'Acerca las filas', kit:true },
+  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'38-story.html', name:'38 · Relato', tag:'TANDA 8', color:'#ffbd8a', desc:'Tira de un párrafo', kit:true },
+  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'39-spiral.html', name:'39 · Espiral', tag:'TANDA 8', color:'#ffbd8a', desc:'Gira la espiral', kit:true },
+  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'40-duo.html', name:'40 · Dúo', tag:'TANDA 8', color:'#ffbd8a', desc:'Mueve la división', kit:true }
 ];
 
 let activeFile = CATALOG[0].file;
@@ -318,7 +330,7 @@ function renderList() {
       <div class="it-row">
         <span class="it-name"><i class="dot" style="background:${item.color}"></i>${item.name}</span>
         <span class="mono it-tag">${item.tag}</span>
-      </div>
+      </div>${item.desc ? `<div class="it-desc">${item.desc}</div>` : ''}
     </button>`;
   }
   scroll.innerHTML = html;
@@ -335,8 +347,10 @@ const isPhone = matchMedia('(max-width: 860px)');
 function selectFile(file) {
   if (isPhone.matches) { location.hash = file + ':home'; return; }
   activeFile = file;
-  document.getElementById('frame').src = file + '#home';
-  document.getElementById('frameChat').src = file + '#chat';
+  // in 31–40, "embed" keeps these frames out of the browser history
+  const query = CATALOG.find(x => x.file === file).kit ? '?embed' : '';
+  document.getElementById('frame').src = file + query + '#home';
+  document.getElementById('frameChat').src = file + query + '#chat';
   renderList();
   const btn = document.querySelector(`.item-btn[data-file="${file}"]`);
   if (btn) btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -395,12 +409,16 @@ applyScale();
 // Phone viewer state lives in the URL hash (#05-mission.html:chat) so the back button and shared links work.
 function viewerState() {
   const [file, screen] = decodeURIComponent(location.hash.slice(1)).split(':');
-  return CATALOG.some(x => x.file === file) ? { file, screen: screen === 'chat' ? 'chat' : 'home' } : null;
+  const item = CATALOG.find(x => x.file === file);
+  // 31–40 also take the id of one chat: #31-pendulums.html:chat/<id>
+  return item ? { file, kit: item.kit, screen: screen === 'chat' || (item.kit && /^chat\/[\w-]+$/.test(screen)) ? screen : 'home' } : null;
 }
 // Fill the screen: the mock keeps its 412 px width and takes the phone's height (at least 780 px,
 // below that the layouts start to overlap, so very short screens get thin side bars instead).
 function fitViewer() {
   const st = document.getElementById('mvStage'), f = document.getElementById('mvFrame');
+  f.style.width = f.style.height = f.style.transform = '';
+  if (viewerState()?.kit) { f.style.width = f.style.height = '100%'; return; } // 31–40 are real layouts: no scaling
   const W = st.clientWidth, H = st.clientHeight, s = Math.min(W / 412, H / 780);
   f.style.height = `${H / s}px`;
   f.style.transform = `translateX(${(W - 412 * s) / 2}px) scale(${s})`;
@@ -421,8 +439,11 @@ function renderViewer() {
   placeTab();
 }
 function goViewer(file, screen) { history.replaceState(null, '', '#' + file + ':' + screen); renderViewer(); }
-function stepViewer(dir) {
-  const v = viewerState(), list = filteredList().length ? filteredList() : CATALOG;
+async function stepViewer(dir) {
+  // 31–40 add a history entry for each open layer: close them first, so "back" still leaves the viewer
+  await document.getElementById('mvFrame').contentWindow.kitUnwind?.();
+  const v = viewerState(); if (!v) return;
+  const list = filteredList().length ? filteredList() : CATALOG;
   const idx = list.findIndex(x => x.file === v.file);
   goViewer(list[(Math.max(idx, 0) + dir + list.length) % list.length].file, 'home');
 }

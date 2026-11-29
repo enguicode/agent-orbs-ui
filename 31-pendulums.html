@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a1426">
+<title>31 · Péndulos</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+:root{--font:'Sora';--bg:#0a1426;--ink:#eef5ff;--dim:#a3b4cf;--line:#2b3c5b;--panel:#15233d;--accent:#9edcff;--me:#25528a;--bot:#172742;--r:20px}
+.home{display:flex;flex-direction:column;background:linear-gradient(#111f3a,#0a1426 45%)}
+.usage{border-bottom:2px solid #5b7399;flex:none}
+.rail{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;padding:0 12px}
+.rail::-webkit-scrollbar{display:none}
+.bob{position:relative;flex:0 0 152px;height:100%;touch-action:pan-x;transform-origin:50% 0;display:block;text-align:center}
+.cord{position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:calc(var(--len) + 20px);transform-origin:0 0;background:linear-gradient(#5b7399,var(--p))}
+.weight{position:absolute;left:4px;right:4px;top:var(--len);display:flex;flex-direction:column;align-items:center;gap:3px}
+.weight .orb{width:118px;margin:-6px 0 -10px}
+.weight .name{font-size:16px;line-height:1.2}
+.weight .say{line-height:1.3}
+.weight .new{position:absolute;right:20px;top:8px}
+.weight .line{display:flex;gap:8px;align-items:center}
+.spring .weight,.spring .cord{transition:transform .45s cubic-bezier(.2,1.7,.4,1)}
+.bob.ready .state::after{content:"Suelta";color:var(--accent)}
+.dock{flex:none;display:flex;gap:6px;padding:8px 10px calc(10px + var(--bottom))}
+.dock .jumpto{flex:1;min-width:0;min-height:50px;border-radius:16px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px}
+.dock .add{flex:0 0 auto;border-radius:16px;min-height:50px;padding:0 14px}
+.chat{overflow:visible;background:linear-gradient(#142443,#0a1426 190px)}
+.head{padding-bottom:10px}
+.head>.orb{width:92px;margin:14px 0 -14px}
+.head::before{content:"";position:absolute;left:105px;bottom:calc(100% - 38px);width:2px;height:1400px;background:linear-gradient(#5b7399,var(--p,#9edcff))}
+.log{padding-top:22px}
+@media (max-height:500px){.head::before{left:83px}}
+.birth::before{content:"";position:absolute;left:50%;top:0;width:2px;height:60px;background:#5b7399}
+.birth .orb{margin-top:22px}
+.empty::before{content:"";position:absolute;left:50%;top:52px;width:2px;height:22%;background:linear-gradient(#5b7399,transparent)}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+
+const DEPTH = { wait: 1, block: 1, work: .62, done: .3, idle: .04 }; // how low each state hangs
+const OPEN_AT = 90;
+
+start({
+  id: '31',
+  empty: { title: 'No hay nada colgado', text: 'Cada encargo cuelga de su hilo y baja cuando te necesita.' },
+  enter: () => [{ transform: 'translateY(-100%)' }, { transform: 'none' }],
+  birth() {},
+  chat: {
+    build(api) {
+      // the hanging figure swings a little while you read
+      let last = 0, timer = 0;
+      api.log.addEventListener('scroll', () => {
+        const v = api.log.scrollTop - last; last = api.log.scrollTop;
+        if (api.still) return;
+        api.fig.style.cssText = `transform-origin:50% -120px;transition:transform .5s cubic-bezier(.3,1.6,.5,1);transform:rotate(${Math.max(-6, Math.min(6, v / 6))}deg)`;
+        clearTimeout(timer); timer = setTimeout(() => { api.fig.style.transform = ''; }, 120);
+      }, { passive: true });
+    },
+  },
+  home(el, api) {
+    const rail = h('.rail'), dock = h('.dock');
+    const jumps = [['wait', 'Te esperan'], ['work', 'Trabajando'], ['done', 'Terminados'], ['idle', 'Inactivos']].map(([phase, label]) => {
+      const n = h('span');
+      const b = h('button.jumpto', { 'data-phase': phase, onclick: () => {
+        const target = [...rail.children].find(x => x.dataset.phase === phase || (phase === 'wait' && x.dataset.phase === 'block'));
+        if (target) rail.scrollTo({ left: target.offsetLeft - 12, behavior: api.still ? 'instant' : 'smooth' });
+      } }, h('i.glyph', {}, api.PHASES[phase].glyph), n);
+      return { phase, label, n, b };
+    });
+    dock.append(...jumps.map(j => j.b), api.newButton('Encargo'));
+    el.append(api.usageEl(), rail, dock);
+
+    function layout() {
+      const free = Math.max(20, rail.clientHeight - 262);
+      [...rail.children].forEach((b, i) => b.style.setProperty('--len', `${Math.round(6 + free * DEPTH[b.dataset.phase] + (i % 2 ? 0 : 8))}px`));
+    }
+    new ResizeObserver(layout).observe(rail);
+
+    // threads swing with the scroll speed; short threads swing faster
+    let last = 0, push = 0, running = false;
+    const swing = new WeakMap();
+    function tick() {
+      let moving = Math.abs(push) > .02;
+      [...rail.children].forEach((b, i) => {
+        const s = swing.get(b) || { a: 0, v: 0 };
+        const k = .02 + .03 * (1 - DEPTH[b.dataset.phase]) + (i % 3) * .003;
+        s.v = (s.v - s.a * k + push * .05) * .94; s.a = Math.max(-7, Math.min(7, s.a + s.v));
+        if (Math.abs(s.a) > .03 || Math.abs(s.v) > .03) moving = true; else s.a = s.v = 0;
+        swing.set(b, s); b.style.transform = s.a ? `rotate(${s.a.toFixed(2)}deg)` : '';
+      });
+      push *= .8;
+      if (moving) requestAnimationFrame(tick); else running = false;
+    }
+    rail.addEventListener('scroll', () => {
+      push += Math.max(-6, Math.min(6, (rail.scrollLeft - last) * .25)); last = rail.scrollLeft;
+      if (!running && !api.still) { running = true; requestAnimationFrame(tick); }
+    }, { passive: true });
+
+    function make(a) {
+      const cord = h('i.cord'), weight = h('.weight', {}, api.orb(a.id, a.phase), api.fact('new'), api.fact('name', 'clamp2'),
+        api.stateTag(), api.fact('say', 'clamp2'), h('.line', {}, api.fact('at'), api.fact('pin')));
+      const b = h('button.bob', {}, cord, weight);
+      let y0 = null, x0 = 0, pulling = false, dy = 0;
+      const stretch = v => {
+        weight.style.transform = v ? `translateY(${v}px)` : '';
+        cord.style.transform = v ? `scaleY(${1 + v / cord.offsetHeight})` : '';
+        b.classList.toggle('ready', v > OPEN_AT * .8);
+      };
+      b.addEventListener('click', e => { if (pulling) { e.stopImmediatePropagation(); pulling = false; } });
+      api.bind(b, a.id);
+      b.addEventListener('pointerdown', e => { y0 = e.clientY; x0 = e.clientX; pulling = false; dy = 0; b.classList.remove('spring'); });
+      b.addEventListener('pointermove', e => {
+        if (y0 === null) return;
+        dy = e.clientY - y0;
+        if (!pulling && dy > 9 && dy > Math.abs(e.clientX - x0)) { pulling = true; b.setPointerCapture(e.pointerId); }
+        if (pulling) stretch(Math.max(0, dy * .8));
+      });
+      const release = opens => {
+        if (y0 === null) return;
+        y0 = null;
+        if (!pulling) return;
+        if (opens && dy * .8 > OPEN_AT * .8) api.open(a.id);
+        b.classList.add('spring'); stretch(0);
+      };
+      b.addEventListener('pointerup', () => release(true));
+      b.addEventListener('pointercancel', () => release(false));
+      return b;
+    }
+    return {
+      render(list) {
+        api.keyed(rail, list, a => a.id, make, (b, a) => { api.fill(b, a); b.setAttribute('aria-label', api.describe(a)); });
+        for (const j of jumps) {
+          const n = list.filter(a => a.phase === j.phase || (j.phase === 'wait' && a.phase === 'block')).length;
+          j.n.textContent = n; j.b.disabled = !n; j.b.setAttribute('aria-label', `${j.label}: ${n}`);
+        }
+        layout();
+      },
+      orb: id => rail.querySelector(`.orb[data-agent="${id}"]`),
+      reveal(id) {
+        const b = this.orb(id)?.closest('.bob');
+        if (b && (b.offsetLeft < rail.scrollLeft || b.offsetLeft + b.offsetWidth > rail.scrollLeft + rail.clientWidth)) rail.scrollTo({ left: b.offsetLeft - 60, behavior: 'instant' });
+      },
+    };
+  },
+});
+</script>
+</body>
+</html>

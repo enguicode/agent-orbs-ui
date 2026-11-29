@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#081046">
+<title>39 · Espiral</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+:root{--font:'Exo 2';--bg:#081046;--ink:#f3f6ff;--dim:#b0bdf0;--line:#3848a0;--panel:#14206b;--accent:#8ceaff;--on-accent:#041a35;--me:#304cc4;--bot:#17246f;--r:22px}
+.home{display:flex;flex-direction:column;background:radial-gradient(circle at 50% 58%,#2438ae,#081046 68%)}
+.usage{flex:none}
+.info{flex:none;display:block;width:100%;height:140px;padding:4px 18px;text-align:left}
+.info .name{font-size:27px;line-height:1.05;font-weight:700}
+.info .line{display:flex;gap:12px;align-items:center;margin:5px 0 3px;flex-wrap:wrap}
+.info .say{font-size:16px}
+.coil{position:relative;flex:1;min-height:0;touch-action:none;overflow:hidden}
+.coil svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.coil path{fill:none;stroke:#7d93ff;stroke-width:2;stroke-opacity:.6;stroke-linecap:round}
+.node{position:absolute;left:0;top:0;width:156px;height:156px;margin:-78px 0 0 -78px;border-radius:50%;will-change:transform}
+.node .orb{width:156px}
+.node .marks{position:absolute;right:14px;top:10px;display:flex;gap:2px;transform:scale(var(--inv));transform-origin:100% 0}
+.node.far .marks :not(.glyph){display:none}.node.deep .marks{display:none}
+.keys{flex:none;display:grid;grid-template-columns:50px 1fr auto 50px;gap:8px;padding:4px 10px calc(10px + var(--bottom))}
+.keys .btn{min-height:50px;border-radius:25px}.keys .icon{width:50px;height:50px;border:1px solid var(--line)}
+.chat{background:radial-gradient(circle at 92px 54px,#2d45c4,#081046 260px)}
+.head{grid-template-columns:44px 112px 1fr 44px;padding-bottom:0}
+.ring{position:relative;width:112px;height:112px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;width:112px;height:112px}
+.ring path{fill:none;stroke-width:3;stroke-linecap:round;stroke:#4058c8}
+.ring path+path{stroke:var(--accent)}
+.ring .orb,.head .ring .orb{width:80px}
+.memory{display:block;font-size:14px;color:var(--dim)}
+.birth::before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;border:2px solid transparent;border-bottom-color:#7d93ff;transform:translate(-62px,-62px) rotate(-30deg)}
+.empty::before{content:"";width:110px;height:110px;border-radius:50%;border:2px solid #7d93ff;border-right-color:transparent;background:radial-gradient(circle at 50% 46%,transparent 30px,#7d93ff 31px 33px,transparent 34px)}
+.is-empty :is(.info,.coil,.keys){display:none}
+@media (max-height:500px){.ring,.ring svg{width:52px;height:52px}.ring .orb{width:40px!important}.head{grid-template-columns:44px 52px 1fr 44px}.memory{display:none}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+
+const NS = 'http://www.w3.org/2000/svg', STEP = 40; // degrees between figures
+const svgWith = (n, box) => { const s = document.createElementNS(NS, 'svg'); if (box) s.setAttribute('viewBox', box); s.setAttribute('aria-hidden', 'true'); for (let i = 0; i < n; i++) s.append(document.createElementNS(NS, 'path')); return s; };
+let used, memory;
+
+start({
+  id: '39',
+  empty: { title: 'La espiral empieza contigo', text: 'El primer encargo será su extremo. Los siguientes se irán enrollando detrás.' },
+  enter(rect) {
+    const box = document.getElementById('app').getBoundingClientRect();
+    const x = rect ? rect.x + rect.width / 2 - box.x : box.width / 2, y = rect ? rect.y + rect.height / 2 - box.y : box.height / 2;
+    return [{ transformOrigin: `${x}px ${y}px`, transform: 'rotate(-60deg) scale(.1)', opacity: 0 }, { transformOrigin: `${x}px ${y}px`, transform: 'none', opacity: 1 }];
+  },
+  chat: {
+    build(api) {
+      // the spiral around the figure fills up with the memory this chat uses
+      const ring = svgWith(2, '0 0 112 112');
+      let d = '';
+      for (let a = 0; a <= 620; a += 8) {
+        const r = 54 - (a / 620) * 11, t = ((a - 90) * Math.PI) / 180;
+        d += `${d ? 'L' : 'M'}${(56 + r * Math.cos(t)).toFixed(1)} ${(56 + r * Math.sin(t)).toFixed(1)}`;
+      }
+      for (const p of ring.children) { p.setAttribute('d', d); p.setAttribute('pathLength', '100'); }
+      used = ring.lastChild; memory = h('span.memory');
+      const wrap = h('.ring', {}, ring);
+      api.fig.replaceWith(wrap); wrap.append(api.fig);
+      api.head.querySelector('.who').append(memory);
+    },
+    update(a) { used.setAttribute('stroke-dasharray', `${a.mem} 200`); memory.textContent = `Memoria ${a.mem} %`; },
+  },
+  home(el, api) {
+    let pos = 0, target = 0, sel = null, list = [], raf = 0;
+    const svg = svgWith(1), nodes = h('div'), coil = h('.coil', {}, svg, nodes);
+    const info = h('button.info', {}, api.fact('name', 'clamp2'), h('.line', {}, api.stateTag(), api.fact('at'), api.fact('pin'), api.fact('new')), api.fact('say', 'clamp2'));
+    const prev = h('button.icon', { 'aria-label': 'Agente anterior', onclick: () => go(Math.round(target) - 1) }, '‹');
+    const next = h('button.icon', { 'aria-label': 'Agente siguiente', onclick: () => go(Math.round(target) + 1) }, '›');
+    el.append(api.usageEl(), info, coil, h('.keys', {}, prev, h('button.btn', { onclick: () => api.open(sel) }, 'Abrir chat'), api.newButton('Encargo'), next));
+    info.addEventListener('click', () => api.open(sel));
+
+    /** Place on the spiral: 0 is the big end, near the thumb; it shrinks towards the centre. */
+    function place(s) {
+      const W = coil.clientWidth, H = coil.clientHeight, R = Math.min(W * .4, (H - 100) / 1.72);
+      const r = R * Math.exp(s >= 0 ? -.092 * s : -.3 * s), t = ((90 + s * STEP) * Math.PI) / 180;
+      return { x: W / 2 + r * Math.cos(t), y: H - 70 - R + r * Math.sin(t), k: (s >= 1 ? .7 * Math.exp(-.115 * (s - 1)) : s >= 0 ? 1 - .3 * s : 1) * Math.min(1, R / 118) };
+    }
+    function paint() {
+      list.forEach((a, i) => {
+        const n = nodes._nodes.get(a.id), s = i - pos, p = place(Math.min(s, 24));
+        const alpha = s < 0 ? 1 + s / 1.4 : s > 15 ? 1 - (s - 15) / 5 : 1;
+        n.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.k})`;
+        n.style.setProperty('--inv', Math.min(2.6, 1 / p.k));
+        n.style.opacity = Math.max(0, alpha); n.style.visibility = alpha > 0 ? '' : 'hidden';
+        n.style.zIndex = 60 - Math.round(Math.abs(s) * 2);
+        n.classList.toggle('far', s > 4.5); n.classList.toggle('deep', s > 9.5);
+        // the inner ones are too small to tap: turn the spiral or use the arrows
+        n.style.pointerEvents = s > 6.5 ? 'none' : ''; n.tabIndex = s > 6.5 ? -1 : 0;
+      });
+    }
+    function tick() {
+      raf = 0; pos += (target - pos) * (api.still ? 1 : .2);
+      if (Math.abs(target - pos) < .004) pos = target; else raf = requestAnimationFrame(tick);
+      paint();
+    }
+    function show() {
+      const i = Math.max(0, Math.min(list.length - 1, Math.round(target))), a = list[i];
+      if (!a) return;
+      if (a.id !== sel && sel) navigator.vibrate?.(4);
+      sel = a.id; api.fill(info, a); info.setAttribute('aria-label', `Abrir el chat. ${api.describe(a)}`);
+      prev.disabled = i === 0; next.disabled = i === list.length - 1;
+    }
+    function go(i) { target = Math.max(0, Math.min(list.length - 1, i)); show(); raf ||= requestAnimationFrame(tick); }
+    new ResizeObserver(() => {
+      let d = '';
+      for (let s = -1.2; s < 20; s += .1) { const p = place(s); d += `${d ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`; }
+      svg.firstChild.setAttribute('d', d); paint();
+    }).observe(coil);
+
+    // turn with the finger: the figure under it follows the circle
+    let d = null, moved = false;
+    const angle = e => {
+      const r = coil.getBoundingClientRect(), R = Math.min(r.width * .4, (r.height - 100) / 1.72);
+      return (Math.atan2(e.clientY - (r.bottom - 70 - R), e.clientX - (r.x + r.width / 2)) * 180) / Math.PI;
+    };
+    coil.addEventListener('pointerdown', e => { moved = false; d = { x: e.clientX, y: e.clientY, a: angle(e), v: 0 }; });
+    coil.addEventListener('pointermove', e => {
+      if (!d) return;
+      if (!moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9) { moved = true; coil.setPointerCapture(e.pointerId); d.a = angle(e); }
+      if (!moved) return;
+      const now = angle(e);
+      let turn = now - d.a;
+      if (turn > 180) turn -= 360;
+      if (turn < -180) turn += 360;
+      d.a = now; d.v = turn / STEP;
+      target = pos = Math.max(-.4, Math.min(list.length - .6, pos - turn / STEP));
+      paint(); show();
+    });
+    const release = () => { if (!d) return; const { v } = d; d = null; if (moved) go(Math.round(target - Math.max(-2, Math.min(2, v * 6)))); };
+    coil.addEventListener('pointerup', release);
+    coil.addEventListener('pointercancel', release);
+    coil.addEventListener('click', e => { if (moved) { e.stopPropagation(); moved = false; } }, true);
+
+    function make(a) {
+      const n = h('button.node', { 'data-small': true }, api.orb(a.id, a.phase), h('.marks', {}, api.glyph(), api.fact('new')));
+      api.bind(n, a.id, () => { if (a.id === sel) api.open(a.id); else go(list.findIndex(x => x.id === a.id)); });
+      return n;
+    }
+    return {
+      render(next) {
+        list = next;
+        api.keyed(nodes, list, a => a.id, make, (n, a) => { api.fill(n, a); api.setOrb(n.firstChild, a.id, a.phase); n.setAttribute('aria-label', api.describe(a)); });
+        if (!d) { const i = Math.max(0, list.findIndex(a => a.id === sel)); if (i !== target) pos = target = i; }
+        show(); paint();
+      },
+      orb: id => nodes.querySelector(`.orb[data-agent="${id}"]`),
+      reveal(id) { const i = list.findIndex(a => a.id === id); if (i >= 0) { pos = target = i; show(); paint(); } },
+    };
+  },
+});
+</script>
+</body>
+</html>

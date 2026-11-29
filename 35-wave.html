@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0f0b2b">
+<title>35 · Onda</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Syne:wght@700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+:root{--font:'Instrument Sans';--display:'Syne';--bg:#0f0b2b;--ink:#f7f4ff;--dim:#b1aad6;--line:#3a3370;--panel:#1d1747;--accent:#ff93bf;--me:#6c2f78;--bot:#211b50;--r:22px}
+.home{display:flex;flex-direction:column;background:linear-gradient(#0f0b2b 50%,#2c1654)}
+.usage{flex:none}
+.focus{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 22px;text-align:center;width:100%;border-radius:30px;overflow:hidden}
+.focus .orb{flex:0 1 auto;min-height:0;width:min(58vw,300px,calc(var(--vh,100dvh) - 430px));margin:-8px 0 -4px}
+.focus .name{font:700 25px/1.1 var(--display),sans-serif}
+.focus .say{font-size:16px}
+.focus .line{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.focus .go{display:none;color:var(--accent);font-weight:600}
+.armed .focus .go{display:block}.armed .focus .say{display:none}
+.keys{flex:none;display:grid;grid-template-columns:50px 1fr 1fr 50px;gap:6px;padding:6px 10px 0;position:relative;z-index:2}
+.keys .btn{min-height:50px;border-radius:25px;padding:4px 10px}
+.keys .icon{width:50px;height:50px;border:1px solid var(--line)}
+.in-viewer .keys{padding-right:46px;grid-template-columns:46px 1fr 1fr 46px;gap:4px}.in-viewer .keys .icon{width:46px}.in-viewer .keys .btn{padding:4px 2px;font-size:15px}
+.wave{position:relative;flex:none;height:146px;margin-bottom:calc(6px + var(--bottom));touch-action:none;cursor:grab;outline-offset:-4px}
+.wave svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wave path{fill:none;stroke:url(#g);stroke-width:3;stroke-linecap:round}
+.drop{position:absolute;left:0;top:0;width:96px;margin:-48px 0 0 -48px;pointer-events:none;will-change:transform}
+.drop .orb{width:96px}
+.drop .glyph{position:absolute;left:50%;top:-4px;margin-left:-10px;transform:scale(var(--inv)) translateY(-70%);display:none}
+.drop:is([data-phase=wait],[data-phase=block]) .glyph{display:grid}
+.drop.has-new::after{content:"";position:absolute;left:50%;bottom:-6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff;transform:scale(var(--inv))}
+.head{padding-bottom:0}.head>.orb{width:80px}.who .name{font-family:var(--display),sans-serif}
+.chat{background:linear-gradient(#2c1654,#0f0b2b 180px)}
+.chat .wave{height:66px;margin:0;border-bottom:1px solid var(--line)}
+.chat .wave .glyph{display:none}
+.birth::before{content:"";position:absolute;left:0;right:0;bottom:8px;height:58px;background:radial-gradient(60px 60px at 50% 100%,transparent 57px,var(--accent) 58px,var(--accent) 60px,transparent 61px)}
+.empty::before{content:"";width:100%;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.is-empty :is(.focus,.keys,.wave){display:none}
+@media (max-height:500px){.chat .wave{display:none}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/** A line of figures that rises under the finger. */
+function makeWave(api, { rest, peak, size, pick, lift }) {
+  const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+  const defs = document.createElementNS(NS, 'defs'), grad = document.createElementNS(NS, 'linearGradient');
+  grad.id = 'g';
+  for (const [offset, color] of [['0', '#7667ff'], ['.5', '#ff93bf'], ['1', '#ffc98f']]) {
+    const s = document.createElementNS(NS, 'stop'); s.setAttribute('offset', offset); s.setAttribute('stop-color', color); grad.append(s);
+  }
+  defs.append(grad); svg.setAttribute('aria-hidden', 'true'); svg.append(defs, path);
+  const drops = h('div'), el = h('.wave', { tabIndex: 0, role: 'slider', 'data-nodrag': true, 'aria-label': 'Elegir agente', 'aria-valuemin': '0' }, svg, drops);
+  let list = [], sel = 0, finger = null, amp = .62, target = .62, x = null, raf = 0;
+
+  const slot = i => { const pad = size * .36, w = el.clientWidth - pad * 2; return list.length > 1 ? pad + (w * i) / (list.length - 1) : el.clientWidth / 2; };
+  function draw() {
+    raf = 0;
+    const goal = finger ?? slot(sel);
+    x ??= goal;
+    const k = api.still ? 1 : finger === null ? .22 : .5;
+    x += (goal - x) * k; amp += (target - amp) * k;
+    const base = el.clientHeight - size * rest * .5 - 10, rise = el.clientHeight - size * .5 - size * rest * .5 - 10, wide = size * .74;
+    const bump = px => amp * Math.exp(-(((px - x) / wide) ** 2));
+    let d = '';
+    for (let px = 0; px <= el.clientWidth; px += 6) d += `${d ? 'L' : 'M'}${px} ${(base + size * rest * .5 + 5 - bump(px) * rise * .8).toFixed(1)}`;
+    path.setAttribute('d', d);
+    [...drops.children].forEach((c, i) => {
+      const px = slot(i), off = px - x, near = bump(px), scale = rest + (peak - rest) * near;
+      // neighbours move aside so the raised figure has room
+      const push = amp * Math.sign(off) * Math.min(1, Math.abs(off) / (size * .3)) * size * .24 * Math.exp(-((off / (wide * 1.6)) ** 2));
+      c.style.transform = `translate(${px + push}px,${base - near * rise}px) scale(${scale})`;
+      c.style.zIndex = Math.round(near * 100); c.style.setProperty('--inv', 1 / scale);
+    });
+    if (Math.abs(goal - x) > .3 || Math.abs(target - amp) > .01) kick();
+  }
+  const kick = () => { raf ||= requestAnimationFrame(draw); };
+  function choose(i) {
+    const next = Math.max(0, Math.min(list.length - 1, i));
+    if (next !== sel) { sel = next; navigator.vibrate?.(4); pick(list[sel].id, false); }
+    label(); kick();
+  }
+  function label() {
+    const a = list[sel];
+    el.setAttribute('aria-valuemax', list.length - 1); el.setAttribute('aria-valuenow', sel);
+    if (a) el.setAttribute('aria-valuetext', api.describe(a));
+  }
+  const at = e => {
+    const r = el.getBoundingClientRect(); finger = Math.max(0, Math.min(r.width, e.clientX - r.x));
+    let best = 0;
+    for (let i = 1; i < list.length; i++) if (Math.abs(slot(i) - finger) < Math.abs(slot(best) - finger)) best = i;
+    choose(best);
+  };
+  let y0 = null, frozen = false;
+  el.addEventListener('pointerdown', e => { y0 = e.clientY; frozen = false; el.setPointerCapture(e.pointerId); target = 1; at(e); });
+  el.addEventListener('pointermove', e => {
+    if (y0 === null) return;
+    const up = y0 - e.clientY;
+    // going up chooses the figure under the thumb: small sideways moves no longer change it
+    if (lift) { frozen = up > 34; lift(up > 74); }
+    if (!frozen) at(e);
+  });
+  const end = (e, ok) => {
+    if (y0 === null) return;
+    const up = y0 - e.clientY; y0 = null; finger = null; target = .62; kick();
+    lift?.(false);
+    if (ok && list[sel]) pick(list[sel].id, true, lift && up > 74);
+  };
+  el.addEventListener('pointerup', e => end(e, true));
+  el.addEventListener('pointercancel', e => end(e, false));
+  el.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (step) { e.preventDefault(); choose(sel + step); pick(list[sel].id, true); }
+    if (e.key === 'Enter' && list[sel]) pick(list[sel].id, true, true);
+  });
+  new ResizeObserver(() => { x = null; kick(); }).observe(el);
+  return {
+    el,
+    render(next, id) {
+      list = next; sel = Math.max(0, list.findIndex(a => a.id === id));
+      api.keyed(drops, list, a => a.id, a => h('.drop', {}, api.orb(a.id, a.phase), api.glyph()), (c, a) => {
+        c.style.width = `${size}px`; c.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`; c.firstChild.style.width = `${size}px`;
+        api.fill(c, a); api.setOrb(c.firstChild, a.id, a.phase);
+      });
+      label(); kick();
+    },
+    step: dir => { choose(sel + dir); },
+  };
+}
+
+let headWave;
+start({
+  id: '35',
+  empty: { title: 'La onda está en calma', text: 'Cada encargo levanta la línea en su sitio.' },
+  chat: {
+    build(api) {
+      headWave = makeWave(api, { rest: .5, peak: 1, size: 58, pick(id, done) { if (done) api.switchTo(id); } });
+      api.head.after(headWave.el);
+    },
+    update(a, api) { headWave.render(api.store.sorted(), a.id); },
+  },
+  home(el, api) {
+    let sel = null, list = [];
+    const big = api.orb('f1a70c31', 'idle');
+    const focus = h('button.focus', {}, big, api.fact('name', 'clamp2'), h('.line', {}, api.stateTag(), api.fact('at'), api.fact('pin'), api.fact('new')), api.fact('say', 'clamp3'), h('span.go', {}, 'Suelta para abrir el chat'));
+    const wave = makeWave(api, {
+      rest: .4, peak: 1, size: 96, lift: on => el.classList.toggle('armed', on),
+      pick(id, done, opens) { sel = id; paint(); if (opens) api.open(id); },
+    });
+    el.append(api.usageEl(), focus, h('.keys', {},
+      h('button.icon', { 'aria-label': 'Agente anterior', onclick: () => wave.step(-1) }, '‹'), h('button.btn', { onclick: () => api.open(sel) }, 'Abrir chat'),
+      api.newButton('Encargo'), h('button.icon', { 'aria-label': 'Agente siguiente', onclick: () => wave.step(1) }, '›')), wave.el);
+    // the big figure always shows the chosen agent, so the press acts on that one
+    let hold = 0, held = false;
+    focus.addEventListener('pointerdown', () => { held = false; hold = setTimeout(() => { held = true; api.actions(sel); }, 480); });
+    for (const t of ['pointerup', 'pointerleave', 'pointercancel']) focus.addEventListener(t, () => clearTimeout(hold));
+    focus.addEventListener('contextmenu', e => e.preventDefault());
+    focus.addEventListener('click', () => { if (!held) api.open(sel); held = false; });
+    function paint() {
+      const a = list.find(x => x.id === sel);
+      if (!a) return;
+      api.fill(focus, a); api.setOrb(big, a.id, a.phase); focus.setAttribute('aria-label', `Abrir el chat. ${api.describe(a)}`);
+    }
+    return {
+      render(next) { list = next; if (!list.some(a => a.id === sel)) sel = list[0]?.id || null; paint(); wave.render(list, sel); },
+      orb: id => (id === sel ? big : wave.el.querySelector(`.orb[data-agent="${id}"]`)),
+      reveal(id) { sel = id; paint(); wave.render(list, sel); },
+    };
+  },
+});
+</script>
+</body>
+</html>

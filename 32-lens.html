@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#15111f">
+<title>32 · Lente</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+:root{--font:'Red Hat Display';--bg:#15111f;--ink:#f6f1ff;--dim:#b3a8c8;--line:#40364f;--panel:#231b33;--accent:#cfb0ff;--me:#5a3f92;--bot:#261e37;--r:26px}
+.home{display:flex;flex-direction:column}
+.usage{flex:none}
+.view{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 10px 20px;margin:0;-webkit-mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 22px),transparent);mask:linear-gradient(transparent,#000 14px,#000 calc(100% - 22px),transparent)}
+.grid{display:grid;gap:8px;transform-origin:50% 0}
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;gap:2px;border-radius:24px}
+.cell .name{max-width:100%}
+.cell .badges{position:absolute;right:6%;top:2px;display:flex;flex-direction:column;gap:3px;align-items:center}
+.cell .line{display:flex;gap:8px}
+[data-level="0"]{grid-template-columns:repeat(4,1fr);gap:8px 2px}
+[data-level="0"] .orb{width:min(88px,22vw)}
+[data-level="0"] .name{font-size:14px;-webkit-line-clamp:1;margin-top:-6px}
+[data-level="0"] :is(.state,.say,.line){display:none}
+[data-level="1"]{grid-template-columns:1fr 1fr}
+[data-level="1"] .cell{padding:4px 8px 12px;background:radial-gradient(circle at 50% 56px,#33264b,#1d172a 75%)}
+[data-level="1"] .orb{width:118px}
+[data-level="1"] .badges .glyph,[data-level="2"] .badges .glyph{display:none}
+.view:has([data-level="2"]){scroll-snap-type:y mandatory}
+[data-level="2"] .cell{scroll-snap-align:center;min-height:calc(var(--view) - 34px);justify-content:center;gap:8px;padding:8px 22px}
+[data-level="2"] .orb{width:min(60vw,290px,calc(var(--view) - 190px))}
+[data-level="2"] .lens{border-radius:50%;box-shadow:0 0 0 1px #8069a6,0 0 0 9px #cfb0ff14}
+[data-level="2"] .name{font-size:27px;line-height:1.1}
+[data-level="2"] .say{font-size:17px;-webkit-line-clamp:3}
+.bar{flex:none;display:grid;grid-template-columns:52px 1fr 52px auto;gap:8px;align-items:center;padding:8px 10px calc(10px + var(--bottom))}
+.bar .zoom{width:52px;height:52px;border:1px solid var(--line);background:var(--panel);font-size:26px}
+.bar .scale{font-size:14px;text-align:center;line-height:1.25;color:var(--dim)}
+.bar .add{min-height:52px;border-radius:26px}
+.chat{background:radial-gradient(circle at 50% 56px,#3c2b5c,#15111f 210px)}
+.head{grid-template-columns:44px 1fr 44px;justify-items:center;padding-bottom:2px}
+.head>.orb{grid-column:2;grid-row:1;width:96px}
+.head::before{content:"";grid-column:2;grid-row:1;width:98px;height:98px;border-radius:50%;box-shadow:0 0 0 1px #8069a6,0 0 0 6px #cfb0ff14}
+.head>.icon:first-child{grid-column:1;grid-row:1}.head>.icon:last-child{grid-column:3;grid-row:1}
+.who{grid-column:1/-1;grid-row:2;text-align:center;padding-top:4px}
+.who .name{-webkit-line-clamp:1}
+.birth .orb{width:112px;grid-area:1/1}.birth::before{content:"";grid-area:1/1;width:112px;height:112px;border-radius:50%;box-shadow:0 0 0 1px #8069a6,0 0 0 6px #cfb0ff14}
+.is-empty .bar{display:none}
+.empty::before{content:"";width:120px;height:120px;border-radius:50%;border:1px solid #5d4b78;box-shadow:0 0 0 10px #cfb0ff14,inset 14px 14px 30px #cfb0ff22}
+@media (max-height:500px){.head::before{display:none}.head>.orb{width:44px!important}.who{grid-column:2;grid-row:1;padding-left:56px}.head>.orb{justify-self:start}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+
+const LEVELS = ['Todas las caras', 'Con su estado', 'De uno en uno'];
+
+start({
+  id: '32',
+  empty: { title: 'No hay nadie a la vista', text: 'Crea un encargo y su figura aparecerá dentro de la lente.' },
+  // the chat opens like a lens growing from the figure
+  enter(rect) {
+    const box = document.getElementById('app').getBoundingClientRect();
+    const x = rect ? rect.x + rect.width / 2 - box.x : box.width / 2, y = rect ? rect.y + rect.height / 2 - box.y : box.height / 2;
+    return [{ clipPath: `circle(${(rect?.width || 80) / 2}px at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(box.width, box.height)}px at ${x}px ${y}px)` }];
+  },
+  chat: {
+    build(api) { pinch(api.chat, { end(ratio) { if (ratio < 0.78) api.back(); } }); },
+  },
+  home(el, api) {
+    let level = 1, busy = false;
+    const grid = h('.grid'), field = h('.view.scroll', {}, grid), scale = h('span.scale', { 'aria-live': 'polite' });
+    const out = h('button.icon.zoom', { 'aria-label': 'Alejar', onclick: () => zoom(-1) }, '−');
+    const into = h('button.icon.zoom', { 'aria-label': 'Acercar', onclick: () => zoom(1) }, '+');
+    el.append(api.usageEl(), field, h('.bar', {}, out, scale, into, api.newButton('Encargo')));
+    new ResizeObserver(() => grid.style.setProperty('--view', `${field.clientHeight}px`)).observe(field);
+
+    function nearest(x, y) {
+      let best = null, dist = Infinity;
+      for (const c of grid.children) {
+        const r = c.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 - y);
+        if (d < dist) { dist = d; best = c; }
+      }
+      return best;
+    }
+    function paint() {
+      grid.dataset.level = level; scale.textContent = LEVELS[level];
+      out.disabled = level === 0; into.setAttribute('aria-label', level === 2 ? 'Abrir el chat' : 'Acercar');
+    }
+    /** Change distance around the agent at (x, y), moving every figure to its new place. */
+    function zoom(dir, x, y) {
+      const f = field.getBoundingClientRect();
+      const anchor = nearest(x ?? f.x + f.width / 2, y ?? f.y + (level === 2 ? f.height / 2 : 90));
+      if (!anchor || busy) return;
+      if (level + dir > 2) { api.open(anchor.dataset.id); return; }
+      if (level + dir < 0) return;
+      const before = new Map([...grid.children].map(c => [c, c.querySelector('.orb').getBoundingClientRect()]));
+      level += dir; grid.style.transform = ''; paint();
+      const r = anchor.getBoundingClientRect();
+      field.scrollTop += level === 2 ? r.y - f.y - 8 : r.y + r.height / 2 - (f.y + f.height / 2);
+      if (api.still) return;
+      busy = true; setTimeout(() => { busy = false; }, 380);
+      for (const [c, a] of before) {
+        const o = c.querySelector('.orb'), b = o.getBoundingClientRect();
+        if ((a.bottom < f.y || a.y > f.bottom) && (b.bottom < f.y || b.y > f.bottom)) continue;
+        o.animate([{ transform: `translate(${a.x + a.width / 2 - b.x - b.width / 2}px,${a.y + a.height / 2 - b.y - b.height / 2}px) scale(${a.width / b.width})` }, { transform: 'none' }],
+          { duration: 380, easing: 'cubic-bezier(.22,.9,.3,1)' });
+      }
+    }
+    pinch(field, {
+      move(ratio, x, y) {
+        const g = grid.getBoundingClientRect();
+        grid.style.transformOrigin ||= `${x - g.x}px ${y - g.y}px`;
+        grid.style.transform = `scale(${Math.max(.75, Math.min(1.35, ratio))})`;
+      },
+      end(ratio, x, y) {
+        grid.style.transform = grid.style.transformOrigin = '';
+        if (ratio > 1.22) zoom(1, x, y); else if (ratio < 0.82) zoom(-1, x, y);
+      },
+    });
+    paint();
+
+    function make(a) {
+      const c = h('button.cell', { 'data-id': a.id }, h('span.lens', {}, api.orb(a.id, a.phase)), h('.badges', {}, api.glyph(), api.fact('new')), api.fact('name', 'clamp2'), api.stateTag(),
+        api.fact('say', 'clamp2'), h('.line', {}, api.fact('at'), api.fact('pin')));
+      api.bind(c, a.id);
+      return c;
+    }
+    return {
+      render: list => api.keyed(grid, list, a => a.id, make, (c, a) => { api.fill(c, a); api.setOrb(c.querySelector('.orb'), a.id, a.phase); c.setAttribute('aria-label', api.describe(a)); }),
+      orb: id => grid.querySelector(`.orb[data-agent="${id}"]`),
+      reveal(id) { this.orb(id)?.closest('.cell').scrollIntoView({ block: 'nearest' }); },
+    };
+  },
+});
+
+/** Two-finger pinch. One finger keeps scrolling as usual. */
+function pinch(el, { move, end }) {
+  let d0 = 0, ratio = 1, x = 0, y = 0;
+  const read = e => {
+    const [a, b] = e.touches;
+    x = (a.clientX + b.clientX) / 2; y = (a.clientY + b.clientY) / 2;
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  };
+  el.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); d0 = read(e); ratio = 1; } }, { passive: false });
+  el.addEventListener('touchmove', e => {
+    if (!d0 || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    ratio = read(e) / d0; move?.(ratio, x, y);
+  }, { passive: false });
+  for (const t of ['touchend', 'touchcancel']) el.addEventListener(t, () => { if (d0) { d0 = 0; end(t === 'touchend' ? ratio : 1, x, y); } });
+}
+</script>
+</body>
+</html>

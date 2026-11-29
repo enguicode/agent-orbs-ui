@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0f1c1e">
+<title>38 · Relato</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+:root{--font:'Newsreader';--bg:#0f1c1e;--ink:#f2f7f1;--dim:#aebfb8;--line:#35504f;--panel:#1a2d2f;--accent:#b4e3c8;--on-accent:#0b2117;--me:none;--bot:none;--r:0px}
+body{font-size:18px}
+.home{display:flex;flex-direction:column}
+.usage{flex:none;border-bottom:1px solid var(--line)}
+.page{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 18px 120px}
+.lead{font-size:31px;line-height:1.08;font-weight:500;margin-bottom:12px;text-wrap:balance}
+.para{position:relative;display:block;width:100%;text-align:left;margin-bottom:14px;touch-action:pan-y;line-height:1.28}
+.para>div{position:relative;z-index:1;display:flow-root;background:var(--bg)}
+.para .orb{float:left;width:var(--cap);margin:-6px 4px -10px -16px;shape-outside:circle(44%)}
+.para.back>div{transition:transform .35s cubic-bezier(.22,.9,.3,1)}
+.para[data-phase=wait],.para[data-phase=block]{--cap:148px;font-size:22px}
+.para[data-phase=work]{--cap:116px;font-size:19px}
+.para[data-phase=done]{--cap:100px;font-size:18px}
+.para[data-phase=idle]{--cap:84px;font-size:17px}
+.para .glyph{vertical-align:2px;margin-right:6px}
+.para .verb{color:var(--p)}
+.para .say{font-size:inherit;color:var(--ink)}
+.para[data-phase=idle] .say,.para[data-phase=done] .say{color:var(--dim)}
+.para .at{font-size:16px}
+.para .new{margin-left:6px}
+.hint{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:18px;color:var(--accent);opacity:.65}
+.hint:first-child{left:0}.hint:nth-child(2){right:0}
+.para.ready .hint{opacity:1;font-weight:600}
+.home>.add{position:absolute;right:50%;transform:translateX(50%);bottom:calc(14px + var(--bottom));min-height:52px;border-radius:26px;padding:8px 26px;font-size:18px;z-index:2}
+.home::after{content:"";position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(transparent,var(--bg) 55%);pointer-events:none;z-index:1}
+.head{grid-template-columns:44px 104px 1fr 44px;align-items:center;border-bottom:1px solid var(--line)}
+.head>.orb{width:116px;margin:-8px -6px}
+.who .name{font-size:19px;font-weight:500;line-height:1.08}
+.log{padding:8px 20px 18px}
+.msg{max-width:none;align-items:stretch;margin:14px 0}
+.msg.me{align-items:stretch;margin-left:0}
+.bubble{padding:0;font-size:19px;line-height:1.36}
+.me .bubble{color:var(--accent);padding-left:26px}
+.me .bubble>p:not(.quote):first-of-type::before{content:"— ";margin-left:-26px}
+.msg.me .meta{padding-left:26px}
+.meta{font-size:15px}
+.photos{width:100%}
+.box{border-radius:0;border-width:1px 0 0;background:none}
+.box textarea{font-size:19px}
+.box .send,.box .icon{border-radius:50%}
+.jump{border-radius:22px}
+.birth{display:block;height:116px;padding:0 16px}
+.birth .orb{float:left;margin:-4px 6px 0 -12px}
+.birth::after{content:"Su primera línea será tu encargo.";display:block;padding-top:26px;font-size:24px;line-height:1.15;color:var(--dim)}
+.empty h2{font-size:32px;font-weight:500}
+.is-empty :is(.page,.add),.is-empty::after{display:none}
+@media (max-height:500px){.head{grid-template-columns:44px 48px 1fr 44px}.head>.orb{margin:0}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+
+const VERB = { wait: 'te pregunta: ', block: 'está en pausa: ', work: 'está trabajando: ', done: 'ha terminado: ', idle: 'descansa: ' };
+const WORDS = ['Nadie', 'Un agente', 'Dos agentes', 'Tres agentes', 'Cuatro agentes', 'Cinco agentes', 'Seis agentes'];
+const people = n => WORDS[n] || `${n} agentes`;
+const OPEN_AT = 92;
+
+start({
+  id: '38',
+  empty: { title: 'Todavía no hay nada que contar', text: 'Crea un encargo y aquí podrás leer cómo va.' },
+  // the paragraph is pulled to the right and the chat comes in with it
+  enter: () => [{ transform: 'translateX(-100%)' }, { transform: 'none' }],
+  home(el, api) {
+    const lead = h('h1.lead'), text = h('div'), page = h('.page.scroll', {}, lead, text);
+    el.append(api.usageEl(), page, api.newButton('Encargo nuevo'));
+
+    function make(a) {
+      const body = h('div', {}, api.orb(a.id, a.phase), api.glyph(), api.fact('name'), ' ', h('span.verb'), api.fact('say'), ' ', api.fact('at'), api.fact('new'));
+      const p = h('button.para', {}, h('span.hint', { 'aria-hidden': 'true' }, 'Abrir'), h('span.hint', { 'aria-hidden': 'true' }, 'Opciones'), body);
+      let d = null, dx = 0, moved = false;
+      p.addEventListener('click', e => { if (moved) { e.stopImmediatePropagation(); moved = false; } });
+      api.bind(p, a.id);
+      p.addEventListener('pointerdown', e => { moved = false; dx = 0; d = { x: e.clientX, y: e.clientY }; p.classList.remove('back'); });
+      p.addEventListener('pointermove', e => {
+        if (!d) return;
+        dx = e.clientX - d.x;
+        if (!moved && Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(e.clientY - d.y)) { moved = true; p.setPointerCapture(e.pointerId); }
+        if (moved) { body.style.transform = `translateX(${dx}px)`; p.classList.toggle('ready', Math.abs(dx) > OPEN_AT); }
+      });
+      const release = ok => {
+        if (!d) return;
+        d = null;
+        if (!moved) return;
+        if (ok && dx > OPEN_AT) api.open(a.id);
+        if (ok && dx < -OPEN_AT) api.actions(a.id);
+        p.classList.add('back'); p.classList.remove('ready'); body.style.transform = '';
+      };
+      p.addEventListener('pointerup', () => release(true));
+      p.addEventListener('pointercancel', () => release(false));
+      return p;
+    }
+    return {
+      render(list) {
+        const need = list.filter(a => a.phase === 'wait' || a.phase === 'block').length, work = list.filter(a => a.phase === 'work').length;
+        lead.textContent = `${need ? `${people(need)} te ${need === 1 ? 'necesita' : 'necesitan'}` : 'Nadie te necesita ahora'}${work ? ` y ${people(work).replace(/^./, c => c.toLowerCase()).replace(' agentes', '').replace('un agente', 'uno')} ${work === 1 ? 'sigue' : 'siguen'} trabajando` : ''}.`;
+        api.keyed(text, list, a => a.id, make, (p, a) => {
+          api.fill(p, a); api.setOrb(p.querySelector('.orb'), a.id, a.phase);
+          p.querySelector('.verb').textContent = `${a.pinned ? '(anclado) ' : ''}${VERB[a.phase]}`;
+          const say = p.querySelector('.say');
+          // keep every paragraph readable: cut long messages at a word
+          const short = a.say.length > 120 ? `${a.say.slice(0, 120).replace(/\s+\S*$/, '')}…` : a.say;
+          say.textContent = /[.…?!]$/.test(short) ? short : `${short}.`;
+          const at = p.querySelector('.at');
+          at.textContent = `${at.textContent[0].toUpperCase()}${at.textContent.slice(1)}.`;
+          p.setAttribute('aria-label', api.describe(a));
+        });
+      },
+      orb: id => text.querySelector(`.orb[data-agent="${id}"]`),
+      reveal(id) { this.orb(id)?.closest('.para').scrollIntoView({ block: 'nearest' }); },
+    };
+  },
+});
+</script>
+</body>
+</html>

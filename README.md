@@ -1,10 +1,15 @@
 # Agent Orbs UI
 
-30 mobile-first (`412×915`) futuristic UI prototypes for monitoring and chatting with several AI agents at once, each agent wearing a living [poly-orb](https://enguicode.github.io/poly-orb/) face. Companion to [agent-hub-ui](https://enguicode.github.io/agent-hub-ui/).
+40 mobile-first futuristic UI prototypes for monitoring and chatting with several AI agents at once, each agent wearing a living [poly-orb](https://enguicode.github.io/poly-orb/) face. Companion to [agent-hub-ui](https://enguicode.github.io/agent-hub-ui/).
 
 **Live gallery:** <https://enguicode.github.io/agent-orbs-ui/>
 
-Six batches of five layouts. Every prototype has two screens: the home (`#home`) and the chat (`#chat`). All mock data lives in `shared.js` and is fictional.
+- **01–30** (batches 1–6): clickable `412×915` mocks with two screens, the home (`#home`) and the chat (`#chat`). Data in `shared.js`.
+- **31–40** (batches 7–8): complete demo apps that fit any phone. You can write, queue, stop, attach, create tasks and use each design's own gesture; everything stays in your browser. Shared code and data in `kit/`. Also `#chat/<id>` and `?agents=0|1|30`.
+
+All data is fictional. Fonts come from Google Fonts (OFL).
+
+Touch tests for 31–40: `python3 tests/kit.py` (instructions inside).
 
 No build step: open `index.html` or run `python3 -m http.server 8080`.
 

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#101722">
+<title>36 · Partitura</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<style>
+:root{--font:'Saira';--bg:#101722;--ink:#f3f6fb;--dim:#a6b3c6;--line:#34445a;--panel:#1c2737;--accent:#ffd36e;--on-accent:#221800;--me:#4d4527;--bot:#1d2939;--r:8px}
+.home{display:flex;flex-direction:column}
+.usage{flex:none}
+.when{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 14px 6px;border-bottom:1px solid var(--line)}
+.when b{font-size:20px;font-weight:600}.when span{font-size:14px;color:var(--dim)}
+.rows{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y}
+.part{position:relative;display:grid;grid-template-columns:104px 1fr;width:100%;min-height:118px;text-align:left;border-bottom:1px solid #253347;touch-action:pan-y;align-items:center}
+.part>.orb{width:112px;margin-left:-4px;z-index:1}
+.part .facts{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:6px 12px 6px 0;min-width:0}
+.part .name{grid-column:1/-1;font-size:17px;line-height:1.2}
+.part .at{text-align:right}
+.staff{position:relative;grid-column:1/-1;height:42px;margin:3px -12px 3px 0;overflow:hidden;background:repeating-linear-gradient(transparent 0 8px,#33445c 8px 9px)}
+.staff svg,.mini svg{position:absolute;top:0;height:42px;overflow:visible;will-change:transform}
+.staff .bars{stroke:var(--work);stroke-width:26;stroke-opacity:.2}
+.notes{fill:#dfe8f7}.mine{fill:var(--accent)}
+.staff::after{content:"";position:absolute;left:80%;top:0;bottom:0;width:2px;background:var(--accent)}
+.part .say{grid-column:1/-1}
+.part .new{position:absolute;left:78px;top:8px;z-index:2}
+.past .new{display:none}
+.transport{flex:none;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 12px calc(10px + var(--bottom));border-top:1px solid var(--line);background:var(--panel)}
+.transport input{width:100%;height:48px;accent-color:var(--accent)}
+.transport .btn{border-radius:8px;min-height:48px;padding:6px 12px}
+.head{padding-bottom:2px}.head>.orb{width:82px}
+.mini{position:relative;flex:none;height:58px;margin:0 12px 2px;padding:8px 0;touch-action:none;cursor:grab;background:repeating-linear-gradient(transparent 0 8px,#33445c 8px 9px) 0 8px/100% 42px no-repeat}
+.mini svg{left:0;top:8px;width:100%}
+.mini i{position:absolute;top:2px;bottom:2px;left:0;min-width:14px;border:2px solid var(--accent);border-radius:5px;background:#ffd36e1f}
+.bubble{border-radius:8px}.me .bubble{border-right:3px solid var(--accent)}.agent .bubble{border-left:3px solid #6f86a6}
+.box{border-radius:8px}.box .icon{border-radius:6px}.btn{border-radius:8px}
+.birth::before{content:"";position:absolute;left:0;right:0;top:42px;height:45px;background:repeating-linear-gradient(transparent 0 8px,#506483 8px 9px)}
+.birth::after{content:"";position:absolute;left:50%;top:26px;height:76px;width:2px;margin-left:70px;background:var(--accent)}
+.empty::before{content:"";width:100%;height:45px;background:repeating-linear-gradient(transparent 0 8px,#506483 8px 9px)}
+.is-empty :is(.when,.transport){display:none}
+@media (max-height:500px){.mini{display:none}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const DAY = 1440, PX = 1.1; // minutes shown, pixels per minute
+const PLAY = .8; // where the playhead sits in each staff
+const line = k => 4 + (k % 5) * 8.2;
+const svg = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('aria-hidden', 'true'); return s; };
+const shape = (name, attrs) => { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const note = (x, m) => shape('ellipse', { cx: x, cy: line(m.from === 'me' ? 4 : 3 - Math.min(3, Math.floor((m.text || '').length / 32))), rx: 4.6, ry: 3.6, class: m.from === 'me' ? 'mine' : 'notes' });
+
+/** What the agent was doing at time `t`, worked out from its own messages. */
+function stateAt(a, t) {
+  if (t > Date.now() - 60e3) return a;
+  const i = a.msgs.findLastIndex(m => m.at <= t), m = a.msgs[i];
+  if (!m) return { ...a, phase: 'idle', say: 'Aún no había empezado', at: t };
+  const next = a.msgs[i + 1];
+  const phase = m.from === 'me' || (m.from === 'agent' && next?.from === 'agent' && next.at - m.at < 20 * 60e3) ? 'work' : m.ask ? (a.phase === 'block' ? 'block' : 'wait') : m.from === 'sys' ? 'idle' : 'done';
+  return { ...a, phase, say: m.from === 'me' ? `Tú: ${m.text || 'adjunto'}` : m.text, at: m.at };
+}
+
+let mini, miniSvg, miniWin;
+start({
+  id: '36',
+  empty: { title: 'La partitura está en blanco', text: 'Cada encargo añade una fila con todo lo que va pasando.' },
+  enter: () => [{ transform: 'translateX(100%)' }, { transform: 'none' }],
+  chat: {
+    build(api) {
+      // the conversation as a score: drag it to move through the chat
+      miniSvg = svg(); miniWin = h('i'); mini = h('.mini', { 'aria-hidden': 'true' }, miniSvg, miniWin);
+      api.head.after(mini);
+      let on = false;
+      const go = e => { const r = mini.getBoundingClientRect(); api.log.scrollTop = ((e.clientX - r.x) / r.width) * api.log.scrollHeight - api.log.clientHeight / 2; };
+      mini.addEventListener('pointerdown', e => { on = true; mini.setPointerCapture(e.pointerId); go(e); });
+      mini.addEventListener('pointermove', e => { if (on) go(e); });
+      for (const t of ['pointerup', 'pointercancel']) mini.addEventListener(t, () => { on = false; });
+    },
+    update(a, api) {
+      requestAnimationFrame(() => {
+        const w = mini.clientWidth, total = api.log.scrollHeight;
+        const els = new Map([...api.log.querySelectorAll('.msg')].map(e => [e.dataset.id, e]));
+        miniSvg.replaceChildren(...a.msgs.filter(m => els.has(m.id) && m.from !== 'sys').map(m => note(6 + ((els.get(m.id).offsetTop + 20) / total) * (w - 12), m)));
+        this.scroll(api.log);
+      });
+    },
+    scroll(log) {
+      if (!mini) return;
+      const w = mini.clientWidth;
+      miniWin.style.width = `${Math.min(1, log.clientHeight / log.scrollHeight) * w}px`;
+      miniWin.style.transform = `translateX(${Math.min(w - miniWin.offsetWidth, (log.scrollTop / log.scrollHeight) * w)}px)`;
+    },
+  },
+  home(el, api) {
+    let back = 0, list = []; // minutes before now
+    const label = h('b'), hint = h('span', {}, 'Arrastra de lado'), rows = h('.rows.scroll');
+    const range = h('input', { type: 'range', min: String(-DAY), max: '0', step: '5', 'aria-label': 'Momento del día', oninput: () => travel(-range.value) });
+    range.value = '0';
+    const now = h('button.btn', { onclick: () => travel(0) }, 'Ahora');
+    el.append(api.usageEl(), h('.when', {}, label, hint), rows, h('.transport', {}, range, now, api.newButton('Encargo')));
+
+    function travel(min) { back = Math.max(0, Math.min(DAY, min)); range.value = String(-back); paint(); }
+    function paint() {
+      const t = Date.now() - back * 60e3, past = back >= 1;
+      const clock = new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      label.textContent = past ? `${new Date(t).getDate() === new Date().getDate() ? 'Hoy' : 'Ayer'} a las ${clock}` : 'Ahora';
+      hint.textContent = past ? `Hace ${Math.floor(back / 60)} h ${Math.round(back % 60)} min` : 'Arrastra para ver qué pasó';
+      range.setAttribute('aria-valuetext', label.textContent);
+      now.disabled = !past; el.classList.toggle('past', past);
+      for (const a of list) {
+        const row = rows._nodes.get(a.id), s = past ? stateAt(a, t) : a;
+        api.fill(row, s); api.setOrb(row.firstChild, a.id, s.phase);
+        if (past) row.querySelector('.at').textContent = new Date(s.at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        row.setAttribute('aria-label', api.describe(s));
+        score(row, a);
+      }
+    }
+    function score(row, a) {
+      const staff = row.querySelector('.staff'), s = staff.firstChild, t0 = Date.now() - DAY * 60e3 * 2;
+      const sig = `${a.msgs.length} ${a.phase} ${Math.floor(Date.now() / 60e3)}`;
+      if (row._sig !== sig) {
+        row._sig = sig; row._t0 = t0;
+        const x = t => ((t - t0) / 60e3) * PX;
+        let bars = '';
+        a.msgs.forEach((m, i) => {
+          if (m.from !== 'me') return;
+          const end = a.msgs.slice(i).find(n => n.from !== 'me')?.at ?? (a.turn ? Date.now() : m.at);
+          bars += `M${x(m.at)} 21H${Math.max(x(end), x(m.at) + 8)}`;
+        });
+        if (a.turn) bars += `M${x(Math.max(t0, a.at - 12 * 60e3))} 21H${x(Date.now())}`;
+        s.setAttribute('width', DAY * 2 * PX);
+        s.replaceChildren(shape('path', { d: bars || 'M0 0', class: 'bars' }), ...a.msgs.filter(m => m.at > t0 && m.from !== 'sys').map(m => note(x(m.at), m)));
+      }
+      const here = ((Date.now() - back * 60e3 - row._t0) / 60e3) * PX;
+      s.style.transform = `translateX(${(staff.clientWidth || 240) * PLAY - here}px)`;
+    }
+    new ResizeObserver(() => paint()).observe(rows);
+
+    let d = null, moved = false;
+    rows.addEventListener('pointerdown', e => { moved = false; d = { x: e.clientX, y: e.clientY, back }; });
+    rows.addEventListener('pointermove', e => {
+      if (!d) return;
+      const dx = e.clientX - d.x;
+      if (!moved && Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(e.clientY - d.y)) { moved = true; rows.setPointerCapture(e.pointerId); }
+      if (moved) travel(d.back + dx / PX);
+    });
+    for (const t of ['pointerup', 'pointercancel']) rows.addEventListener(t, () => { d = null; });
+    rows.addEventListener('click', e => { if (moved) { e.stopPropagation(); moved = false; } }, true);
+
+    function make(a) {
+      const b = h('button.part', {}, api.orb(a.id, a.phase), h('.facts', {}, api.fact('name', 'clamp1'), h('.staff', {}, svg()), api.stateTag(), api.fact('at'), api.fact('say', 'clamp1')), api.fact('new'));
+      api.bind(b, a.id);
+      return b;
+    }
+    return {
+      render(next) { list = next; api.keyed(rows, list, a => a.id, make); paint(); },
+      orb: id => rows.querySelector(`.orb[data-agent="${id}"]`),
+      reveal(id) { if (back) travel(0); this.orb(id)?.closest('.part').scrollIntoView({ block: 'nearest' }); },
+    };
+  },
+});
+</script>
+</body>
+</html>
