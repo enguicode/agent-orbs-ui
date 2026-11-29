@@ -18,6 +18,11 @@ const valid = s => s && s.v === 1 && Number.isInteger(s.seq) && Array.isArray(s.
   && s.agents.every(a => a && typeof a.id === 'string' && typeof a.name === 'string' && PHASES[a.phase] && Array.isArray(a.msgs) && Array.isArray(a.queue)
     && a.msgs.every(m => m && typeof m.id === 'string' && Number.isFinite(m.at)));
 
+const titleOf = text => {
+  const line = text.split('\n')[0].trim();
+  return line.length > 48 ? `${line.slice(0, 48).replace(/\s+\S*$/, '')}…` : line;
+};
+
 export function createStore(designId, count = 14) {
   const key = `orbs-ui:${designId}:${count}`;
   const subs = new Set();
@@ -112,17 +117,28 @@ export function createStore(designId, count = 14) {
     /** `fn(id)` says whether that chat is on screen, so its new messages count as read. */
     setViewing(fn) { viewing = fn; },
     sorted() {
-      return [...state.agents].sort((a, b) => b.pinned - a.pinned || PHASES[a.phase].rank - PHASES[b.phase].rank || b.at - a.at);
+      return state.agents.filter(a => !a.fresh).sort((a, b) => b.pinned - a.pinned || PHASES[a.phase].rank - PHASES[b.phase].rank || b.at - a.at);
     },
     read: id => { if (get(id)?.unread) mutate(() => { get(id).unread = 0; }); },
     draft: (id, text) => { if (get(id) && get(id).draft !== text) mutate(() => { get(id).draft = text; }); },
     pin: id => mutate(() => { get(id).pinned = !get(id).pinned; }),
-    rename: (id, name) => mutate(() => { get(id).name = name; }),
+    rename: (id, name) => mutate(() => { Object.assign(get(id), { name, named: true }); }),
     set: (id, patch) => mutate(() => { Object.assign(get(id), patch); }),
     armFailure() { failNext = true; },
     send(id, { text = '', photos, files, quote } = {}) {
       return mutate(s => {
-        const a = get(id), m = { id: newId(s), from: 'me', at: Date.now(), text, ...(photos?.length && { photos }), ...(files?.length && { files }), ...(quote && { quote }), ...(failNext && { fail: true }) };
+        const a = get(id);
+        if (a.fresh) {
+          // the first message turns the draft chat into a real one
+          delete a.fresh;
+          if (!a.named) a.name = titleOf(text || photos?.[0]?.alt || files?.[0]?.name || 'Chat nuevo');
+          a.phase = 'work'; a.turn = { end: Date.now() + 9000, replies: [] };
+          const first = { id: newId(s), from: 'me', text, ...(photos?.length && { photos }), ...(files?.length && { files }), ...(failNext && { fail: true }) };
+          failNext = false; a.draft = '';
+          deliver(a, first); a.say = 'Leyendo tu mensaje';
+          return first.id;
+        }
+        const m = { id: newId(s), from: 'me', at: Date.now(), text, ...(photos?.length && { photos }), ...(files?.length && { files }), ...(quote && { quote }), ...(failNext && { fail: true }) };
         failNext = false;
         a.draft = '';
         if (a.turn || a.queue.length || a.msgs.some(x => x.due)) { m.st = 'queued'; a.queue.push(m); delete a.held; } else deliver(a, m);
@@ -159,6 +175,14 @@ export function createStore(designId, count = 14) {
         // it starts working at once; the turn ends with the reply to this first message
         a.turn = { end: Date.now() + 9000, replies: [] }; a.say = 'Empezando el encargo';
       });
+    },
+    /** The unsent new chat, created on demand. It is a normal agent, so every chat option works on it. */
+    fresh() {
+      const old = state.agents.find(a => a.fresh);
+      if (old) return old.id;
+      const id = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
+      mutate(s => s.agents.push({ id, fresh: true, name: 'Chat nuevo', project: 'Sin proyecto', phase: 'idle', pinned: false, unread: 0, model: 'Opus', effort: 'medio', mem: 0, say: '', at: Date.now(), draft: '', replyN: 0, prog: 0, turn: null, queue: [], msgs: [] }));
+      return id;
     },
     reset() { state = seed(count); save(); emit(); },
   };

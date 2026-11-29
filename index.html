@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<title>Agent Orbs UI · 40 propuestas futuristas</title>
+<title>Agent Orbs UI: 50 propuestas futuristas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -219,12 +219,12 @@
   <aside class="sidebar">
     <div class="sb-top">
       <div>
-        <div class="mono" style="color:var(--mint)">AGENT ORBS UI · CARAS POLY-ORB</div>
-        <h1>40 propuestas ultra futuristas</h1>
+        <div class="mono" style="color:var(--mint)">AGENT ORBS UI</div>
+        <h1>50 propuestas ultra futuristas</h1>
       </div>
-      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Las nuevas, <strong>31–40</strong>, son apps completas: puedes escribir, crear encargos y probar el gesto propio de cada una. Datos de ejemplo en <strong>shared.js</strong> (01–30) y <strong>kit/data.js</strong> (31–40); caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña ‹ › de la derecha pasa de diseño (arrástrala para subirla o bajarla) y «atrás» vuelve a la lista.</span></p>
+      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Las nuevas, <strong>41–50</strong>, son diez mundos: títulos y respuestas siempre a la vista, todo son chats, el orbe en grande con su contexto, y usos y selectores propios. 31–50 son apps completas: puedes escribir y probar el gesto de cada una. Datos de ejemplo en <strong>shared.js</strong> (01–30) y <strong>kit/data.js</strong> (31–50); caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña ‹ › de la derecha pasa de diseño (arrástrala para subirla o bajarla) y «atrás» vuelve a la lista.</span></p>
       <div class="filter-pills" id="filterPills">
-        <button class="f-btn active" data-g="all">TODAS (40)</button>
+        <button class="f-btn active" data-g="all">TODAS (50)</button>
         <button class="f-btn" data-g="t1">TANDA 1</button>
         <button class="f-btn" data-g="t2">TANDA 2</button>
         <button class="f-btn" data-g="t3">TANDA 3</button>
@@ -233,6 +233,8 @@
         <button class="f-btn" data-g="t6">TANDA 6</button>
         <button class="f-btn" data-g="t7">TANDA 7</button>
         <button class="f-btn" data-g="t8">TANDA 8</button>
+        <button class="f-btn" data-g="t9">TANDA 9</button>
+        <button class="f-btn" data-g="t10">TANDA 10</button>
       </div>
     </div>
     <div class="list-scroll" id="listScroll"></div>
@@ -241,8 +243,8 @@
   <main class="stage">
     <div class="stage-bar">
       <div class="st-left">
-        <span class="mono" style="color:var(--mint)" id="counter">1 / 40</span>
-        <span class="st-title" id="activeTitle">01 · Sistema solar</span>
+        <span class="mono" style="color:var(--mint)" id="counter">1 / 50</span>
+        <span class="st-title" id="activeTitle">01 Sistema solar</span>
       </div>
       <div class="st-controls">
         <button class="ctrl-btn" onclick="step(-1)">◀ ANT</button>
@@ -266,46 +268,56 @@
 </div>
 <script>
 const CATALOG = [
-  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'01-solar.html', name:'01 · Sistema solar', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
-  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'02-visor.html', name:'02 · Visor', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
-  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'03-grid.html', name:'03 · Plataforma', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
-  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'04-stasis.html', name:'04 · Cápsulas', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
-  { g:'t1', group:'TANDA 1 · ESTRUCTURAS DISTINTAS (01–05)', file:'05-mission.html', name:'05 · Control de misión', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
-  { g:'t2', group:'TANDA 2 (06–10)', file:'06-tower.html', name:'06 · Torre', tag:'TANDA 2', color:'#7c6bff', desc:'' },
-  { g:'t2', group:'TANDA 2 (06–10)', file:'07-network.html', name:'07 · Red neuronal', tag:'TANDA 2', color:'#7c6bff', desc:'' },
-  { g:'t2', group:'TANDA 2 (06–10)', file:'08-deck.html', name:'08 · Baraja holográfica', tag:'TANDA 2', color:'#7c6bff', desc:'' },
-  { g:'t2', group:'TANDA 2 (06–10)', file:'09-lanes.html', name:'09 · Carriles', tag:'TANDA 2', color:'#7c6bff', desc:'' },
-  { g:'t2', group:'TANDA 2 (06–10)', file:'10-dial.html', name:'10 · Dial', tag:'TANDA 2', color:'#7c6bff', desc:'' },
-  { g:'t3', group:'TANDA 3 (11–15)', file:'11-dome.html', name:'11 · Planetario', tag:'TANDA 3', color:'#ffb84d', desc:'' },
-  { g:'t3', group:'TANDA 3 (11–15)', file:'12-cockpit.html', name:'12 · Cabina', tag:'TANDA 3', color:'#ffb84d', desc:'' },
-  { g:'t3', group:'TANDA 3 (11–15)', file:'13-timeline.html', name:'13 · Línea temporal', tag:'TANDA 3', color:'#ffb84d', desc:'' },
-  { g:'t3', group:'TANDA 3 (11–15)', file:'14-slices.html', name:'14 · Cortes', tag:'TANDA 3', color:'#ffb84d', desc:'' },
-  { g:'t3', group:'TANDA 3 (11–15)', file:'15-gravity.html', name:'15 · Gravedad', tag:'TANDA 3', color:'#ffb84d', desc:'' },
-  { g:'t4', group:'TANDA 4 (16–20)', file:'16-hive.html', name:'16 · Panal', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
-  { g:'t4', group:'TANDA 4 (16–20)', file:'17-terrain.html', name:'17 · Topografía', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
-  { g:'t4', group:'TANDA 4 (16–20)', file:'18-carousel.html', name:'18 · Carrusel 3D', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
-  { g:'t4', group:'TANDA 4 (16–20)', file:'19-stream.html', name:'19 · Flujo único', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
-  { g:'t4', group:'TANDA 4 (16–20)', file:'20-table.html', name:'20 · Mesa táctica', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
-  { g:'t5', group:'TANDA 5 (21–25)', file:'21-reels.html', name:'21 · Pantalla completa', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
-  { g:'t5', group:'TANDA 5 (21–25)', file:'22-bento.html', name:'22 · Bento', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
-  { g:'t5', group:'TANDA 5 (21–25)', file:'23-thumb.html', name:'23 · Abanico al pulgar', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
-  { g:'t5', group:'TANDA 5 (21–25)', file:'24-spatial.html', name:'24 · Ventanas espaciales', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
-  { g:'t5', group:'TANDA 5 (21–25)', file:'25-editorial.html', name:'25 · Revista del futuro', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
-  { g:'t6', group:'TANDA 6 (26–30)', file:'26-scope.html', name:'26 · Osciloscopio', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
-  { g:'t6', group:'TANDA 6 (26–30)', file:'27-warp.html', name:'27 · Túnel', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
-  { g:'t6', group:'TANDA 6 (26–30)', file:'28-metro.html', name:'28 · Metro', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
-  { g:'t6', group:'TANDA 6 (26–30)', file:'29-voice.html', name:'29 · Asistente central', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
-  { g:'t6', group:'TANDA 6 (26–30)', file:'30-layers.html', name:'30 · Capas de cristal', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
-  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'31-pendulums.html', name:'31 · Péndulos', tag:'TANDA 7', color:'#9edcff', desc:'Tira de un hilo', kit:true },
-  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'32-lens.html', name:'32 · Lente', tag:'TANDA 7', color:'#9edcff', desc:'Pellizca para acercar', kit:true },
-  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'33-prism.html', name:'33 · Prisma', tag:'TANDA 7', color:'#9edcff', desc:'Gira las caras', kit:true },
-  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'34-dock.html', name:'34 · Muelle', tag:'TANDA 7', color:'#9edcff', desc:'Mantén y arrastra al muelle', kit:true },
-  { g:'t7', group:'TANDA 7 · APPS COMPLETAS (31–35)', file:'35-wave.html', name:'35 · Onda', tag:'TANDA 7', color:'#9edcff', desc:'Desliza y sube', kit:true },
-  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'36-score.html', name:'36 · Partitura', tag:'TANDA 8', color:'#ffbd8a', desc:'Arrastra el tiempo', kit:true },
-  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'37-stands.html', name:'37 · Grada', tag:'TANDA 8', color:'#ffbd8a', desc:'Acerca las filas', kit:true },
-  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'38-story.html', name:'38 · Relato', tag:'TANDA 8', color:'#ffbd8a', desc:'Tira de un párrafo', kit:true },
-  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'39-spiral.html', name:'39 · Espiral', tag:'TANDA 8', color:'#ffbd8a', desc:'Gira la espiral', kit:true },
-  { g:'t8', group:'TANDA 8 · APPS COMPLETAS (36–40)', file:'40-duo.html', name:'40 · Dúo', tag:'TANDA 8', color:'#ffbd8a', desc:'Mueve la división', kit:true }
+  { g:'t1', group:'TANDA 1: ESTRUCTURAS DISTINTAS (01–05)', file:'01-solar.html', name:'01 Sistema solar', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t1', group:'TANDA 1: ESTRUCTURAS DISTINTAS (01–05)', file:'02-visor.html', name:'02 Visor', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t1', group:'TANDA 1: ESTRUCTURAS DISTINTAS (01–05)', file:'03-grid.html', name:'03 Plataforma', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t1', group:'TANDA 1: ESTRUCTURAS DISTINTAS (01–05)', file:'04-stasis.html', name:'04 Cápsulas', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t1', group:'TANDA 1: ESTRUCTURAS DISTINTAS (01–05)', file:'05-mission.html', name:'05 Control de misión', tag:'TANDA 1', color:'#5ff2c8', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'06-tower.html', name:'06 Torre', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'07-network.html', name:'07 Red neuronal', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'08-deck.html', name:'08 Baraja holográfica', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'09-lanes.html', name:'09 Carriles', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t2', group:'TANDA 2 (06–10)', file:'10-dial.html', name:'10 Dial', tag:'TANDA 2', color:'#7c6bff', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'11-dome.html', name:'11 Planetario', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'12-cockpit.html', name:'12 Cabina', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'13-timeline.html', name:'13 Línea temporal', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'14-slices.html', name:'14 Cortes', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t3', group:'TANDA 3 (11–15)', file:'15-gravity.html', name:'15 Gravedad', tag:'TANDA 3', color:'#ffb84d', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'16-hive.html', name:'16 Panal', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'17-terrain.html', name:'17 Topografía', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'18-carousel.html', name:'18 Carrusel 3D', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'19-stream.html', name:'19 Flujo único', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t4', group:'TANDA 4 (16–20)', file:'20-table.html', name:'20 Mesa táctica', tag:'TANDA 4', color:'#3ff0c4', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'21-reels.html', name:'21 Pantalla completa', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'22-bento.html', name:'22 Bento', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'23-thumb.html', name:'23 Abanico al pulgar', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'24-spatial.html', name:'24 Ventanas espaciales', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t5', group:'TANDA 5 (21–25)', file:'25-editorial.html', name:'25 Revista del futuro', tag:'TANDA 5', color:'#ff5d8f', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'26-scope.html', name:'26 Osciloscopio', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'27-warp.html', name:'27 Túnel', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'28-metro.html', name:'28 Metro', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'29-voice.html', name:'29 Asistente central', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t6', group:'TANDA 6 (26–30)', file:'30-layers.html', name:'30 Capas de cristal', tag:'TANDA 6', color:'#6cb8ff', desc:'' },
+  { g:'t7', group:'TANDA 7: APPS COMPLETAS (31–35)', file:'31-pendulums.html', name:'31 Péndulos', tag:'TANDA 7', color:'#9edcff', desc:'Tira de un hilo', kit:true },
+  { g:'t7', group:'TANDA 7: APPS COMPLETAS (31–35)', file:'32-lens.html', name:'32 Lente', tag:'TANDA 7', color:'#9edcff', desc:'Pellizca para acercar', kit:true },
+  { g:'t7', group:'TANDA 7: APPS COMPLETAS (31–35)', file:'33-prism.html', name:'33 Prisma', tag:'TANDA 7', color:'#9edcff', desc:'Gira las caras', kit:true },
+  { g:'t7', group:'TANDA 7: APPS COMPLETAS (31–35)', file:'34-dock.html', name:'34 Muelle', tag:'TANDA 7', color:'#9edcff', desc:'Mantén y arrastra al muelle', kit:true },
+  { g:'t7', group:'TANDA 7: APPS COMPLETAS (31–35)', file:'35-wave.html', name:'35 Onda', tag:'TANDA 7', color:'#9edcff', desc:'Desliza y sube', kit:true },
+  { g:'t8', group:'TANDA 8: APPS COMPLETAS (36–40)', file:'36-score.html', name:'36 Partitura', tag:'TANDA 8', color:'#ffbd8a', desc:'Arrastra el tiempo', kit:true },
+  { g:'t8', group:'TANDA 8: APPS COMPLETAS (36–40)', file:'37-stands.html', name:'37 Grada', tag:'TANDA 8', color:'#ffbd8a', desc:'Acerca las filas', kit:true },
+  { g:'t8', group:'TANDA 8: APPS COMPLETAS (36–40)', file:'38-story.html', name:'38 Relato', tag:'TANDA 8', color:'#ffbd8a', desc:'Tira de un párrafo', kit:true },
+  { g:'t8', group:'TANDA 8: APPS COMPLETAS (36–40)', file:'39-spiral.html', name:'39 Espiral', tag:'TANDA 8', color:'#ffbd8a', desc:'Gira la espiral', kit:true },
+  { g:'t8', group:'TANDA 8: APPS COMPLETAS (36–40)', file:'40-duo.html', name:'40 Dúo', tag:'TANDA 8', color:'#ffbd8a', desc:'Mueve la división', kit:true },
+  { g:'t9', group:'TANDA 9: DIEZ MUNDOS (41–45)', file:'41-eclipse.html', name:'41 Eclipse', tag:'TANDA 9', color:'#ff9d6b', desc:'La luna tapa el sol según lo usado', kit:true },
+  { g:'t9', group:'TANDA 9: DIEZ MUNDOS (41–45)', file:'42-abyss.html', name:'42 Abismo', tag:'TANDA 9', color:'#ff9d6b', desc:'Baja y te sumerges', kit:true },
+  { g:'t9', group:'TANDA 9: DIEZ MUNDOS (41–45)', file:'43-city.html', name:'43 Ciudad', tag:'TANDA 9', color:'#ff9d6b', desc:'Letreros de neón bajo la lluvia', kit:true },
+  { g:'t9', group:'TANDA 9: DIEZ MUNDOS (41–45)', file:'44-lava.html', name:'44 Lava', tag:'TANDA 9', color:'#ff9d6b', desc:'Placas de roca sobre lava viva', kit:true },
+  { g:'t9', group:'TANDA 9: DIEZ MUNDOS (41–45)', file:'45-stage.html', name:'45 Escenario', tag:'TANDA 9', color:'#ff9d6b', desc:'Cada orbe bajo su foco', kit:true },
+  { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'46-cards.html', name:'46 Cartas', tag:'TANDA 10', color:'#c9b6ff', desc:'Cartas holográficas que brillan al moverse', kit:true },
+  { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'47-calibre.html', name:'47 Calibre', tag:'TANDA 10', color:'#c9b6ff', desc:'Engranajes que giran al bajar', kit:true },
+  { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'48-garden.html', name:'48 Jardín', tag:'TANDA 10', color:'#c9b6ff', desc:'Una flor para cada orbe', kit:true },
+  { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'49-mercury.html', name:'49 Mercurio', tag:'TANDA 10', color:'#c9b6ff', desc:'Metal líquido que se une', kit:true },
+  { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'50-paper.html', name:'50 Papel', tag:'TANDA 10', color:'#c9b6ff', desc:'Colinas de papel recortado', kit:true }
 ];
 
 let activeFile = CATALOG[0].file;
@@ -347,7 +359,7 @@ const isPhone = matchMedia('(max-width: 860px)');
 function selectFile(file) {
   if (isPhone.matches) { location.hash = file + ':home'; return; }
   activeFile = file;
-  // in 31–40, "embed" keeps these frames out of the browser history
+  // in 31–50, "embed" keeps these frames out of the browser history
   const query = CATALOG.find(x => x.file === file).kit ? '?embed' : '';
   document.getElementById('frame').src = file + query + '#home';
   document.getElementById('frameChat').src = file + query + '#chat';
@@ -410,7 +422,7 @@ applyScale();
 function viewerState() {
   const [file, screen] = decodeURIComponent(location.hash.slice(1)).split(':');
   const item = CATALOG.find(x => x.file === file);
-  // 31–40 also take the id of one chat: #31-pendulums.html:chat/<id>
+  // 31–50 also take the id of one chat: #31-pendulums.html:chat/<id>
   return item ? { file, kit: item.kit, screen: screen === 'chat' || (item.kit && /^chat\/[\w-]+$/.test(screen)) ? screen : 'home' } : null;
 }
 // Fill the screen: the mock keeps its 412 px width and takes the phone's height (at least 780 px,
@@ -418,7 +430,7 @@ function viewerState() {
 function fitViewer() {
   const st = document.getElementById('mvStage'), f = document.getElementById('mvFrame');
   f.style.width = f.style.height = f.style.transform = '';
-  if (viewerState()?.kit) { f.style.width = f.style.height = '100%'; return; } // 31–40 are real layouts: no scaling
+  if (viewerState()?.kit) { f.style.width = f.style.height = '100%'; return; } // 31–50 are real layouts: no scaling
   const W = st.clientWidth, H = st.clientHeight, s = Math.min(W / 412, H / 780);
   f.style.height = `${H / s}px`;
   f.style.transform = `translateX(${(W - 412 * s) / 2}px) scale(${s})`;
@@ -440,7 +452,7 @@ function renderViewer() {
 }
 function goViewer(file, screen) { history.replaceState(null, '', '#' + file + ':' + screen); renderViewer(); }
 async function stepViewer(dir) {
-  // 31–40 add a history entry for each open layer: close them first, so "back" still leaves the viewer
+  // 31–50 add a history entry for each open layer: close them first, so "back" still leaves the viewer
   await document.getElementById('mvFrame').contentWindow.kitUnwind?.();
   const v = viewerState(); if (!v) return;
   const list = filteredList().length ? filteredList() : CATALOG;

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b0716">
+<title>41 Eclipse</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Figtree';--title:'Unbounded';--bg:#0b0716;--ink:#fff6e6;--dim:#bcb0cb;--line:#4a3c63;--panel:#1b1230;--accent:#ffd27a;--on-accent:#241300;--me:#5a3a22;--bot:#1d1433}
+.gauges{height:186px}
+.gauges span{bottom:8px}
+.gauges span{text-shadow:0 0 8px #0b0716,0 0 3px #0b0716}.gauges small{color:#e6d9ee}
+.gauges b{font-family:var(--title);font-weight:500;font-size:15px}
+.item{min-height:132px;padding:8px 12px 8px 0;will-change:transform;width:calc(100% - 56px)}
+.item>.orb{width:112px;margin-right:-6px}
+.item .name{font-size:16px;font-weight:500;line-height:1.25}
+.txt{padding-right:6px}
+.feed{-webkit-mask:linear-gradient(transparent,#000 24px,#000 calc(100% - 24px),transparent);mask:linear-gradient(transparent,#000 24px,#000 calc(100% - 24px),transparent);padding-top:14px}
+.stage{background:radial-gradient(circle at 30% 50%,#3a2030,#0b0716 70%)}
+.stage .who .name{font-family:var(--title);font-weight:500;font-size:16px;line-height:1.3}
+.ctx{color:var(--accent)}
+.chosen b{font-weight:500;font-size:27px}
+.hello h2{font-family:var(--title);font-weight:500;font-size:22px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { shader, clamp, TAU } from './kit/scene.js';
+
+const use = { five: 0, week: 0 };
+const SUN = 92, RATIO = 1.08, RADII = [0.19, 0.32, 0.45];
+const angle = m => (155 - m * 43.3) * Math.PI / 180;
+const at = (m, r) => [0.5 + r * Math.cos(angle(m)), 0.86 - r * Math.sin(angle(m)) * RATIO];
+const limb = H => ({ R: H * 1.15, y: 186 + (H - 186) * 0.5 }); // the planet's edge
+
+start({
+  id: '41', next: true,
+  empty: { title: 'Todavía es de noche', text: 'Empieza un chat y aparecerá en el borde del planeta.' },
+  home(el, api) {
+    const sky = h('canvas.world'), feed = h('.feed');
+    el.append(sky, api.usageEl(), feed, api.newButton());
+    shader(sky, `uniform float F,W,Y,Q;
+      vec3 scene(vec2 p){
+        vec3 c=mix(vec3(.055,.03,.11),vec3(.02,.012,.045),p.y/R.y);
+        vec2 g=floor(p/3.);float s=hash(g);c+=step(.9975,s)*smoothstep(330.,60.,p.y)*(.35+.4*sin(T*.8+s*900.))*vec3(1.,.9,.8);
+        // sun, moon and corona
+        vec2 q=p-vec2(R.x*.5,${SUN}.);float r=length(q),a=atan(q.y,q.x),S=38.;
+        float ray=fbm(vec2(a*3.2+7.,r*.018-T*.05))*fbm(vec2(a*9.,T*.03+2.));
+        float len=26.+W*150.;
+        c+=vec3(1.,.62,.28)*exp(-max(r-S,0.)/(len*.42))*.34+vec3(1.,.86,.62)*ray*exp(-max(r-S,0.)/len)*1.9;
+        float disc=smoothstep(S+.8,S-.8,r);
+        c=mix(c,vec3(1.,.93,.74)-.22*pow(r/S,3.)*vec3(.1,.8,1.6)*.6,disc);
+        vec2 m=q-vec2(.86,-.5)*(1.-F)*S*2.02;float mr=length(m);
+        vec3 moon=vec3(.035,.02,.06)+.03*fbm(m*.12);
+        c=mix(c,moon,smoothstep(S+1.4,S-.2,mr));
+        c+=vec3(1.,.8,.5)*smoothstep(3.,0.,abs(mr-S))*smoothstep(S+10.,S-8.,r)*.55;
+        // planet
+        vec2 o=p-vec2(112.-Q,Y);float d=length(o)-Q;
+        vec3 air=mix(vec3(1.,.45,.22),vec3(.55,.3,1.),clamp((p.y-140.)/R.y,0.,1.));
+        float ground=fbm(o*.02+vec2(0.,T*.01))*.6+fbm(o*.07)*.3;
+        vec3 land=vec3(.05,.03,.1)+air*ground*.16*exp(d/90.)+air*exp(d/9.)*.65;
+        c=d<0.?land:c+air*(exp(-d/16.)*.75+exp(-d/70.)*.22);
+        return c;}`, s => { const L = limb(s.h); return { F: use.five, W: use.week, Y: L.y, Q: L.R }; });
+    const list = api.list(feed);
+    // every orb sits on the planet's edge while it scrolls
+    function bend() {
+      const H = el.offsetHeight, L = limb(H), top = feed.offsetTop - feed.scrollTop;
+      for (const it of feed.children) {
+        const y = top + it.offsetTop + it.offsetHeight / 2 - L.y;
+        it.style.transform = `translateX(${112 - L.R + Math.sqrt(Math.max(0, L.R * L.R - y * y)) - 56}px)`;
+      }
+    }
+    feed.addEventListener('scroll', bend, { passive: true });
+    new ResizeObserver(bend).observe(feed);
+    const render = list.render;
+    return { ...list, render(x) { render(x); bend(); } };
+  },
+  usage: { draw(ctx, w, hh, t, v) { Object.assign(use, v); } },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const R = r * 0.86, n = 150;
+      const g = ctx.createRadialGradient(x, y, R * 0.5, x, y, R * 1.9);
+      g.addColorStop(0, `rgba(255,190,100,${0.2 + mem * 0.45})`); g.addColorStop(1, 'rgba(255,150,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh);
+      for (let i = 0; i < n; i++) {
+        const k = i / n, a = k * TAU - TAU / 4, lit = clamp((mem - k) * n + 0.5);
+        const wave = 0.5 + 0.5 * Math.sin(i * 1.7 + t * 0.9) * Math.sin(i * 0.37 - t * 0.6);
+        const len = lit ? 5 + wave * R * 0.17 : 4;
+        ctx.strokeStyle = lit ? `rgba(255,${Math.round(190 + wave * 50)},${Math.round(110 + wave * 90)},${0.35 + wave * 0.6})` : 'rgba(255,220,180,.22)';
+        ctx.lineWidth = lit ? 2.2 : 1.2;
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * R, y + Math.sin(a) * R); ctx.lineTo(x + Math.cos(a) * (R + len), y + Math.sin(a) * (R + len)); ctx.stroke();
+      }
+      ctx.fillStyle = '#0a0612'; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+    },
+  },
+  picker: {
+    ratio: RATIO,
+    pos: (m, e) => at(m, RADII[e]),
+    model: m => { const [x, y] = at(m, RADII[2]); return [x, y - 0.155]; },
+    effort: e => [0.5 + RADII[e], 0.93],
+    draw(ctx, w, hh, t, s) {
+      const cx = w / 2, cy = hh * 0.86;
+      const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, w * 0.5);
+      g.addColorStop(0, 'rgba(255,190,90,.55)'); g.addColorStop(0.25, 'rgba(255,140,60,.18)'); g.addColorStop(1, 'rgba(255,140,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh);
+      RADII.forEach((r, e) => {
+        ctx.strokeStyle = e <= s.e ? '#ffd27a' : '#5d4a7a'; ctx.lineWidth = e === s.e ? 2.5 : 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, r * w, Math.PI * 1.06, Math.PI * 1.94); ctx.stroke();
+        for (let m = 0; m < 4; m++) { const [x, y] = at(m, r); ctx.fillStyle = m === s.m ? '#ffe7b8' : '#8a77a8'; ctx.beginPath(); ctx.arc(x * w, y * hh, 5, 0, TAU); ctx.fill(); }
+      });
+      const ray = ctx.createLinearGradient(cx, cy, s.px, s.py);
+      ray.addColorStop(0, '#fff2cf'); ray.addColorStop(1, 'rgba(255,200,110,.2)');
+      const a = Math.atan2(s.py - cy, s.px - cx), nx = -Math.sin(a), ny = Math.cos(a), wide = 16 + s.e * 9 + Math.sin(t * 3) * 1.5;
+      ctx.fillStyle = ray; ctx.beginPath(); ctx.moveTo(cx + nx * 5, cy + ny * 5); ctx.lineTo(s.px + nx * wide, s.py + ny * wide); ctx.lineTo(s.px - nx * wide, s.py - ny * wide); ctx.lineTo(cx - nx * 5, cy - ny * 5); ctx.fill();
+      ctx.fillStyle = '#fff0c8'; ctx.shadowColor = '#ffb44d'; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(cx, cy, 21, 0, TAU); ctx.fill();
+    },
+  },
+});
+</script>
+</body>
+</html>

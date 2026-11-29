@@ -2,10 +2,10 @@
 
 ## Catálogo (`index.html`)
 
-Galería pública de 40 propuestas futuristas de agent-orbs (01–30, maquetas copiadas de `agent-orbs/design/orb-future`; 31–40, apps de demostración hechas aquí), con caras de [poly-orb](https://enguicode.github.io/poly-orb/).
+Galería pública de 50 propuestas futuristas de agent-orbs (01–30, maquetas copiadas de `agent-orbs/design/orb-future`; 31–50, apps de demostración hechas aquí), con caras de [poly-orb](https://enguicode.github.io/poly-orb/).
 
 - [x] Las maquetas se adaptan al alto de la pantalla (`base.css` sin alto fijo de 915 px).
-- [x] 40 diseños en 8 tandas de 5: 30 maquetas (01–30) y 10 apps de demostración (31–40).
+- [x] 50 diseños en 10 tandas de 5: 30 maquetas (01–30) y 20 apps de demostración (31–50).
 - [x] En escritorio, cada maqueta se ve con dos pantallas: portada (`#home`) y chat (`#chat`).
 - [x] En el móvil, al tocar una se abre un visor que ocupa toda la pantalla (la maqueta toma el alto del móvil, mínimo 780 px de diseño), sin barra: solo una pestaña en el borde derecho, abajo a mano del pulgar, con ‹ (anterior), el número y › (siguiente); se arrastra arriba o abajo y recuerda dónde la dejaste (dentro del filtro de tanda).
 - [x] Deslizar hacia abajo no recarga la página, ni en la lista (que sigue con su scroll) ni en los diseños.
@@ -61,6 +61,31 @@ Diez apps de demostración (tandas 7 y 8) para elegir la interfaz definitiva. No
 - [x] La figura va de la portada al chat y vuelve. Solo se animan las figuras visibles, y ninguna con la pestaña oculta.
 - [x] Deslizar hacia abajo desplaza los mensajes; solo cierra el chat si el gesto empieza arriba del todo o en la cabecera. Si se suelta pronto, vuelve.
 - [x] «Atrás» cierra lo último abierto (foto, hoja, chat) y después sale. Funciona igual dentro del visor, también tras pasar de diseño con ‹ ›.
-- [x] En el visor, 31–40 van a tamaño real, sin escalar. Enlaces: `#home`, `#chat` (el primero que te necesita) y `#chat/<id>`.
+- [x] En el visor, 31–50 van a tamaño real, sin escalar. Enlaces: `#home`, `#chat` (el primero que te necesita) y `#chat/<id>`.
 - [x] Los mensajes se pintan siempre como texto. Sin dependencias ni compilación. Fuentes de Google Fonts con licencia OFL (carpeta `ofl/` de google/fonts, comprobado el 28-nov-2026), con fuente del sistema de reserva. Las fotos de ejemplo se dibujan por código.
 - [x] `tests/kit.py` prueba los diez con toques simulados.
+
+## Diseños 41–50: diez mundos (`41-*.html` … `50-*.html`)
+
+Tandas 9 y 10. Usan `kit/` como los 31–40, con `next: true` en `start()`; los 31–40 no cambian. Cada uno es un mundo con su material: el uso, el contexto y el selector forman parte de él.
+
+| N.º | Portada | Uso de 5 horas y semanal | Contexto en el chat | Modelo y esfuerzo |
+| --- | --- | --- | --- | --- |
+| 41 Eclipse | Los orbes siguen el borde de un planeta | La luna tapa el sol; la corona crece | Corona alrededor del orbe | Rayos (modelo) y órbitas (esfuerzo) |
+| 42 Abismo | Bajar es sumergirse: de la superficie al fondo | El sol se pone; sube la marea | El agua sube en la cabina | Cuatro haces y tres profundidades |
+| 43 Ciudad | Letreros en fachadas bajo la lluvia | Dos torres de 100 ventanas | Ventanas encendidas de la ciudad | Edificios que crecen |
+| 44 Lava | Placas de roca sobre lava | Dos grietas al rojo | Borde del cráter | Columnas de basalto |
+| 45 Escenario | Cada orbe bajo su foco | Dos vúmetros de aguja | Diez focos que se encienden | Mesa de luces con cuatro regletas |
+| 46 Cartas | Colección de cartas holográficas | Dos mazos de diez cartas | Brillo que cubre la carta | Mano de cartas: subir es más esfuerzo |
+| 47 Calibre | Tren de engranajes que gira al desplazarse | Dos esferas con agujas | Reserva de marcha | Bisel de doce posiciones |
+| 48 Jardín | Flores en una enredadera | Semillas de un diente de león; fase de la luna | Pétalos que se abren | Flor de cuatro pétalos y tres capas |
+| 49 Mercurio | Gotas de metal líquido que se unen | Dos tubos de mercurio | Anillo líquido | Gota que se arrastra por doce huecos |
+| 50 Papel | Colinas de papel recortado con luz detrás | Sol y luna en su arco | Capas de papel iluminadas | Tres colinas |
+
+- [x] En la portada, cada orbe lleva siempre a la vista su título y la última respuesta del agente (nunca «Escribiendo…» en su lugar). No hace falta tocar ni seleccionar nada; si no caben todos, se baja. «Chat nuevo» va debajo de la lista, sin tapar textos. La estrella marca los anclados.
+- [x] No existe «encargo»: todo son chats. «Chat nuevo» abre la misma pantalla, con los mismos controles y opciones (adjuntar, modelo y esfuerzo, proyecto, título, anclar, compactar). Nace al enviar el primer mensaje; el título sale de él si no se ha puesto otro. Salir antes no pierde el borrador ni sus ajustes.
+- [x] En el chat, la parte de arriba (entre 1/4 y 1/3 del alto, también con teclado) muestra el orbe en grande y el contexto usado, con dibujo y número.
+- [x] El uso de 5 horas y el semanal son un dibujo propio en cada diseño, con el porcentaje y la hora de reinicio en texto.
+- [x] Modelo y esfuerzo se eligen juntos, con un gesto: arrastrar el orbe por doce posiciones; cada cambio se guarda al momento. También se puede tocar una posición o usar el teclado.
+- [x] Sin «·» ni «•» como separadores. Sin WebGL, queda un fondo liso y todo funciona. Con movimiento reducido, los fondos se paran. Solo se dibuja lo visible y baja la resolución del fondo si el móvil va justo.
+- [x] `tests/kit.py` prueba los diez en los tres tamaños de móvil y en PC.

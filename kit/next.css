@@ -1,0 +1,65 @@
+/* Designs 41-50, on top of kit.css: the figure's stage, the composer tools and the picker. */
+.reply{font-size:15px;line-height:1.32;color:var(--ink)}
+.gauges{position:relative;display:block;width:100%;height:132px;flex:none;text-align:left;overflow:hidden}
+.gauges canvas,.stage>.set,.pad>canvas:first-child,.world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.world{z-index:-1}
+.gauges span{position:absolute;display:block;line-height:1.25;white-space:nowrap}
+.gauges b,.gauges small{display:block}
+.gauges b{font-size:16px;font-weight:650}
+.gauges small{font-size:14px;color:var(--dim)}
+.gauges .five{left:16px}.gauges .week{right:16px;text-align:right}
+
+/* home: a list where title and reply are always visible */
+.next .home{isolation:isolate;display:flex;flex-direction:column}
+.next .feed{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:20px;position:relative}
+.item{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.item>.orb{width:88px}
+.txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.item .name{font-size:18px;line-height:1.15;font-family:var(--title,var(--font))}
+.item .new,.item .state i,.stage .state i{text-shadow:none}
+/* room for the tails of g, j, p and q when the name is cut */
+:is(.item,.stage .who) .name{padding-bottom:.14em;margin-bottom:-.06em}
+.item .pin{display:none!important}
+.item.pinned .name::before{content:"★ ";color:var(--accent)}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+/* outside the list, so it never covers a title or a reply */
+.next .add{flex:none;margin:6px 12px calc(10px + var(--bottom));min-height:52px;border-radius:26px;font-weight:650;z-index:3}
+.is-empty .feed,.is-empty>.add{display:none}
+
+/* chat: the top 29 % belongs to the figure */
+.next .stage{display:block;height:29%;min-height:0;padding:0;overflow:hidden}
+.stage .icon{position:absolute;top:6px;z-index:2;background:color-mix(in srgb,var(--bg) 62%,transparent)}
+.stage>.icon:first-of-type{left:6px}.stage>.icon:last-of-type{right:6px}
+.next .stage>.orb{position:absolute;height:88%;width:auto!important;left:29%;top:50%;transform:translate(-50%,-50%)}
+.stage .who{position:absolute;left:58%;right:10px;top:52px;bottom:8px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px}
+.stage .who .name{font-size:19px}
+/* kit.css has an 8 px bar called .mem: this is text */
+.mem.ctx{height:auto;width:auto;margin:0;background:none;border-radius:0;overflow:visible}
+.ctx{font-size:15px;font-weight:600;white-space:nowrap}
+.tools{display:flex;gap:6px;padding:0 0 6px}
+.tools .btn{min-width:0;background:var(--panel)}
+.setup{flex:0 1 auto}.project{flex:0 1 auto}
+.bars{display:flex;align-items:flex-end;gap:3px;height:16px;flex:none}
+.bars i{width:4px;height:6px;border-radius:2px;background:var(--line)}
+.bars i:nth-child(2){height:11px}.bars i:nth-child(3){height:16px}
+.bars i:first-child,[data-effort=medio] .bars i:nth-child(2),[data-effort=alto] .bars i{background:var(--accent)}
+.hello{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:100%;max-width:30ch}
+.hello h2{font-size:28px;line-height:1.1}
+.hello p{color:var(--dim)}
+
+/* picker */
+.chosen{font-size:17px;color:var(--dim);margin:0 0 6px}
+.chosen b{font-size:32px;line-height:1.1;color:var(--ink);font-family:var(--title,var(--font));font-weight:650;margin-right:4px}
+.pad{position:relative;width:100%;max-height:calc(var(--vh,100dvh) - 150px);margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.spot{position:absolute;width:48px;height:48px;margin:-24px;border-radius:50%;cursor:pointer}
+.spot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.spot:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.pad .thumb{position:absolute;width:78px;margin:-39px;transition:left .22s var(--ease),top .22s var(--ease)}
+.tag{position:absolute;transform:translate(-50%,-50%);font-size:15px;color:var(--dim);white-space:nowrap;pointer-events:none}
+.tag.on{color:var(--ink);font-weight:650}
+@media (max-height:500px){
+  .next .stage .who{left:46%;top:6px;right:54px;bottom:6px;justify-content:center;gap:2px}
+  .next .stage .who .name{-webkit-line-clamp:1;padding-bottom:0;font-size:17px;line-height:1.3}
+  .next .stage>.orb{width:auto!important;height:92%}
+}
+.in-viewer .tools{padding-right:40px}

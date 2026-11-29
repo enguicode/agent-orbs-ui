@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1b0f0d">
+<title>44 Lava</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,600;10..72,800&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Barlow';--title:'Big Shoulders';--bg:#1b0f0d;--ink:#fff1e2;--dim:#cbb0a1;--line:#6b4436;--panel:#2b1a16;--accent:#ff8a3c;--on-accent:#2a0b00;--me:#8c3413;--bot:#33211c;--r:8px}
+body{font-size:17px}
+.gauges{height:138px;background:#211512;clip-path:polygon(0 0,100% 0,100% 94%,86% 100%,71% 93%,52% 99%,33% 94%,15% 100%,0 95%)}
+.gauges .five,.gauges .week{left:16px;right:16px;display:flex;justify-content:space-between;align-items:baseline}
+.gauges .five{top:8px}.gauges .week{top:68px}
+.gauges b{font-family:var(--title);font-weight:800;font-size:21px;line-height:1}
+.feed{padding-top:8px}
+.item{--x:66px;min-height:138px;padding:14px 18px 16px 10px;gap:16px;margin-bottom:9px}
+.item>.orb{width:112px}
+.item::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(158deg,#47302a,#241613 38%,#1b100e 70%,#33211b);-webkit-mask:radial-gradient(circle 52px at var(--x) 50%,transparent 97%,#000);mask:radial-gradient(circle 52px at var(--x) 50%,transparent 97%,#000)}
+.item::after{content:"";position:absolute;z-index:-1;left:calc(var(--x) - 60px);top:calc(50% - 60px);width:120px;height:120px;border-radius:50%;background:radial-gradient(closest-side,#1207057d 60%,#12070500 84%,#ffb45ccc 86%,#ff5a1c66 91%,transparent)}
+.item:nth-child(3n+1)::before{clip-path:polygon(0 6%,18% 0,43% 5%,70% 1%,100% 7%,97% 52%,100% 93%,76% 100%,48% 95%,22% 99%,0 94%)}
+.item:nth-child(3n+2)::before{clip-path:polygon(2% 2%,30% 6%,58% 0,83% 5%,100% 0,100% 95%,69% 99%,40% 94%,14% 100%,0 96%,3% 45%)}
+.item:nth-child(3n)::before{clip-path:polygon(0 3%,27% 0,50% 6%,79% 2%,98% 6%,100% 48%,96% 98%,60% 94%,35% 100%,9% 95%,0 99%)}
+.item .name{font-size:25px;font-weight:800;line-height:1.12}
+.reply{font-size:16px}
+.next .stage>.orb{height:80%}
+.stage{background:radial-gradient(circle at 28% 50%,#57220f,#1b0f0d 68%)}
+.stage .who .name{font-family:var(--title);font-weight:800;font-size:26px;line-height:1.12}
+.ctx{color:#ffc080;font-size:16px}
+.chosen b{font-weight:800;font-size:40px}
+.hello h2{font-family:var(--title);font-weight:800;font-size:38px}
+.empty{inset:34% 24px auto;background:#1b0f0df2;border-radius:12px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { shader, clamp, random, mix, TAU } from './kit/scene.js';
+
+/** A jagged crack from left to right, glowing up to `k`. */
+function crack(ctx, w, y, seed, k, t) {
+  const rnd = random(seed), pts = [];
+  for (let x = 16; x < w - 16; x += 9) pts.push([x, y + (rnd() - 0.5) * 13]);
+  const line = (n, style, width) => {
+    ctx.strokeStyle = style; ctx.lineWidth = width; ctx.lineJoin = 'bevel'; ctx.beginPath();
+    pts.slice(0, n).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.stroke();
+  };
+  line(pts.length, '#0c0605', 9); line(pts.length, '#4a2d24', 1);
+  const n = Math.max(2, Math.round(pts.length * k)), beat = 0.75 + 0.25 * Math.sin(t * 2 + seed);
+  ctx.shadowColor = '#ff5a1c'; ctx.shadowBlur = 20 * beat;
+  line(n, '#ff5a1c', 8); ctx.shadowBlur = 0; line(n, '#ffab3d', 4.5); line(n, '#fff0b8', 1.6);
+  const [ex, ey] = pts[n - 1];
+  for (let i = 0; i < 6; i++) { const q = (t * 0.6 + i / 6) % 1; ctx.fillStyle = `rgba(255,${200 - q * 120},90,${1 - q})`; ctx.fillRect(ex + Math.sin(i * 9 + t) * 9 * q, ey - q * 24, 2.2, 2.2); }
+}
+const HEX = [0.34, 0.585, 0.83];
+const spot = (m, e) => [0.245 + m * 0.182 + (e % 2 ? 0.091 : 0), HEX[e]];
+
+start({
+  id: '44', next: true,
+  empty: { title: 'Todo está en calma', text: 'Empieza un chat y se abrirá el primer cráter.' },
+  home(el, api) {
+    const lava = h('canvas.world'), feed = h('.feed');
+    el.append(lava, api.usageEl(), feed, api.newButton());
+    shader(lava, `uniform float S;
+      vec3 scene(vec2 p){
+        vec2 q=vec2(p.x,p.y+S)*.0072;
+        vec2 f=vec2(fbm(q+vec2(0.,T*.05)),fbm(q+vec2(5.2,-T*.04)));
+        float n=fbm(q*1.5+f*1.5+vec2(T*.03,T*.06));
+        float v=1.-abs(n*2.-1.);float heat=smoothstep(.55,1.,v)+.5*smoothstep(.35,.7,f.x);
+        vec3 c=mix(vec3(.28,.03,.01),vec3(.95,.2,.03),smoothstep(0.,.6,heat));
+        c=mix(c,vec3(1.,.62,.14),smoothstep(.5,1.,heat));
+        c=mix(c,vec3(1.,.95,.6),smoothstep(.95,1.45,heat));
+        return c*(.85+.15*sin(T*1.3+f.y*9.));}`, () => ({ S: feed.scrollTop }));
+    return api.list(feed);
+  },
+  usage: { draw(ctx, w, hh, t, v) { crack(ctx, w, 48, 4, v.five, t); crack(ctx, w, 109, 19, v.week, t + 2); } },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const rnd = random(6), n = 44;
+      // cracks that leave the crater
+      for (let i = 0; i < 9; i++) {
+        let a = 1.2 + rnd() * 3.9, d = r * 1.02, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+        ctx.strokeStyle = `rgba(255,${100 + Math.round(60 * Math.sin(t + i))},40,${0.25 + mem * 0.5})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, py);
+        for (let k = 0; k < 5; k++) { d += 10 + rnd() * 12; a += (rnd() - 0.5) * 0.3; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }
+        ctx.stroke();
+      }
+      const pool = ctx.createRadialGradient(x, y, 0, x, y, r);
+      pool.addColorStop(0, '#1c0906'); pool.addColorStop(0.62, '#4d1508'); pool.addColorStop(0.86, '#d9480f'); pool.addColorStop(1, '#ffb347');
+      ctx.fillStyle = pool; ctx.beginPath(); ctx.arc(x, y, r * 0.9, 0, TAU); ctx.fill();
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * TAU - TAU / 4 + 0.012, a1 = ((i + 1) / n) * TAU - TAU / 4 - 0.012, lit = clamp(mem * n - i);
+        const r0 = r * (0.86 + rnd() * 0.04), r1 = r * (1.01 + rnd() * 0.1), beat = 0.8 + 0.2 * Math.sin(t * 2.4 + i * 0.5);
+        ctx.fillStyle = lit > 0.05 ? `hsl(${18 + lit * 18 * beat} 100% ${40 + lit * 20 * beat}%)` : '#38241e';
+        ctx.beginPath(); ctx.moveTo(x + Math.cos(a0) * r0, y + Math.sin(a0) * r0); ctx.lineTo(x + Math.cos(a0) * r1, y + Math.sin(a0) * r1);
+        ctx.lineTo(x + Math.cos(a1) * r1 * 0.99, y + Math.sin(a1) * r1 * 0.99); ctx.lineTo(x + Math.cos(a1) * r0, y + Math.sin(a1) * r0); ctx.fill();
+      }
+    },
+  },
+  picker: {
+    ratio: 1, pos: spot, model: m => [0.245 + m * 0.182, 0.1], effort: e => [0.07, HEX[e]],
+    draw(ctx, w, hh, t, s) {
+      const R = w * 0.1;
+      const hex = (x, y) => { ctx.beginPath(); for (let i = 0; i < 6; i++) ctx.lineTo(x + Math.cos(i * TAU / 6 + TAU / 12) * R, y + Math.sin(i * TAU / 6 + TAU / 12) * R * 0.94); ctx.closePath(); };
+      for (let e = 0; e < 3; e++) for (let m = 0; m < 4; m++) {
+        const [fx, fy] = spot(m, e), on = m === s.m && e === s.e, warm = m === s.m && e < s.e, x = fx * w, y = fy * hh + (on ? 8 : 0);
+        ctx.fillStyle = '#140a08'; hex(x, y + 16); ctx.fill(); ctx.fillRect(x - R * 0.866, y, R * 1.73, 16);
+        const g = ctx.createRadialGradient(x, y, 4, x, y, R);
+        if (on) { const b = 0.9 + 0.1 * Math.sin(t * 4); g.addColorStop(0, '#fff0b0'); g.addColorStop(0.5 * b, '#ff9a2e'); g.addColorStop(1, '#c92f06'); ctx.shadowColor = '#ff6a1c'; ctx.shadowBlur = 30; }
+        else { g.addColorStop(0, warm ? '#b9420f' : '#5a3d34'); g.addColorStop(1, warm ? '#5e1d0a' : '#35221d'); }
+        ctx.fillStyle = g; hex(x, y); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = on ? '#ffe39a' : warm ? '#ff7a2c' : '#7c5749'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    },
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#140a2b">
+<title>43 Ciudad</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tilt+Neon&family=Saira+Semi+Condensed:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Saira Semi Condensed';--title:'Tilt Neon';--bg:#0c0820;--ink:#fdf4ff;--dim:#b9add9;--line:#54408a;--panel:#1b1238;--accent:#ff5ec4;--on-accent:#2a0020;--me:#5b1f78;--bot:#1d1740;--r:6px}
+body{font-size:17px}
+.gauges{height:178px}
+.gauges span{bottom:4px}
+.gauges b{font-family:var(--title);font-size:17px;font-weight:400}
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding:4px 12px 20px;align-content:start}
+.item{flex-direction:column;align-items:stretch;gap:0;margin-bottom:18px;height:max-content}
+.item:nth-child(even){margin-top:46px;margin-bottom:-28px}
+.item:last-child{margin-bottom:40px}
+.item>.orb{width:104px;margin:0 auto -14px;z-index:1}
+.item::before{content:"";position:absolute;left:12%;right:12%;top:40px;height:62px;background:linear-gradient(transparent,var(--c));clip-path:polygon(0 0,100% 0,62% 100%,38% 100%);opacity:.5}
+.txt{flex:none;padding:16px 10px 11px;background:#150c2eee;border:2px solid var(--c);border-radius:7px;box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 18px color-mix(in srgb,var(--c) 22%,transparent);position:relative}
+.txt::after{content:"";position:absolute;left:22%;right:22%;top:100%;height:13px;border:solid #544781;border-width:0 3px}
+.item .name{font-size:20px;line-height:1.16;color:#fff;text-shadow:0 0 5px var(--c),0 0 16px var(--c)}
+.item[data-phase=idle] .name{text-shadow:none;color:var(--dim)}
+.item[data-phase=wait] .txt,.item[data-phase=block] .txt{animation:neon 5s steps(1) infinite;animation-delay:calc(var(--i)*-1.3s)}
+@keyframes neon{0%,92%,96%,100%{filter:none}94%,98%{filter:brightness(.55)}}
+.reply{font-size:16px}
+.stage{background:linear-gradient(#150a34,#4a1c68 75%,#8b2a77)}
+.stage .who{justify-content:flex-start;gap:3px}
+.stage .who .name{font-family:var(--title);font-weight:400;font-size:22px;line-height:1.16;text-shadow:0 0 14px #ff5ec4}
+.ctx{color:#ffe08a}
+.chosen b{font-weight:400;text-shadow:0 0 16px var(--accent)}
+.hello h2{font-family:var(--title);font-weight:400;text-shadow:0 0 14px var(--accent)}
+.empty{inset:34% 24px auto;background:#0d0722e6;border-radius:16px;padding:18px}
+@media (max-height:500px){.next .stage .mem.ctx{background:#0d0722;border-radius:6px;padding:0 6px;margin-left:-6px;text-shadow:none}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, lanes, clamp, random, TAU } from './kit/scene.js';
+
+/** A block of windows; `lit(i)` gives 0..1 for each one. */
+function windows(ctx, x, y, cols, rows, cw, ch, lit, color = '255,214,120') {
+  for (let i = 0; i < cols * rows; i++) {
+    const k = lit(i), c = i % cols, r = rows - 1 - Math.floor(i / cols);
+    ctx.fillStyle = k > 0.02 ? `rgba(${color},${0.25 + k * 0.75})` : 'rgba(150,130,220,.2)';
+    ctx.fillRect(x + c * cw, y + r * ch, cw * 0.62, ch * 0.6);
+  }
+}
+/** Far buildings, drawn once and then moved with the scroll. */
+function skyline(w, hh, seed, color, win) {
+  const c = document.createElement('canvas'), k = 1.5, rnd = random(seed);
+  c.width = w * k; c.height = hh * k;
+  const ctx = c.getContext('2d'); ctx.scale(k, k);
+  for (let x = -10; x < w;) {
+    const bw = 34 + rnd() * 46, top = rnd() * hh * 0.28;
+    const g = ctx.createLinearGradient(0, top, 0, hh); g.addColorStop(0, color); g.addColorStop(1, '#0a061c');
+    ctx.fillStyle = g; ctx.fillRect(x, top, bw - 3, hh);
+    if (rnd() > 0.5) ctx.fillRect(x + bw / 2 - 1, top - 26, 2, 28);
+    for (let yy = top + 12; yy < hh; yy += 13) for (let xx = x + 6; xx < x + bw - 12; xx += 10) if (rnd() > 0.72) { ctx.fillStyle = rnd() > 0.35 ? `rgba(255,196,120,${win})` : `rgba(120,220,255,${win})`; ctx.fillRect(xx, yy, 5, 6); }
+    x += bw;
+  }
+  return c;
+}
+const drops = (r => Array.from({ length: 90 }, () => [r(), r(), r()]))(random(3));
+
+start({
+  id: '43', next: true,
+  empty: { title: 'La ciudad está a oscuras', text: 'Empieza un chat y se encenderá su letrero.' },
+  home(el, api) {
+    const night = h('canvas.world'), feed = h('.feed');
+    el.append(night, api.usageEl(), feed, api.newButton());
+    let far, near, size = '';
+    sketch(night, (ctx, w, hh, t) => {
+      if (size !== `${w}x${hh}`) { size = `${w}x${hh}`; far = skyline(w, hh * 1.15, 5, '#4a2478', 0.3); near = skyline(w, hh * 1.5, 12, '#24124a', 0.42); }
+      const g = ctx.createLinearGradient(0, 0, 0, hh);
+      g.addColorStop(0, '#170b38'); g.addColorStop(0.3, '#6a2380'); g.addColorStop(0.55, '#c23a7f'); g.addColorStop(1, '#120a2a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh);
+      const s = feed.scrollTop;
+      ctx.fillStyle = '#ffd9b8'; ctx.shadowColor = '#ff9ac0'; ctx.shadowBlur = 40; ctx.beginPath(); ctx.arc(w / 2, 66 - s * 0.02, 34, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.drawImage(far, 0, 62 - clamp(s * 0.06, 0, hh * 0.15), w, hh * 1.15);
+      ctx.drawImage(near, 0, 170 - clamp(s * 0.18, 0, hh * 0.45), w, hh * 1.5);
+      ctx.strokeStyle = 'rgba(205,215,255,.3)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (const [a, b, c] of drops) { const y = ((b * hh + t * (420 + c * 380) + s * 0.6) % (hh + 40)) - 20, x = a * (w + 40) - y * 0.06; ctx.moveTo(x, y); ctx.lineTo(x - 1.2, y + 9 + c * 12); }
+      ctx.stroke();
+    });
+    return api.list(feed, (it, a, i) => { it.style.setProperty('--c', api.tint(a.id)); it.style.setProperty('--i', i); });
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      // one hundred windows per tower: each lit window is 1 %
+      for (const [x0, k, color] of [[16, v.five, '255,214,120'], [w - 108, v.week, '120,230,255']]) {
+        ctx.fillStyle = '#100828'; ctx.fillRect(x0 - 4, 14, 100, 122); ctx.fillRect(x0 + 44, 0, 3, 16);
+        ctx.strokeStyle = `rgba(${color},.65)`; ctx.lineWidth = 1.5; ctx.strokeRect(x0 - 4, 14, 100, 122);
+        windows(ctx, x0 + 1, 21, 10, 10, 9.3, 11.3, i => clamp(k * 100 - i), color);
+        ctx.fillStyle = `rgba(255,90,120,${0.5 + 0.5 * Math.sin(t * 3)})`; ctx.beginPath(); ctx.arc(x0 + 45.5, 3, 3, 0, TAU); ctx.fill();
+      }
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const rnd = random(21), floor = hh * 0.6, cols = 20, step = w / cols;
+      // five windows on each of twenty fronts make one hundred
+      for (let b = 0; b < cols; b++) {
+        const top = floor + rnd() * hh * 0.1;
+        ctx.fillStyle = b % 2 ? '#160c36' : '#1d1042'; ctx.fillRect(b * step, top, step - 1, hh);
+        const gap = (hh - top - 6) / 5;
+        for (let i = 0; i < 5; i++) {
+          const k = clamp(mem * 100 - (b * 5 + i));
+          ctx.fillStyle = k > 0.02 ? `rgba(255,220,130,${0.35 + k * 0.65})` : 'rgba(150,130,220,.28)';
+          ctx.fillRect(b * step + step * 0.22, hh - 6 - (i + 1) * gap + 3, step * 0.5, gap * 0.55);
+        }
+      }
+      const cone = ctx.createLinearGradient(0, hh, 0, y);
+      cone.addColorStop(0, 'rgba(255,94,196,.95)'); cone.addColorStop(1, 'rgba(120,200,255,.12)');
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = cone;
+      ctx.beginPath(); ctx.moveTo(x - 9, hh); ctx.lineTo(x - r * 0.95, y); ctx.ellipse(x, y, r * 0.95, r * 0.22, 0, Math.PI, 0, true); ctx.lineTo(x + 9, hh); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,170,230,.5)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) { const k = (i / 4 + t * 0.12) % 1; ctx.beginPath(); ctx.ellipse(x, hh + (y - hh) * k, 9 + r * 0.86 * k, (9 + r * 0.86 * k) * 0.22, 0, 0, TAU); ctx.stroke(); }
+    },
+  },
+  picker: {
+    ratio: 1, ...lanes([0.66, 0.42, 0.18], 0.95),
+    draw(ctx, w, hh, t, s) {
+      const base = hh * 0.89;
+      for (let m = 0; m < 4; m++) {
+        const x = w * (0.26 + m * 0.205), on = m === s.m, top = on ? Math.min(hh * 0.68, s.py) + 30 : hh * 0.74, bw = w * 0.165;
+        for (let e = 0; e < 3; e++) { ctx.fillStyle = on ? '#ffb3e4' : 'rgba(185,173,217,.55)'; ctx.beginPath(); ctx.arc(x, hh * [0.66, 0.42, 0.18][e], 5, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = on ? '#3a1764' : '#21154a'; ctx.fillRect(x - bw / 2, top, bw, base - top);
+        ctx.strokeStyle = on ? '#ff5ec4' : '#54408a'; ctx.lineWidth = on ? 2.5 : 1.2;
+        if (on) { ctx.shadowColor = '#ff5ec4'; ctx.shadowBlur = 18; }
+        ctx.strokeRect(x - bw / 2, top, bw, base - top); ctx.shadowBlur = 0;
+        const rows = Math.max(1, Math.floor((base - top - 8) / 15));
+        windows(ctx, x - bw / 2 + 7, base - rows * 15 - 2, 4, rows, (bw - 10) / 4, 15, i => (on ? 0.6 + 0.4 * Math.sin(i * 7 + t * 0.7) : 0));
+      }
+      ctx.fillStyle = '#54408a'; ctx.fillRect(w * 0.14, base, w * 0.86, 2);
+    },
+  },
+});
+</script>
+</body>
+</html>

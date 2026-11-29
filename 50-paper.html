@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#49245c">
+<title>50 Papel</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;600;700&family=Nunito:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Nunito';--title:'Grandstander';--bg:#24163d;--ink:#fff6e8;--dim:#e0c8d4;--line:#75568b;--panel:#3b2457;--accent:#ffc778;--on-accent:#3b1c05;--me:#97405c;--bot:#442a63;--r:16px}
+body{font-weight:500}
+.gauges{height:150px;background:linear-gradient(#3d2a73,#9a4a7c 70%,#d9786b)}
+.gauges span{bottom:6px;text-shadow:0 1px 5px #3d1c4c,0 0 10px #3d1c4c}
+.gauges small{color:#fff0e2}
+.gauges b{font-family:var(--title);font-weight:600;font-size:18px}
+.feed{padding:0 0 44px;background:#d9786b}
+.item{min-height:158px;padding:44px 8px 46px 18px;margin-bottom:-28px;gap:8px;flex-direction:row-reverse;isolation:isolate}
+.item>.orb{width:118px;margin:-44px calc(var(--x)*14px) 0 0}
+.item::before{content:"";position:absolute;inset:0 0 -30px;z-index:-1;background:var(--hill);-webkit-mask:var(--edge) 0 0/100% 46px no-repeat,linear-gradient(#000,#000) 0 45px/100% 100% no-repeat;mask:var(--edge) 0 0/100% 46px no-repeat,linear-gradient(#000,#000) 0 45px/100% 100% no-repeat}
+.item{filter:drop-shadow(0 -5px 7px #1a0a2e8c)}
+.item::after{content:"";position:absolute;z-index:-1;inset:-20px 0;background:radial-gradient(circle 100px at calc(100% - 67px - var(--x)*14px) 45%,#ffe3a3d9,#ffb45c66 45%,transparent);opacity:.55;mix-blend-mode:soft-light;pointer-events:none}
+.item .state{background:#22123cd9;border-radius:13px;padding:2px 10px 2px 3px}
+.item .at{color:#fff0e2}
+.item .name{font-size:20px;font-weight:600;line-height:1.16}
+.stage{background:#25163f}
+.next .stage>.orb{height:62%}
+.stage .who .name{font-family:var(--title);font-weight:600;font-size:22px;line-height:1.16}
+.stage .who{text-shadow:0 1px 6px #25163f,0 0 12px #25163f}
+.ctx{color:var(--accent)}
+.hello h2{font-family:var(--title);font-weight:600;font-size:32px}
+.next :is(.item,.stage .who) .name{padding-bottom:0;margin-bottom:0}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { clamp, mix, TAU } from './kit/scene.js';
+
+// from the warm hills near the sunset to the blue ones at the front
+const HILLS = ['#a8405b', '#983a63', '#86356a', '#733270', '#603174', '#4e3276', '#403776', '#344073', '#2a486d', '#225066', '#1c565c', '#1d5a50', '#255c45', '#2f5c3c'];
+const EDGES = ['M0 40C60 6 120 2 190 22S320 44 400 12V46H0Z', 'M0 14C70 40 120 44 200 20S330 0 400 34V46H0Z', 'M0 30C40 10 100 4 150 16S240 44 300 30 370 4 400 8V46H0Z']
+  .map(d => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 46" preserveAspectRatio="none"><path d="${d}"/></svg>`)}")`);
+
+/** A wavy ring cut out of paper. */
+function cutout(ctx, x, y, r, k, t) {
+  ctx.beginPath();
+  for (let i = 0; i <= 60; i++) {
+    const a = i / 60 * TAU, q = r * (1 + 0.05 * Math.sin(a * 5 + k * 1.9) + 0.03 * Math.sin(a * 8 - k * 2.7 + t * 0.15));
+    ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.92);
+  }
+  ctx.closePath();
+}
+const Y = [0.8, 0.55, 0.3];
+const ridge = (e, f) => Y[e] + 0.035 * Math.sin(f * 8 + e * 2.1);
+const X = m => 0.27 + m * 0.205;
+
+start({
+  id: '50', next: true,
+  empty: { title: 'La caja de luz está vacía', text: 'Empieza un chat y se encenderá su farol.' },
+  home(el, api) {
+    const feed = h('.feed');
+    el.append(api.usageEl(), feed, api.newButton());
+    return api.list(feed, (it, a, i) => {
+      // the hill belongs to the place, not to the agent, so the landscape stays in order
+      const n = i % (HILLS.length * 2 - 2), tone = n < HILLS.length ? n : HILLS.length * 2 - 2 - n;
+      it.style.setProperty('--hill', HILLS[tone]);
+      it.style.setProperty('--edge', EDGES[i % 3]);
+      it.style.setProperty('--x', String([0, 1, 2, 1][i % 4]));
+    });
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      // the sun (5 hours) and the moon (week) travel along their arcs
+      const base = hh * 0.74, arc = (cx, k) => [cx - Math.cos(k * Math.PI) * w * 0.2, base - Math.sin(k * Math.PI) * 78];
+      for (let i = 0; i < 26; i++) { ctx.fillStyle = `rgba(255,240,215,${0.3 + 0.4 * Math.sin(t + i * 2)})`; ctx.fillRect((i * 83) % w, (i * 37) % 70, 1.8, 1.8); }
+      for (const [cx, k, sun] of [[w * 0.26, v.five, true], [w * 0.74, v.week, false]]) {
+        const [x, y] = arc(cx, clamp(k));
+        const trace = (to, style, dash) => { ctx.strokeStyle = style; ctx.lineWidth = 2; ctx.setLineDash(dash); ctx.beginPath(); for (let i = 0; i <= 40 * to; i++) ctx.lineTo(...arc(cx, i / 40)); ctx.stroke(); ctx.setLineDash([]); };
+        trace(1, 'rgba(255,240,220,.45)', [2, 6]); trace(clamp(k), sun ? '#ffe08f' : '#e9f0ff', []);
+        ctx.save(); ctx.shadowColor = 'rgba(40,10,60,.6)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+        if (sun) {
+          ctx.fillStyle = '#ffb24d'; ctx.beginPath();
+          for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + t * 0.1, q = i % 2 ? 17 : 24; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+          ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(x, y, 14, 0, TAU); ctx.fill();
+        } else { ctx.fillStyle = '#f3f2ff'; ctx.beginPath(); ctx.arc(x, y, 18, 0.6, TAU - 0.6); ctx.quadraticCurveTo(x - 4, y, x + Math.cos(0.6) * 18, y + Math.sin(0.6) * 18); ctx.fill(); }
+        ctx.restore();
+      }
+      for (const [off, color, f] of [[0, '#8a3a76', 0.016], [14, '#6d2f68', 0.023]]) {
+        ctx.save(); ctx.shadowColor = 'rgba(40,10,60,.5)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = -2; ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, hh);
+        for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, base - 8 + off + Math.sin(x * f + off) * 8);
+        ctx.lineTo(w + 6, hh); ctx.fill(); ctx.restore();
+      }
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      // ten sheets with a hole: light fills them from the inside, one for every 10 %
+      for (let i = 9; i >= 0; i--) {
+        const k = clamp(mem * 10 - i), rad = r * (0.98 + i * 0.06), beat = 1 + 0.04 * Math.sin(t * 1.4 - i * 0.5);
+        ctx.save(); ctx.shadowColor = 'rgba(15,4,32,.75)'; ctx.shadowBlur = 9; ctx.shadowOffsetY = 3;
+        cutout(ctx, x, y, rad + r * 0.15, i, t);
+        ctx.fillStyle = k > 0.01 ? `hsl(${42 - i * 8} ${mix(40, 88, k)}% ${mix(24, 63 - i * 3.6, k) * beat}%)` : `hsl(${270 - i * 3} 42% ${27 - i * 0.9}%)`;
+        ctx.fill(); ctx.restore();
+      }
+      const g = ctx.createRadialGradient(x, y, r * 0.2, x, y, r);
+      g.addColorStop(0, '#2a1547'); g.addColorStop(0.8, '#2a1547'); g.addColorStop(1, 'rgba(42,21,71,0)');
+      ctx.fillStyle = g; cutout(ctx, x, y, r * 0.98, 0, t); ctx.fill();
+    },
+  },
+  picker: {
+    ratio: 1.02, pos: (m, e) => [X(m), ridge(e, X(m))], model: m => [X(m), 0.07], effort: e => [0.09, ridge(e, 0.09) + 0.1],
+    draw(ctx, w, hh, t, s) {
+      for (const e of [2, 1, 0]) {
+        const lit = e <= s.e;
+        ctx.save(); ctx.shadowColor = 'rgba(15,4,32,.8)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = -3;
+        const g = ctx.createRadialGradient(s.px, s.py, 10, s.px, s.py, w * 0.75);
+        g.addColorStop(0, lit ? ['#d4694e', '#c4506a', '#9a4590'][e] : '#533477'); g.addColorStop(1, ['#7c3050', '#63305f', '#4b2d6b'][e]);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, hh);
+        for (let x = 0; x <= w + 6; x += 6) ctx.lineTo(x, (ridge(e, x / w) + 0.02) * hh);
+        ctx.lineTo(w + 6, hh); ctx.fill(); ctx.restore();
+        for (let m = 0; m < 4; m++) { ctx.fillStyle = m === s.m ? '#ffe3a3' : '#c9a6d6'; ctx.beginPath(); ctx.arc(X(m) * w, ridge(e, X(m)) * hh, 5, 0, TAU); ctx.fill(); }
+      }
+      const glow = ctx.createRadialGradient(s.px, s.py, 20, s.px, s.py, 84 + Math.sin(t * 2) * 4);
+      glow.addColorStop(0, 'rgba(255,226,150,.95)'); glow.addColorStop(1, 'rgba(255,180,90,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, hh);
+      ctx.fillStyle = '#34194f'; ctx.beginPath(); ctx.arc(s.px, s.py, 34, 0, TAU); ctx.fill();
+    },
+  },
+});
+</script>
+</body>
+</html>

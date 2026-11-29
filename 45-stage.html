@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#190a24">
+<title>45 Escenario</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Archivo';--title:'Antonio';--bg:#12081c;--ink:#fff7f0;--dim:#c2aecb;--line:#59405f;--panel:#26142f;--accent:#ffb648;--on-accent:#2b1500;--me:#73224c;--bot:#2a1835;--r:14px}
+.gauges{height:150px;background:linear-gradient(#2c1a31,#1b0d25);box-shadow:0 8px 24px #0009;z-index:1}
+.gauges span{bottom:5px;display:flex;gap:7px;align-items:baseline}
+.gauges b{font-family:var(--title);font-weight:600;font-size:18px;letter-spacing:.02em}
+.gauges .five{left:calc(25% + 2px);transform:translateX(-50%)}.gauges .week{right:auto;left:calc(75% - 2px);transform:translateX(-50%)}
+.gauges span{flex-direction:column;gap:0;align-items:center;line-height:1.15}
+.feed{display:grid;grid-template-columns:1fr 1fr;align-content:start;padding:0 8px 20px;gap:6px 4px}
+.item{flex-direction:column;justify-content:flex-start;gap:2px;padding:22px 6px 12px;text-align:center}
+.item>.orb{width:116px}
+.item .txt{flex:none;align-items:center}
+.line{justify-content:center}
+.item::before,.item::after{content:"";position:absolute;z-index:-1}
+.item::before{inset:8px 0 0;background:linear-gradient(color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 42%,transparent) 45%,color-mix(in srgb,var(--c) 17%,transparent));clip-path:polygon(43% 0,57% 0,100% 94%,86% 99%,50% 100%,14% 99%,0 94%);opacity:.62}
+.item::after{left:50%;top:0;width:34px;height:13px;margin-left:-17px;background:#0c0512;border:2px solid #7a6184;border-radius:3px 3px 9px 9px;box-shadow:0 5px 14px var(--c)}
+.item[data-phase=idle]::before{opacity:.2}.item[data-phase=done]::before{opacity:.4}
+.item[data-phase=work]::before{animation:pulse 2.4s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.5}to{opacity:.8}}
+.item[data-phase=wait],.item[data-phase=block],.item.pinned{grid-column:1/-1;padding:16px 13% 8px}
+:is(.item[data-phase=wait],.item[data-phase=block],.item.pinned)>.orb{width:126px;margin-bottom:-6px}
+:is(.item[data-phase=wait],.item[data-phase=block],.item.pinned) .name{font-size:25px}
+:is(.item[data-phase=wait],.item[data-phase=block],.item.pinned)::before{clip-path:polygon(47% 0,53% 0,100% 95%,88% 99%,50% 100%,12% 99%,0 95%)}
+.item .name{font-size:22px;font-weight:600;line-height:1.28}
+.txt{text-shadow:0 1px 4px #12081c,0 0 9px #12081c}
+.stage{background:linear-gradient(#1a0b26,#3b1640)}
+.stage .who{top:58px;justify-content:flex-start;text-shadow:0 1px 8px #12081c}
+.stage .who .name{font-family:var(--title);font-weight:600;font-size:25px;line-height:1.28}
+.ctx{color:#ffd58f}
+.chosen b{font-size:40px;font-weight:600}
+.hello h2{font-family:var(--title);font-size:38px;font-weight:600}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, lanes, clamp, mix, rgba, TAU } from './kit/scene.js';
+
+const COLORS = ['#ff5f8f', '#ffb648', '#6fe3ff', '#b98cff', '#7dffb2'];
+function beam(ctx, x0, y0, x1, y1, wide, color, power) {
+  const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a), ny = Math.cos(a);
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, rgba(color, power)); g.addColorStop(1, rgba(color, power * 0.12));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0 + nx * 4, y0 + ny * 4); ctx.lineTo(x1 + nx * wide, y1 + ny * wide); ctx.lineTo(x1 - nx * wide, y1 - ny * wide); ctx.lineTo(x0 - nx * 4, y0 - ny * 4); ctx.fill();
+}
+/** A backlit dial: the needle reads 0 to 100. */
+function meter(ctx, x, y, w, hh, k, t) {
+  const cx = x + w / 2, cy = y + hh * 1.12, R = hh * 0.9, ang = v => Math.PI * (1.22 + v * 0.56);
+  const g = ctx.createRadialGradient(cx, y + hh * 0.75, 6, cx, y + hh * 0.5, w * 0.62);
+  g.addColorStop(0, '#ffedb5'); g.addColorStop(0.6, '#f6b64b'); g.addColorStop(1, '#a6521c');
+  ctx.fillStyle = '#0c0512'; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, hh + 8, 13); ctx.fill();
+  ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, w, hh, 10); ctx.fill(); ctx.clip();
+  for (let i = 0; i <= 20; i++) {
+    const a = ang(i / 20), big = i % 5 === 0, r1 = R + (big ? 10 : 6);
+    ctx.strokeStyle = i >= 16 ? '#b3122f' : '#2d1210'; ctx.lineWidth = big ? 2.4 : 1.2;
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+  }
+  ctx.strokeStyle = '#2d1210'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R, ang(0), ang(0.8)); ctx.stroke();
+  ctx.strokeStyle = '#b3122f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, R + 2, ang(0.8), ang(1)); ctx.stroke();
+  const a = ang(clamp(k + Math.sin(t * 5.3) * 0.004 + Math.sin(t * 2.1) * 0.006));
+  for (const [dx, color, lw] of [[4, 'rgba(70,20,0,.35)', 3], [0, '#150708', 2.2]]) {
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(cx + dx, cy + dx); ctx.lineTo(cx + dx + Math.cos(a) * (R + 11), cy + dx + Math.sin(a) * (R + 11)); ctx.stroke();
+  }
+  ctx.fillStyle = '#150708'; ctx.beginPath(); ctx.arc(cx, y + hh + 6, 19, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * 0.62, y); ctx.lineTo(x + w * 0.3, y + hh); ctx.lineTo(x, y + hh); ctx.fill();
+  ctx.restore();
+}
+const LEVEL = [0.8, 0.55, 0.3];
+
+start({
+  id: '45', next: true,
+  empty: { title: 'El escenario está vacío', text: 'Empieza un chat y se encenderá su foco.' },
+  home(el, api) {
+    const air = h('canvas.world'), feed = h('.feed');
+    el.append(air, api.usageEl(), feed, api.newButton());
+    sketch(air, (ctx, w, hh, t) => {
+      const g = ctx.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, '#1b0b28'); g.addColorStop(0.6, '#35133d'); g.addColorStop(1, '#12081c');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, hh);
+      ctx.globalCompositeOperation = 'lighter';
+      const s = feed.scrollTop * 0.004;
+      for (let i = 0; i < 6; i++) beam(ctx, (i + 0.5) * w / 6, hh + 20, (i + 0.5) * w / 6 + Math.sin(t * 0.5 + i * 1.3 + s) * w * 0.55, 60, 46, COLORS[i % 5], 0.36);
+    });
+    return api.list(feed, (it, a) => it.style.setProperty('--c', api.tint(a.id)));
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      const mw = w / 2 - 24;
+      meter(ctx, 14, 12, mw, 88, v.five, t); meter(ctx, w / 2 + 10, 12, mw, 88, v.week, t + 4);
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      ctx.fillStyle = '#0b0512'; ctx.fillRect(0, hh - 14, w, 14);
+      const pool = ctx.createRadialGradient(x, hh - 12, 4, x, hh - 12, r * 1.5);
+      pool.addColorStop(0, `rgba(255,210,140,${0.2 + mem * 0.6})`); pool.addColorStop(1, 'rgba(255,160,90,0)');
+      ctx.save(); ctx.translate(0, hh - 12); ctx.scale(1, 0.24); ctx.translate(0, -(hh - 12)); ctx.fillStyle = pool; ctx.fillRect(0, -hh * 2, w, hh * 6); ctx.restore();
+      // ten lamps: each one is 10 % of the context
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 10; i++) {
+        const k = clamp(mem * 10 - i), lx = 56 + (w - 112) * (i / 9);
+        if (k > 0.01) beam(ctx, lx, 10, x + Math.sin(t * 0.8 + i) * 7, hh - 8, 25, COLORS[i % 5], 0.2 + 0.4 * k);
+      }
+      ctx.restore();
+      ctx.fillStyle = '#4c3656'; ctx.fillRect(50, 3, w - 100, 3);
+      for (let i = 0; i < 10; i++) {
+        const k = clamp(mem * 10 - i), lx = 56 + (w - 112) * (i / 9);
+        ctx.fillStyle = '#0b0512'; ctx.beginPath(); ctx.roundRect(lx - 9, 2, 18, 13, 3); ctx.fill();
+        ctx.fillStyle = k > 0.01 ? COLORS[i % 5] : '#5b4765'; ctx.shadowColor = COLORS[i % 5]; ctx.shadowBlur = 14 * k;
+        ctx.beginPath(); ctx.ellipse(lx, 15, 7, 3.2, 0, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+      }
+    },
+  },
+  picker: {
+    ratio: 1, ...lanes(LEVEL, 0.95),
+    draw(ctx, w, hh, t, s) {
+      const top = hh * 0.16, end = hh * 0.89;
+      ctx.fillStyle = '#170b21'; ctx.beginPath(); ctx.roundRect(w * 0.15, hh * 0.05, w * 0.84, hh * 0.86, 14); ctx.fill();
+      for (let m = 0; m < 4; m++) {
+        const x = w * (0.26 + m * 0.205), on = m === s.m, y = on ? s.py : hh * 0.8;
+        if (on) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; beam(ctx, x, 0, x, end, 42, COLORS[m], 0.5); ctx.restore(); }
+        ctx.fillStyle = '#050208'; ctx.beginPath(); ctx.roundRect(x - 5, top, 10, end - top - 10, 5); ctx.fill();
+        for (let i = 0; i < 18; i++) {
+          const ly = end - 16 - i * ((end - top - 24) / 17), lit = on && ly > y - 8;
+          ctx.fillStyle = lit ? (i > 14 ? '#ff4d6d' : i > 9 ? '#ffb648' : '#7dffb2') : '#49344f';
+          ctx.fillRect(x - 25, ly, 10, 5);
+        }
+        for (const l of LEVEL) { ctx.fillStyle = on ? '#fff' : '#8d7697'; ctx.fillRect(x + 12, hh * l - 1, 11, 2); }
+        if (!on) { ctx.fillStyle = '#7b6585'; ctx.beginPath(); ctx.roundRect(x - 17, y - 11, 34, 22, 5); ctx.fill(); ctx.fillStyle = '#1b0d25'; ctx.fillRect(x - 17, y - 1, 34, 2); }
+        else { ctx.fillStyle = '#0b0512'; ctx.beginPath(); ctx.arc(x, y, 37, 0, TAU); ctx.fill(); ctx.strokeStyle = COLORS[m]; ctx.lineWidth = 2.5; ctx.stroke(); }
+      }
+    },
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#101a3c">
+<title>46 Cartas</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Nunito';--title:'Lilita One';--bg:#0f1838;--ink:#fbfaff;--dim:#b5bfe6;--line:#40508d;--panel:#1a2755;--accent:#ffe14d;--on-accent:#251c00;--me:#5532b8;--bot:#1d2b60;--foil:linear-gradient(115deg,#ff6bb3,#ffd84d 18%,#6bffb0 36%,#5cd6ff 54%,#a98bff 72%,#ff6bb3)}
+body{font-weight:500}
+.home{background:radial-gradient(120% 60% at 50% 0,#3a3ea8,transparent),radial-gradient(90% 50% at 100% 100%,#6f2a94,transparent),#0f1838}
+.gauges{height:128px}
+.gauges span{bottom:4px}
+.gauges b{font-family:var(--title);font-weight:400;font-size:18px}
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:10px 12px 24px;align-content:start;perspective:900px;--s:0}
+.item{flex-direction:column;align-items:stretch;gap:0;padding:6px;border-radius:15px;background:var(--foil);background-size:260% 260%;background-position:calc(var(--s)*.22% + var(--i)*17%) 50%;box-shadow:0 10px 22px #040820b3;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));will-change:transform}
+.item[data-phase=idle]{background:#596491}
+.item>.orb{width:122px;margin:0 auto;z-index:1}
+.item::before{content:"";position:absolute;inset:6px 6px auto;height:124px;border-radius:10px 10px 0 0;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--c) 70%,#0a1030),#0a1030 78%)}
+.item::after{content:"";position:absolute;inset:6px 6px auto;height:124px;border-radius:10px 10px 0 0;background:linear-gradient(112deg,transparent 30%,#ff8ad1aa 40%,#fff6a6cc 47%,#8affd9aa 54%,#8fb2ffaa 61%,transparent 71%);background-size:300% 100%;background-position:calc(100% - var(--s)*.35% - var(--i)*29%) 0;mix-blend-mode:color-dodge;pointer-events:none;-webkit-mask:radial-gradient(circle at 50% 50%,#0005 44px,#000 70px);mask:radial-gradient(circle at 50% 50%,#0005 44px,#000 70px)}
+.item[data-phase=idle]::after{opacity:.25}
+.txt{flex:1;background:#131d47;border-radius:0 0 10px 10px;padding:8px 9px 10px;border-top:3px solid var(--c)}
+.item .name{font-size:18px;line-height:1.16;font-weight:400}
+.stage{background:radial-gradient(100% 130% at 25% 30%,#4145b4,#131c46 75%)}
+.next .stage>.orb{height:82%}
+.stage .who .name{font-family:var(--title);font-weight:400;font-size:22px;line-height:1.16}
+.ctx{color:var(--accent);font-weight:800}
+.chosen b{font-weight:400;font-size:36px}
+.hello h2{font-family:var(--title);font-weight:400;font-size:32px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { lanes, clamp, mix, TAU } from './kit/scene.js';
+
+const RAINBOW = ['#ff6bb3', '#ffd84d', '#6bffb0', '#5cd6ff', '#a98bff', '#ff6bb3', '#ffd84d'];
+function foil(ctx, x0, y0, x1, y1, shift) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1), off = ((shift % 1) + 1) % 1 / 5;
+  RAINBOW.forEach((c, i) => { const at = i / 5 - off; if (at >= 0 && at <= 1) g.addColorStop(at, c); });
+  return g;
+}
+function star(ctx, x, y, r, a) {
+  ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const k = i % 2 ? r * 0.22 : r; ctx.lineTo(x + Math.cos(i * TAU / 8) * k, y + Math.sin(i * TAU / 8) * k); }
+  ctx.fill();
+}
+/** Ten fanned cards: each one that shines is 10 % used. */
+function deck(ctx, cx, k, t) {
+  for (let i = 0; i < 10; i++) {
+    const a = (i - 4.5) * 0.105, lit = clamp(k * 10 - i);
+    ctx.save(); ctx.translate(cx, 178); ctx.rotate(a); ctx.translate(0, -137);
+    const card = new Path2D(); card.roundRect(-16, -25, 32, 58, 5);
+    ctx.fillStyle = '#26346f'; ctx.fill(card); ctx.strokeStyle = '#6674b8'; ctx.lineWidth = 1; ctx.stroke(card);
+    if (lit > 0.01) {
+      ctx.save(); ctx.clip(card); ctx.fillStyle = foil(ctx, -16, -25, 26, 40, t * 0.15 + i * 0.17); ctx.fillRect(-16, -25, 32 * lit, 58); ctx.restore();
+      ctx.strokeStyle = '#101a44'; ctx.lineWidth = 1.5; ctx.stroke(card);
+      if (lit === 1) star(ctx, -9, -15, 5, 0.5 + 0.5 * Math.sin(t * 2 + i));
+    }
+    ctx.restore();
+  }
+}
+const Y = [0.7, 0.49, 0.28];
+
+start({
+  id: '46', next: true,
+  empty: { title: 'Tu colección empieza aquí', text: 'Empieza un chat y conseguirás su carta.' },
+  home(el, api) {
+    const feed = h('.feed');
+    el.append(api.usageEl(), feed, api.newButton());
+    // the cards tilt and the foil slides while they scroll, or when the phone is tilted
+    let lean = 0;
+    function tilt() {
+      const H = feed.clientHeight, s = feed.scrollTop;
+      feed.style.setProperty('--s', (s + lean * 14).toFixed(1));
+      if (api.still) return;
+      for (const it of feed.children) {
+        const y = (it.offsetTop + it.offsetHeight / 2 - s) / H - 0.5;
+        if (Math.abs(y) > 0.9) continue;
+        it.style.setProperty('--rx', `${(-y * 22).toFixed(1)}deg`);
+        it.style.setProperty('--ry', `${((it.offsetLeft < 60 ? 4 : -4) + lean * 0.5).toFixed(1)}deg`);
+      }
+    }
+    feed.addEventListener('scroll', tilt, { passive: true });
+    new ResizeObserver(tilt).observe(feed);
+    addEventListener('deviceorientation', e => {
+      const v = clamp(e.gamma || 0, -25, 25);
+      if (Math.abs(v - lean) > 0.6 && !el.inert) { lean = mix(lean, v, 0.4); tilt(); }
+    });
+    const list = api.list(feed, (it, a, i) => { it.style.setProperty('--c', api.tint(a.id)); it.style.setProperty('--i', i); }), render = list.render;
+    return { ...list, render(x) { render(x); tilt(); } };
+  },
+  usage: { draw(ctx, w, hh, t, v) { deck(ctx, w * 0.26, v.five, t); deck(ctx, w * 0.74, v.week, t + 3); } },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r, id }) {
+      // the foil climbs up the card with the context
+      const cw = Math.min(r * 2.1, x * 2 - 16), ch = hh - 12, x0 = x - cw / 2, y0 = 6, cut = mix(y0 + ch, y0, mem);
+      ctx.shadowColor = '#03071c'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#34448c'; ctx.beginPath(); ctx.roundRect(x0, y0, cw, ch, 16); ctx.fill(); ctx.shadowColor = 'transparent';
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, cw, ch, 16); ctx.clip();
+      ctx.fillStyle = foil(ctx, x0, y0, x0 + cw, y0 + ch, t * 0.08); ctx.fillRect(x0, cut, cw, ch);
+      ctx.beginPath(); ctx.roundRect(x0 + 8, y0 + 8, cw - 16, ch - 16, 10); ctx.clip();
+      ctx.fillStyle = '#0c1338'; ctx.fillRect(x0, y0, cw, ch);
+      ctx.globalAlpha = 0.62; ctx.fillStyle = foil(ctx, x0, y0 + ch, x0 + cw, y0, t * 0.08 + 0.4); ctx.fillRect(x0, cut, cw, ch); ctx.globalAlpha = 1;
+      const dark = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 1.15);
+      dark.addColorStop(0, 'rgba(8,12,40,.95)'); dark.addColorStop(0.65, 'rgba(8,12,40,.72)'); dark.addColorStop(1, 'rgba(8,12,40,0)');
+      ctx.fillStyle = dark; ctx.fillRect(x0, y0, cw, ch);
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(x0, cut - 1, cw, 2);
+      for (let i = 0; i < 12; i++) { const sx = x0 + ((i * 47) % cw), sy = y0 + ((i * 71) % ch); if (sy > cut) star(ctx, sx, sy, 3 + (i % 4) * 1.6, Math.max(0, Math.sin(t * 1.6 + i * 2))); }
+      ctx.restore();
+    },
+  },
+  picker: {
+    ratio: 1, ...lanes(Y, 0.94),
+    draw(ctx, w, hh, t, s) {
+      const order = [0, 1, 2, 3].filter(m => m !== s.m).concat(s.m);
+      for (const m of order) {
+        const on = m === s.m, x = w * (0.26 + m * 0.205), y = on ? s.py : hh * Y[0];
+        for (const l of Y) { ctx.fillStyle = on ? '#ffe14d' : '#7e8dcb'; ctx.beginPath(); ctx.arc(x, hh * l, 4.5, 0, TAU); ctx.fill(); }
+        ctx.save(); ctx.translate(x, y); ctx.rotate(on ? 0 : (m - 1.5) * 0.06);
+        const cw = w * (on ? 0.25 : 0.185), top = -w * 0.145;
+        ctx.shadowColor = on ? '#ffe14d' : '#03071c'; ctx.shadowBlur = on ? 26 : 8;
+        ctx.fillStyle = on ? foil(ctx, -cw / 2, top, cw / 2, top + 170, t * 0.12) : '#4a5aa6';
+        ctx.beginPath(); ctx.roundRect(-cw / 2, top, cw, hh, 11); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.fillStyle = on ? '#101a48' : '#1b2860'; ctx.beginPath(); ctx.roundRect(-cw / 2 + 5, top + 5, cw - 10, hh, 8); ctx.fill();
+        if (on) { ctx.globalAlpha = 0.3; ctx.fillStyle = foil(ctx, cw / 2, top, -cw / 2, top + 190, t * 0.12 + 0.4); ctx.fill(); ctx.globalAlpha = 1; star(ctx, 0, 78, 11, 0.9); star(ctx, 0, 118, 8, 0.6); }
+        else star(ctx, 0, 0, 13, 0.35);
+        ctx.restore();
+      }
+      const g = ctx.createLinearGradient(0, hh * 0.83, 0, hh * 0.9); g.addColorStop(0, 'rgba(26,39,85,0)'); g.addColorStop(1, '#1a2755');
+      ctx.fillStyle = g; ctx.fillRect(0, hh * 0.83, w, hh);
+    },
+  },
+});
+</script>
+</body>
+</html>

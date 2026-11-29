@@ -1,8 +1,10 @@
-// App shell for designs 31-40: history layers, chat, sheets, new task and the figure's flight.
+// App shell for designs 31-50: history layers, chat, sheets, new task and the figure's flight.
 // Each design passes its own home and its own chat pieces to start().
+// 41-50 use `next: true`: every task is a chat, and they also pass `usage`, `stage` and `picker` drawings.
 import { createStore, PHASES, MODELS, EFFORTS } from './store.js';
 import { art } from './data.js';
-import { orb, setOrb, pokeOrb } from './orbs.js';
+import { orb, setOrb, pokeOrb, tint } from './orbs.js';
+import { sketch, mix } from './scene.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(pointer: coarse)');
@@ -58,7 +60,8 @@ export function fill(el, a) {
   el.dataset.phase = a.phase;
   el.classList.toggle('pinned', a.pinned); el.classList.toggle('has-new', a.unread > 0);
   const P = PHASES[a.phase];
-  const values = { name: a.name, state: P.label, glyph: P.glyph, say: a.say, at: ago(a.at), new: a.unread, pin: 'Anclado', project: a.project };
+  const values = { name: a.name, state: P.label, glyph: P.glyph, say: a.say, at: ago(a.at), new: a.unread, pin: 'Anclado', project: a.project,
+    reply: a.msgs.findLast(m => m.from === 'agent')?.text || 'Todavía no ha contestado', mem: `Contexto ${a.mem} %` };
   for (const n of el.querySelectorAll('[data-f]')) {
     const v = String(values[n.dataset.f]);
     if (n.textContent !== v) n.textContent = v;
@@ -202,6 +205,17 @@ export function start(D) {
   }
   function options() {
     const id = cur, a = store.get(id);
+    if (D.next) {
+      // the same list for a new chat and for an old one
+      dialog('', d => d.append(dhead(a.name),
+        row('Modelo y esfuerzo', setupText(a), pickerSheet),
+        row('Proyecto', a.project, projectSheet),
+        row('Cambiar el título', null, () => rename(id)),
+        row(a.pinned ? 'Quitar el anclaje' : 'Anclar arriba', null, () => { store.pin(id); back(); }),
+        row('Compactar el contexto', `${a.mem} % usado`, () => { back(); if (store.get(id).msgs.length) store.compact(id); else toast('Aún no hay nada que compactar'); }),
+        row('Probar un fallo de envío', 'El próximo mensaje fallará', () => { store.armFailure(); back(); toast('El próximo mensaje fallará'); })));
+      return;
+    }
     dialog('', d => {
       const mem = h('.mem'), memText = h('span');
       const paint = () => { const v = store.get(id).mem; mem.style.setProperty('--v', `${v}%`); memText.textContent = `Memoria usada: ${v} %`; };
@@ -242,6 +256,7 @@ export function start(D) {
       twoTap('Restablecer demo', 'Toca otra vez para borrar los cambios', () => { pending.clear(); task = null; document.querySelector('dialog.new-task')?.remove(); store.reset(); back(); toast('Demo restablecida'); }, 'row')));
   }
   function usageEl() {
+    if (D.next) return gaugesEl();
     const part = () => h('span'), five = part(), week = part();
     const el = h('button.usage', { onclick: usageSheet }, five, week);
     const paint = () => {
@@ -253,6 +268,86 @@ export function start(D) {
     };
     paint(); store.on(paint);
     return el;
+  }
+
+  // 41-50: the design draws both values; the numbers are always text too
+  function gaugesEl() {
+    const text = cls => h(`span.${cls}`, {}, h('b'), h('small'));
+    const five = text('five'), week = text('week'), cv = h('canvas');
+    const el = h('button.gauges', { onclick: usageSheet }, cv, five, week);
+    const v = { five: 0, week: 0 };
+    sketch(cv, (ctx, w, hh, t) => {
+      const u = store.state.usage, k = still.matches ? 1 : 0.06;
+      v.five = mix(v.five, u.five / 100, k); v.week = mix(v.week, u.week / 100, k);
+      D.usage.draw(ctx, w, hh, t, v);
+    });
+    const paint = () => {
+      const u = store.state.usage;
+      const put = (box, a, b) => { box.firstChild.textContent = a; box.lastChild.textContent = b; };
+      put(five, `5 horas ${u.five} %`, `hasta ${clock(u.fiveReset)}`);
+      put(week, `Semana ${u.week} %`, `hasta ${new Date(u.weekReset).toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '')}`);
+      el.setAttribute('aria-label', `Uso: ${u.five} % en 5 horas, ${u.week} % esta semana. Ver detalles`);
+    };
+    paint(); store.on(paint);
+    return el;
+  }
+
+  /* ---------- 41-50: model, effort and project ---------- */
+  const setupText = a => `${a.model}, esfuerzo ${a.effort}`;
+  /** Twelve places, one per model and effort. Drag the figure, tap a place or use the arrow keys. */
+  function pickerSheet() {
+    const id = cur, a = store.get(id), P = D.picker;
+    const sel = { m: Math.max(0, MODELS.indexOf(a.model)), e: Math.max(0, EFFORTS.indexOf(a.effort)) };
+    [sel.x, sel.y] = P.pos(sel.m, sel.e);
+    const model = h('b'), effort = h('span'), cv = h('canvas'), thumb = orb(id, a.phase, 'thumb');
+    const pad = h('.pad', { role: 'radiogroup', 'aria-label': 'Modelo y esfuerzo', style: `aspect-ratio:${P.ratio}` }, cv);
+    const place = (el, [x, y]) => { el.style.left = `${x * 100}%`; el.style.top = `${y * 100}%`; return el; };
+    const nodes = [];
+    MODELS.forEach((M, m) => {
+      if (P.model) pad.append(place(h('span.tag.tag-m', { 'data-m': String(m) }, M), P.model(m)));
+      EFFORTS.forEach((E, e) => {
+        const input = h('input', { type: 'radio', name: 'setup', 'aria-label': `${M}, esfuerzo ${E}`, onchange: () => choose(m, e) });
+        nodes.push({ m, e, input, at: P.pos(m, e) });
+        pad.append(place(h('label.spot', {}, input), P.pos(m, e)));
+      });
+    });
+    if (P.effort) EFFORTS.forEach((E, e) => pad.append(place(h('span.tag.tag-e', { 'data-e': String(e) }, E), P.effort(e))));
+    pad.append(thumb);
+    function choose(m, e, quiet) {
+      const changed = m !== sel.m || e !== sel.e;
+      Object.assign(sel, { m, e });
+      const n = nodes.find(x => x.m === m && x.e === e);
+      n.input.checked = true; place(thumb, n.at);
+      model.textContent = MODELS[m]; effort.textContent = `esfuerzo ${EFFORTS[e]}`;
+      for (const t of pad.querySelectorAll('.tag')) t.classList.toggle('on', t.dataset.m === String(m) || t.dataset.e === String(e));
+      if (changed && !quiet) { navigator.vibrate?.(8); store.set(id, { model: MODELS[m], effort: EFFORTS[e] }); }
+    }
+    choose(sel.m, sel.e, true);
+    let ptr = null;
+    const near = e => {
+      const r = pad.getBoundingClientRect();
+      const dist = n => Math.hypot(n.at[0] * r.width - (e.clientX - r.left), n.at[1] * r.height - (e.clientY - r.top));
+      return nodes.reduce((best, n) => (dist(n) < dist(best) ? n : best));
+    };
+    const follow = e => { const n = near(e); choose(n.m, n.e); };
+    pad.addEventListener('pointerdown', e => { if (e.button) return; ptr = e.pointerId; pad.setPointerCapture(ptr); follow(e); });
+    pad.addEventListener('pointermove', e => { if (e.pointerId === ptr) follow(e); });
+    for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { ptr = null; });
+    sketch(cv, (ctx, w, hh, t) => {
+      const [x, y] = P.pos(sel.m, sel.e), k = still.matches ? 1 : 0.2;
+      sel.x = mix(sel.x, x, k); sel.y = mix(sel.y, y, k);
+      P.draw(ctx, w, hh, t, { ...sel, px: sel.x * w, py: sel.y * hh });
+    });
+    dialog('setup', d => d.append(dhead('Modelo y esfuerzo'), h('p.chosen', { 'aria-live': 'polite' }, model, ' ', effort), pad), { swap: true });
+  }
+  function projectSheet() {
+    const id = cur, set = project => { store.set(id, { project }); back(); };
+    const other = h('input', { maxlength: '40', name: 'project', autocomplete: 'off', enterkeyhint: 'done' });
+    const save = e => { e.preventDefault(); const v = other.value.trim(); if (v) set(v); };
+    const names = [...new Set(store.state.agents.map(a => a.project))].sort((x, y) => x.localeCompare(y, 'es'));
+    dialog('', d => d.append(dhead('Proyecto'),
+      ...names.map(v => row(v, v === store.get(id).project ? 'Elegido' : null, () => set(v))),
+      h('form', { onsubmit: save }, h('label.field', {}, h('span', {}, 'Otro proyecto'), other), h('button.btn.main', { onclick: save }, 'Usar este proyecto'))), { swap: true });
   }
 
   /* ---------- attachments (they never leave the browser) ---------- */
@@ -304,7 +399,12 @@ export function start(D) {
 
   /* ---------- new task ---------- */
   let task = null;
-  function newTask() {
+  function newTask(e) {
+    if (D.next) {
+      const r = e?.currentTarget?.getBoundingClientRect?.(), size = r && Math.min(r.width, r.height);
+      open(store.fresh(), { from: r && new DOMRect(r.x + (r.width - size) / 2, r.y + (r.height - size) / 2, size, size) });
+      return;
+    }
     if (!task) {
       const id = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('');
       const d = h('dialog.new-task'), t = task = { id, d, model: 'Opus', effort: 'medio' };
@@ -338,7 +438,7 @@ export function start(D) {
 
   /* ---------- chat ---------- */
   const fig = orb('f1a70c31', 'idle');
-  const who = h('.who', {}, fact('name'), stateTag());
+  const who = h('.who', {}, fact('name'), stateTag(), D.next && fact('mem', 'ctx'));
   const head = h('header.head', {}, h('button.icon', { 'aria-label': 'Volver', onclick: back }, '‹'), fig, who, h('button.icon', { 'aria-label': 'Opciones del chat', onclick: options }, '⋯'));
   const log = h('.log', { tabIndex: 0, role: 'log', 'aria-label': 'Mensajes' });
   const jump = h('button.btn.slim.jump', { hidden: true, onclick: () => toEnd(true) }, 'Bajar');
@@ -351,8 +451,23 @@ export function start(D) {
   const input = h('textarea', { rows: '1', placeholder: 'Escribe un mensaje', 'aria-label': 'Mensaje' });
   const send = h('button.icon.send', { 'aria-label': 'Enviar', onclick: submit }, '↑');
   const box = h('.box', {}, h('button.icon', { 'aria-label': 'Adjuntar una foto o un fichero', onclick: () => att.pick.click() }, '+'), input, send);
-  const foot = h('footer.foot', {}, workbar, queue, replying, att.tray, att.pick, box);
+  const setup = h('button.btn.slim.setup', { onclick: pickerSheet }, h('i.bars', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span.clamp1'));
+  const project = h('button.btn.slim.project', { onclick: projectSheet }, h('span.clamp1'));
+  const tools = D.next && h('.tools', {}, setup, project);
+  const foot = h('footer.foot', {}, workbar, queue, replying, att.tray, att.pick, ...(tools ? [tools] : []), box);
   chat.append(head, logwrap, foot);
+  if (D.next) {
+    app.classList.add('next'); head.classList.add('stage');
+    const cv = h('canvas.set');
+    head.prepend(cv);
+    let mem = 0;
+    sketch(cv, (ctx, w, hh, t) => {
+      const a = store.get(cur);
+      if (!a) return;
+      mem = mix(mem, a.mem / 100, still.matches ? 1 : 0.06);
+      D.stage.draw(ctx, w, hh, t, { mem, phase: a.phase, id: a.id, x: fig.offsetLeft, y: fig.offsetTop, r: fig.offsetWidth / 2 });
+    });
+  }
 
   const hold = id => { if (!pending.has(id)) pending.set(id, { items: [], quote: null }); return pending.get(id); };
   const nearEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 70;
@@ -408,6 +523,7 @@ export function start(D) {
   function entry(it) {
     if (it.day) return h('.day', {}, it.day);
     if (it.mark) return h('.mark', {}, 'Mensajes nuevos');
+    if (it.hello) return h('.hello', {}, h('h2', {}, '¿Qué necesitas?'), h('p', {}, 'El chat empieza con tu primer mensaje, que también le da el título.'));
     const m = it.m;
     if (m.from === 'sys') return h('.msg.sys', { 'data-id': m.id }, m.text);
     return h(`.msg.${m.from}`, { 'data-id': m.id }, bubble(m), h('.meta'));
@@ -415,7 +531,7 @@ export function start(D) {
   function paintLog() {
     const a = store.get(cur);
     if (!a) return;
-    const items = [];
+    const items = a.fresh ? [{ k: 'hello', hello: true }] : [];
     let day = '';
     for (const m of a.msgs) {
       const d = dayName(m.at);
@@ -443,6 +559,11 @@ export function start(D) {
     const a = store.get(cur);
     if (!a) { if (cur) back(); return; } // the demo was reset and this agent no longer exists
     fill(head, a); setOrb(fig, a.id, a.phase);
+    if (tools) {
+      setup.lastChild.textContent = setupText(a); setup.dataset.effort = a.effort;
+      setup.setAttribute('aria-label', `Modelo y esfuerzo: ${a.model}, ${a.effort}`);
+      project.lastChild.textContent = a.project; project.setAttribute('aria-label', `Proyecto: ${a.project}`);
+    }
     chat.dataset.phase = a.phase;
     chat.style.setProperty('--mem', a.mem);
     const stick = first || pinnedEnd, lastAgent = a.msgs.findLast(m => m.from !== 'me')?.id;
@@ -630,12 +751,33 @@ export function start(D) {
 
   /* ---------- home ---------- */
   const api = {
-    store, home, chat, head, log, foot, fig, h, orb, setOrb, pokeOrb, keyed, fill, fact, glyph, stateTag, describe, ago, bind, usageEl, twoTap, toast, PHASES,
+    store, home, chat, head, log, foot, fig, h, orb, setOrb, pokeOrb, keyed, fill, fact, tint, glyph, stateTag, describe, ago, bind, usageEl, twoTap, toast, PHASES,
     open, actions, newTask, switchTo, back, rename, get current() { return cur; }, get still() { return still.matches; },
-    newButton: (label = 'Encargo nuevo', cls = 'btn.main.add') => h(`button.${cls}`, { onclick: newTask }, label),
+    newButton: (label = D.next ? 'Chat nuevo' : 'Encargo nuevo', cls = 'btn.main.add') => h(`button.${cls}`, { onclick: newTask }, label),
+  };
+  /** 41-50: every agent with its title and last reply always written. `after(el, agent, index)` adds what each design needs. */
+  api.list = (box, after) => {
+    const make = a => {
+      const el = h('button.item', {}, orb(a.id, a.phase), h('span.txt', {}, fact('name', 'clamp2'),
+        h('span.line', {}, stateTag(), fact('new'), fact('at'), fact('pin')), fact('reply', 'clamp3')));
+      bind(el, a.id);
+      return el;
+    };
+    return {
+      render(list) {
+        let i = 0;
+        keyed(box, list, a => a.id, make, (el, a) => {
+          fill(el, a); setOrb(el.querySelector('.orb'), a.id, a.phase);
+          el.setAttribute('aria-label', `${a.name}. ${PHASES[a.phase].label}. ${el.querySelector('.reply').textContent}. ${ago(a.at)}${a.unread ? `. ${a.unread} sin leer` : ''}${a.pinned ? '. Anclado' : ''}`);
+          after?.(el, a, i++);
+        });
+      },
+      orb: id => box.querySelector(`.orb[data-agent="${id}"]`),
+      reveal(id) { this.orb(id)?.closest('.item').scrollIntoView({ block: 'nearest' }); },
+    };
   };
   const homeUI = D.home(home, api);
-  const empty = h('.empty', { hidden: true }, h('h2', {}, D.empty.title), h('p', {}, D.empty.text), h('button.btn.main', { onclick: newTask }, 'Crear el primer encargo'));
+  const empty = h('.empty', { hidden: true }, h('h2', {}, D.empty.title), h('p', {}, D.empty.text), h('button.btn.main', { onclick: newTask }, D.next ? 'Empezar el primer chat' : 'Crear el primer encargo'));
   home.append(empty);
   D.chat?.build?.(api);
   function render() {

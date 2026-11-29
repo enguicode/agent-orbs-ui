@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Touch tests for designs 31-40, with real touch events (CDP) in headless Chromium.
+"""Touch tests for designs 31-50, with real touch events (CDP) in headless Chromium.
 
 Usage: python3 -m http.server 8391 --bind 127.0.0.1   (from the repo root, in another shell)
        python3 tests/kit.py [31 32 ...]
@@ -214,6 +214,8 @@ async def flow(r, w, h):
     await p.evaluate("document.querySelector('.log').scrollTop=1e6"); await p.wait_for_timeout(150)
     await p.set_viewport_size({'width': w, 'height': 360}); await p.wait_for_timeout(450)
     r.check(await r.top_hit('.box textarea') and await r.top_hit('.send'), 'composer visible with the keyboard')
+    if r.name >= '41':
+        r.check(await ev("(()=>{const s=document.querySelector('.stage').getBoundingClientRect(),k=s.height/innerHeight;return k>=.25&&k<=.334&&['.name','.ctx'].every(q=>{const e=document.querySelector('.stage '+q).getBoundingClientRect();return e.height>10&&e.top>=s.top-1&&e.bottom<=s.bottom+1})})()"), 'name and context fit with the keyboard')
     r.check(await ev("(()=>{const a=[...document.querySelectorAll('.msg')].at(-1).getBoundingClientRect(),f=document.querySelector('.foot').getBoundingClientRect(),l=document.querySelector('.log').getBoundingClientRect();return a.bottom<=f.top+2&&l.height>60})()"), 'last message visible with the keyboard')
     await p.screenshot(path=os.path.join(os.environ.get('SHOTS', '/tmp'), f'{r.name[:2]}-keyboard.png')) if os.environ.get('SHOTS') else None
     await p.set_viewport_size({'width': w, 'height': h})
@@ -240,8 +242,141 @@ async def home_actions(r, w, h):
     await p.go_back(); r.check(await r.closed(), 'back from the new chat')
     r.check(await ev("i=>!!document.querySelector(`.home .orb[data-agent=\"${i}\"]`)", new), 'the new figure is on the home')
     r.check(await ev("!document.querySelector('.home .orb.away')&&!document.querySelector('.flight')"), 'no figure is left hidden or flying')
+
+
+async def home_next(r, w, h):
+    """41-50: every title and last reply is written on the home, and both can be read and tapped."""
+    p, ev = r.p, r.ev
+    for n in (14, 30):
+        await r.load('' if n == 14 else '?agents=30')
+        bad = await ev("""n=>{const out=[],feed=document.querySelector('.feed'),list=kitStore.sorted();
+          if(document.querySelectorAll('.item').length!==n) out.push('items');
+          for(const a of list){const o=feed.querySelector(`.orb[data-agent="${a.id}"]`),it=o?.closest('.item'); if(!it){out.push('missing '+a.id);continue}
+            it.scrollIntoView({block:'center'}); feed.dispatchEvent(new Event('scroll')); const f=feed.getBoundingClientRect();
+            if(it.querySelector('.name').textContent!==a.name) out.push('title '+a.id);
+            const last=[...a.msgs].reverse().find(m=>m.from==='agent')?.text||'Todavía no ha contestado';
+            if(it.querySelector('.reply').textContent!==last) out.push('reply '+a.id);
+            for(const s of ['.name','.line','.reply']){const e=it.querySelector(s),q=e.getBoundingClientRect(),x=q.x+Math.min(30,q.width/2),y=q.y+q.height/2,t=document.elementFromPoint(x,y);
+              if(!e.checkVisibility({opacityProperty:true,visibilityProperty:true})||q.height<14||q.left<0||q.right>innerWidth||q.top<f.top-1||q.bottom>f.bottom+1||!it.contains(t)) out.push(`${s} hidden ${a.id} ${Math.round(q.top)}-${Math.round(q.bottom)} of ${Math.round(f.top)}-${Math.round(f.bottom)}`)}
+            // texts of one item never touch another item's texts
+            const mine=it.querySelector('.txt').getBoundingClientRect();
+            for(const other of document.querySelectorAll('.item')){ if(other===it) continue; const q=other.querySelector('.txt').getBoundingClientRect();
+              if(q.left<mine.right-1&&q.right>mine.left+1&&q.top<mine.bottom-1&&q.bottom>mine.top+1) out.push('overlap '+a.id)}}
+          feed.scrollTop=1e6; const end=[...document.querySelectorAll('.item')].map(i=>i.querySelector('.txt').getBoundingClientRect().bottom).reduce((x,y)=>Math.max(x,y));
+          if(end>document.querySelector('.home>.add').getBoundingClientRect().top) out.push('the end is under the button');
+          if(feed.scrollWidth>feed.clientWidth+1) out.push('sideways scroll');
+          return out.slice(0,6)}""", n)
+        for x in bad:
+            r.check(False, f'home with {n}: {x}')
+    await r.load()
+    text = await p.locator('.gauges').inner_text()
+    r.check('5 horas 38 %' in text and 'Semana 61 %' in text and text.count('hasta') == 2, f'usage in text: {text!r}')
+    r.check(await ev("[...document.querySelectorAll('.gauges span')].every(e=>{const q=e.getBoundingClientRect(),g=e.parentElement.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&q.top>=g.top&&q.bottom<=g.bottom+1})"), 'usage text fits')
+    b = await p.locator('.feed').bounding_box()
+    await r.swipe(w / 2, b['y'] + b['height'] * .8, w / 2, b['y'] + b['height'] * .2); await p.wait_for_timeout(500)
+    r.check(await ev("document.querySelector('.feed').scrollTop") > 60 and await r.chat_id() is None, 'the list scrolls with a finger')
+    # every chat: figure, context and its name side by side
+    for i in (await ev("kitStore.sorted().map(a=>a.id)")):
+        await ev("i=>{location.hash='#chat/'+i}", i); await p.wait_for_timeout(700 if i == 'f1a70c31' else 90)
+        ok = await ev("""i=>{const s=document.querySelector('.stage').getBoundingClientRect(),c=document.querySelector('.ctx').getBoundingClientRect(),o=document.querySelector('.stage>.orb').getBoundingClientRect(),
+          n=document.querySelector('.stage .name').getBoundingClientRect(),d=document.querySelector('.stage>.icon:last-of-type').getBoundingClientRect(),k=s.height/innerHeight;
+          const out=[]; if(k<.25||k>.334) out.push('stage '+k.toFixed(2)); if(o.width<innerHeight*.12) out.push('small figure '+o.width);
+          if(document.querySelector('.ctx').textContent!==`Contexto ${kitStore.get(i).mem} %`) out.push('context');
+          if(c.bottom>s.bottom||c.right>innerWidth||n.top<s.top) out.push('text outside the stage'); if(n.right>d.left&&n.top<d.bottom-6) out.push('name under the button'); return out.join()}""", i)
+        r.check(not ok, f'chat {i}: {ok}')
+    r.check(not await ev("/[·•]/.test(document.body.innerText)"), 'no dot separators')
+
+
+async def picker(r, w, h):
+    """41-50: one gesture chooses model and effort."""
+    p, ev = r.p, r.ev
+    await r.load('', '#chat/1c5fa96e'); await p.wait_for_timeout(300)
+    chosen = lambda: ev("(a=>a.model+' '+a.effort)(kitStore.get('1c5fa96e'))")
+    start = await chosen()
+    await p.locator('.setup').tap(); await p.wait_for_timeout(500)
+    r.check(await chosen() == start, 'opening changes nothing')
+    for a in await ev(AUDIT):
+        r.check(False, f'picker {w}x{h}: {a}')
+    r.check(await ev("(()=>{const d=document.querySelector('dialog[open]').getBoundingClientRect(),q=document.querySelector('.pad').getBoundingClientRect();return q.top>=0&&q.bottom<=innerHeight+1&&q.left>=d.left&&q.right<=d.right})()"), 'the whole picker fits')
+    r.check(await ev("[...document.querySelectorAll('.tag')].every(e=>{const q=e.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth})"), 'labels fit')
+    near = await ev("(()=>{const a=[...document.querySelectorAll('.spot')].map(e=>e.getBoundingClientRect());let m=1e3;a.forEach((x,i)=>a.slice(i+1).forEach(y=>{m=Math.min(m,Math.hypot(x.x-y.x,x.y-y.y))}));return m})()")
+    r.check(near >= 40, f'places are apart ({near:.0f}px)')
+    spots = await ev("[...document.querySelectorAll('.spot')].map(e=>{const q=e.getBoundingClientRect();return [q.x+24,q.y+24,e.firstChild.getAttribute('aria-label').replace(', esfuerzo','')]})")
+    r.check(len(spots) == 12, '12 places')
+    for x, y, name in spots:
+        await p.touchscreen.tap(x, y); await p.wait_for_timeout(40)
+        r.check(await chosen() == name, f'tap chooses {name}')
+    # one stroke through all of them
+    touch = lambda kind, pts: r.cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': pts})
+    await touch('touchStart', [{'x': spots[0][0], 'y': spots[0][1]}])
+    for x, y, name in spots:
+        await touch('touchMove', [{'x': x + 5, 'y': y + 4}]); await p.wait_for_timeout(40)
+        r.check(await chosen() == name, f'dragging chooses {name}')
+    await touch('touchEnd', []); await p.wait_for_timeout(200)
+    last = spots[-1][2]
+    r.check(await chosen() == last and await p.locator('dialog[open]').count() == 1, 'letting go keeps the last place')
+    r.check(await ev("document.querySelector('.chosen').textContent.replace(' esfuerzo','').replace(/\\s+/g,' ').trim()") == last, 'the choice is written')
+    await ev("document.querySelector('.spot input:checked').focus()"); await p.keyboard.press('ArrowUp'); await p.wait_for_timeout(100)
+    r.check(await chosen() == spots[-2][2], 'arrow keys choose too')
+    await p.go_back(); await p.wait_for_timeout(400)
+    r.check(await p.locator('dialog[open]').count() == 0 and await r.chat_id() == '1c5fa96e', 'back closes only the picker')
+    r.check(spots[-2][2].split()[0] in await p.locator('.setup').inner_text(), 'the button shows the choice')
+    await p.locator('.project').tap(); await p.wait_for_timeout(400)
+    for a in await ev(AUDIT):
+        r.check(False, f'project sheet: {a}')
+    await p.locator('dialog [name=project]').fill('Atlas'); await p.get_by_text('Usar este proyecto').tap(); await p.wait_for_timeout(400)
+    r.check(await ev("kitStore.get('1c5fa96e').project") == 'Atlas', 'the project changes')
+
+
+async def new_chat(r, w, h):
+    """41-50: a new chat is a chat, with the same options, and is born with its first message."""
+    p, ev = r.p, r.ev
+    options = lambda: ev("[...document.querySelectorAll('dialog[open] .row')].map(e=>e.firstChild.textContent)")
+    controls = lambda: ev("[...document.querySelectorAll('.chat button,.chat textarea')].filter(e=>!e.closest('.log')&&e.checkVisibility()).map(e=>e.className)")
+    await r.load('', '#chat/1c5fa96e'); await p.wait_for_timeout(300)
+    old = await controls()
+    await p.locator('.head .icon').last.tap(); await p.wait_for_timeout(350); old_rows = await options()
+    await r.load()
+    await p.locator('.home>.add').tap(); await p.wait_for_timeout(900)
+    fresh = await r.chat_id()
+    r.check(bool(fresh) and await ev("kitStore.sorted().length") == 14, 'opens a chat that is not on the home yet')
+    for a in await ev(AUDIT):
+        r.check(False, f'new chat {w}x{h}: {a}')
+    r.check(await controls() == old, f'same controls: {await controls()} / {old}')
+    r.check(await p.locator('.send').is_disabled(), 'an empty chat cannot be sent')
+    await p.locator('.head .icon').last.tap(); await p.wait_for_timeout(350)
+    r.check(await options() == old_rows and len(old_rows) == 6, f'same options: {await options()} / {old_rows}')
+    await p.get_by_text('Modelo y esfuerzo').first.tap(); await p.wait_for_timeout(500)
+    spot = p.locator('.spot').nth(8); b = await spot.bounding_box()
+    await p.touchscreen.tap(b['x'] + 24, b['y'] + 24); await p.wait_for_timeout(100)
+    await p.go_back(); await p.wait_for_timeout(400)
+    await p.locator('.project').tap(); await p.wait_for_timeout(400)
+    await p.locator('dialog [name=project]').fill('Faro'); await p.get_by_text('Usar este proyecto').tap(); await p.wait_for_timeout(400)
+    ta = p.locator('.box textarea')
+    await ta.fill('Revisa el menú.\nCon calma'); await p.wait_for_timeout(450)
+    await p.go_back(); r.check(await r.closed(), 'back leaves the new chat')
+    await p.reload(); await p.wait_for_function('window.kitReady'); await p.wait_for_timeout(300)
+    r.check(await ev("kitStore.sorted().length") == 14, 'leaving creates nothing')
+    await p.locator('.home>.add').tap(); await p.wait_for_timeout(900)
+    r.check(await r.chat_id() == fresh and await ta.input_value() == 'Revisa el menú.\nCon calma', 'the draft is still there')
+    r.check(await ev("(a=>[a.model,a.effort,a.project].join())(kitStore.get(location.hash.slice(6)))") == 'Sonnet,alto,Faro', 'and so are its settings')
+    await p.locator('.foot input[type=file]').set_input_files([{'name': 'plan.txt', 'mimeType': 'text/plain', 'buffer': b'x'}]); await p.wait_for_timeout(900)
+    await p.locator('.send').tap(); await p.wait_for_timeout(300)
+    r.check(await ev("i=>{const a=kitStore.get(i);return !a.fresh&&a.name.startsWith('Revisa el menú')&&a.model==='Sonnet'&&a.effort==='alto'&&a.project==='Faro'&&a.msgs[0].files.length===1}", fresh), 'the first message creates it')
+    r.check(await p.locator('.hello').count() == 0, 'the welcome text goes away')
+    await p.wait_for_function("i=>kitStore.get(i).msgs.some(m=>m.from==='agent')", arg=fresh, timeout=20000)
+    await p.go_back(); r.check(await r.closed(), 'back from the new chat')
+    r.check(await ev("i=>{const it=document.querySelector(`.feed .orb[data-agent=\"${i}\"]`)?.closest('.item');return !!it&&it.querySelector('.reply').textContent===[...kitStore.get(i).msgs].reverse().find(m=>m.from==='agent').text}", fresh), 'it is on the home with its reply')
+    r.check(await ev("!document.querySelector('.home .orb.away')&&!document.querySelector('.flight')"), 'no figure is left hidden or flying')
+    await p.locator('.home>.add').tap(); await p.wait_for_timeout(900)
+    r.check(await r.chat_id() not in (None, fresh), 'the next one is another chat')
+
+
+async def stress(r, w, h):
+    p, ev, new = r.p, r.ev, r.name >= '41'
+    await r.load()
     # usage sheet and demo reset (two taps)
-    await p.locator('.usage').tap(); await p.wait_for_timeout(350)
+    await p.locator('.gauges' if new else '.usage').tap(); await p.wait_for_timeout(350)
     reset = p.get_by_text('Restablecer demo'); await reset.tap()
     await p.get_by_text('Toca otra vez para borrar').tap(); await p.wait_for_timeout(500)
     r.check(await ev("kitStore.state.agents.length") == 14, 'demo reset')
@@ -253,10 +388,14 @@ async def home_actions(r, w, h):
         if n == 0:
             r.check(await p.locator('.empty').is_visible() and await r.top_hit('.empty .btn'), 'empty state')
             await p.locator('.empty .btn').tap(); await p.wait_for_timeout(350)
-            for k in ('project', 'name', 'text'):
-                await p.locator(f'[name={k}]').fill('Primero')
-            await p.get_by_text('Empezar el encargo').tap(); await p.wait_for_timeout(900)
-            r.check(bool(await r.chat_id()), 'first task from the empty state')
+            if new:
+                await p.locator('.box textarea').fill('Primero'); await p.locator('.send').tap()
+            else:
+                for k in ('project', 'name', 'text'):
+                    await p.locator(f'[name={k}]').fill('Primero')
+                await p.get_by_text('Empezar el encargo').tap()
+            await p.wait_for_timeout(900)
+            r.check(bool(await r.chat_id()) and await ev("kitStore.sorted().length") == 1, 'first task from the empty state')
             await p.go_back(); r.check(await r.closed(), 'back to a home with one agent')
         if n == 30:
             fps = await ev("new Promise(d=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<1000?requestAnimationFrame(f):d(n)};f()})")
@@ -552,7 +691,7 @@ async def holds(r, w, h):
 
 async def main():
     only = sys.argv[1:]
-    files = sorted(os.path.basename(f) for f in glob.glob(f'{ROOT}/[34][0-9]-*.html'))
+    files = sorted(os.path.basename(f) for f in glob.glob(f'{ROOT}/[345][0-9]-*.html'))
     files = [f for f in files if f[:2] >= '31' and (not only or f[:2] in only)]
     total = 0
     async with async_playwright() as pw:
@@ -565,7 +704,9 @@ async def main():
                 r = Run(page, await ctx.new_cdp_session(page), f)
                 page.on('pageerror', lambda e, r=r: r.check(False, f'page error: {e}'))
                 page.on('console', lambda m, r=r: r.check(False, f'console: {m.text}') if m.type == 'error' else None)
-                for part in (common, globals().get(f'g{f[:2]}'), holds, home_actions, flow if k != 1 else None):
+                new = f[:2] >= '41'
+                for part in (common, globals().get(f'g{f[:2]}'), home_next if new else None, picker if new else None, holds,
+                             new_chat if new else home_actions, stress, flow if k != 1 else None):
                     if not part:
                         continue
                     try:
@@ -592,6 +733,16 @@ async def main():
             await page.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}})")
             r.p = page; await r.load()
             r.check(await r.ev("kitStore.state.agents.length") == 14, 'starts without storage')
+            if f[:2] >= '41':
+                # no WebGL, and reduced motion
+                await page.close()
+                page = await ctx.new_page(); await page.emulate_media(reduced_motion='reduce')
+                page.on('pageerror', lambda e, r=r: r.check(False, f'no WebGL: {e}'))
+                await page.add_init_script("const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return /webgl/.test(k)?null:g.call(this,k,...a)}")
+                r.p = page; await r.load()
+                r.check(await page.locator('.item').count() == 14, 'works without WebGL')
+                await page.locator('.item').first.click(); await page.wait_for_timeout(500)
+                r.check(bool(await r.chat_id()), 'a chat opens without WebGL')
             total += len(r.fails)
             print(f'{f} desktop: {"OK" if not r.fails else "failures"}', flush=True)
             await ctx.close()

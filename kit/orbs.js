@@ -30,6 +30,8 @@ export function setOrb(c, id, phase) {
   if (!entities.has(id)) entities.set(id, generateEntityFromSeed(id, mood));
   Object.assign(o, { id, mood, dirty: true }); c.dataset.agent = id;
 }
+/** Main colour of an agent's figure. */
+export const tint = id => entities.get(id)?.primary || '#9fb8ff';
 export function pokeOrb(id) { const e = entities.get(id); if (e) e.poke = 1; }
 
 let last = performance.now(), frame = 0;
