@@ -135,3 +135,23 @@ La sorpresa está en cómo funciona cada uno, no en el fondo:
 - [ ] **(pendiente)** El estado se entiende sin depender del color. Sin WebGL o con movimiento reducido se lee y se usa todo. Sin «·» ni «•».
 - [ ] **(pendiente)** Fuentes con licencia OFL comprobada y ningún dato privado.
 - [ ] **(pendiente)** `tests/kit.py` prueba los cinco en los tres tamaños de móvil y en PC; los 31–60 siguen pasando.
+
+## Diseños 66–70: evoluciones de Orbes (`66-*.html` … `70-*.html`)
+
+Tanda 14. Encargo, literal: «Puedes hacer 5 versiones que evoluciones desde la versión actual?». Se entiende que «la versión actual» es la app Orbes en uso (Zigzag). Van de la más parecida a la más atrevida. `kit/evolve.css` guarda su aspecto y `kit/evolve.js`, lo que comparten.
+
+**Se conserva:** orbes protagonistas, zigzag, fondo #0E1518, acento #6FD6E8, letra Bricolage Grotesque, esquinas de los globos, colores de estado y la figura que vuela entre la portada y el chat.
+
+**Se arregla:** solo se veían 3 o 4 orbes; en vez de la respuesta podía salir «Pensando…» o «Esperando tu respuesta»; el botón tapaba textos; el nombre se cortaba en el chat y la figura se iba al bajar; uso y contexto eran barras; y el encargo no era un chat.
+
+| N.º | Qué cambia en el zigzag | Uso de 5 horas y semanal | Orbe y contexto en el chat | Modelo y esfuerzo |
+| --- | --- | --- | --- | --- |
+| 66 Cremallera | Las dos columnas encajan: cada orbe ocupa el alto de dos filas y los textos van en el centro | Dos órbitas con un satélite | Orbe a la izquierda; una órbita se recorre con el contexto | Un orbe por modelo; se tira hacia fuera para añadir anillos de esfuerzo |
+| 67 Prioridad | El tamaño depende de cuánto te necesita: grandes, medianos y, los terminados e inactivos, por parejas | Cien chispas por ventana, encendidas según lo usado | Orbe a la derecha rodeado de cien chispas | Abanico en la esquina del pulgar: el ángulo es el modelo; la distancia, el esfuerzo |
+| 68 Hélice | El zigzag se enrosca en una doble hélice central, con los textos a los lados | Las dos hebras de la hélice | Orbe en el centro de una hélice tumbada | Una cuenta en cada hebra: modelo y esfuerzo |
+| 69 Equipos | El zigzag es de grupos: anclados, te esperan, trabajando, terminados e inactivos, con sus orbes juntos | Un núcleo partido en dos mitades que se llenan | Orbe en el centro, con capas que se encienden | De lado cambia el modelo; arriba y abajo, las capas de esfuerzo |
+| 70 Planetas | Orbes enormes cortados por los bordes; se empieza un chat desde una caja de texto en la portada | Dos números grandes que se llenan | Planeta gigante en el borde con su atmósfera | Tirachinas: se apunta al modelo y se tira más para más esfuerzo |
+
+- [x] Cumplen lo mismo que 61–65: 14 títulos y respuestas a la vez sin bajar, tira con los demás chats, todo son chats con las mismas opciones, y orbe y contexto entre 1/4 y 1/3 del alto del chat.
+- [x] Se reconoce la app actual: se comparan al lado de una captura suya con chats inventados.
+- [x] `tests/kit.py` prueba los cinco y el gesto de cada selector.

@@ -1,4 +1,4 @@
-// Text helpers for designs 61-65: cut a text to the lines that fit, and copy page text into a canvas.
+// Text helpers for designs 61-70: cut a text to the lines that fit, and copy page text into a canvas.
 
 /** Cut `el` (already holding its full text) word by word until `fits()` is true. */
 export function trim(el, fits) {

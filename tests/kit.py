@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Touch tests for designs 31-65, with real touch events (CDP) in headless Chromium.
+"""Touch tests for designs 31-70, with real touch events (CDP) in headless Chromium.
 
 Usage: python3 -m http.server 8391 --bind 127.0.0.1   (from the repo root, in another shell)
        python3 tests/kit.py [31 32 ...]
@@ -297,7 +297,8 @@ async def all_seen(r, w, h):
     await r.load(); await p.wait_for_timeout(1200)
     for x in await ev("""()=>{const out=[],feed=document.querySelector('.feed'),add=document.querySelector('.home>.add').getBoundingClientRect(),g=document.querySelector('.gauges');
       const boxes=[],use=[...g.querySelectorAll('.five,.week')].map(e=>e.getBoundingClientRect());
-      if(feed.scrollHeight>feed.clientHeight+1) out.push('it scrolls '+feed.scrollHeight+'/'+feed.clientHeight);
+      // figures may stick out of a list that cannot scroll (66-70)
+      if(getComputedStyle(feed).overflowY!=='visible'&&feed.scrollHeight>feed.clientHeight+1) out.push('it scrolls '+feed.scrollHeight+'/'+feed.clientHeight);
       for(const a of kitStore.sorted()){const it=feed.querySelector(`.orb[data-agent="${a.id}"]`).closest('.item'),last=[...a.msgs].reverse().find(m=>m.from==='agent')?.text||'Todavía no ha contestado';
         if(!a.name.startsWith(it.querySelector('.name').textContent.replace('…',''))) out.push('title '+a.name);
         const said=it.querySelector('.reply').textContent.replace('…','').trim(); if(said.length<6||!last.startsWith(said)) out.push('reply '+said);
@@ -326,7 +327,7 @@ async def all_seen(r, w, h):
 
 
 async def chooser(r, w, h):
-    """61-65: every picker has real radio buttons and its own gesture."""
+    """61-70: every picker has real radio buttons and its own gesture."""
     p, ev = r.p, r.ev
     chosen = lambda: ev("(a=>a.model+' '+a.effort)(kitStore.get('1c5fa96e'))")
     async def opened(model='Sonnet', effort='medio'):
@@ -380,6 +381,29 @@ async def chooser(r, w, h):
                 await r.cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': px, 'y': py}]}); await p.wait_for_timeout(16)
             await r.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await p.wait_for_timeout(400)
             r.check(await chosen() == want, f'turning a ring: {await chosen()} / {want}')
+    moves = []
+    if n == '66':
+        free = ch - 132; cx, cy, R = cw / 2, free / 2, min(free / 2 - 4, cw / 2 - 6)
+        moves = [((cx, cy), (cx, cy + R * .97), 'Sonnet alto'), ((cx, cy + R * .97), (cx, cy + R * .5), 'Sonnet bajo')]
+    if n == '67':
+        cx, cy = cw - 10, ch - 44; R = min(cx - 4, cy - 2); inner, deep = R * .2, R * .58 / 3
+        cell = lambda m, e: (cx - math.cos((m + .5) * math.pi / 8) * (inner + (e + .5) * deep), cy - math.sin((m + .5) * math.pi / 8) * (inner + (e + .5) * deep))
+        moves = [(cell(2, 1), cell(0, 2), 'Fable alto'), (cell(0, 2), cell(3, 0), 'Haiku bajo')]
+    if n == '68':
+        y = lambda k: 34 + (ch - 68) * k
+        moves = [((cw * .4, y(2 / 3)), (cw * .4, y(.02)), 'Fable medio'), ((cw * .6, y(.5)), (cw * .6, y(.97)), 'Fable bajo')]
+    if n == '69':
+        x, y = cw / 2, ch / 2
+        moves = [((x, y), (x - 84, y), 'Haiku medio'), ((x, y), (x, y - 66), 'Haiku alto'), ((x, y), (x + 164, y), 'Opus alto')]
+    if n == '70':
+        bx, by = cw / 2, ch - 168
+        def pull(m, power):
+            a = math.pi * (1.04 + m * .307); dx, dy = -math.cos(a) * (cw / 2 - 40), by - 138 - math.sin(a) * 66; d = math.hypot(dx, dy)
+            return bx + dx / d * power, by + dy / d * power
+        moves = [((bx, by), pull(1, 98), 'Opus alto'), ((bx, by), pull(3, 40), 'Haiku bajo'), ((bx, by), (bx, by - 60), 'Haiku bajo')]
+    for (ax, ay), (zx, zy), want in moves:
+        await r.swipe(x0 + ax, y0 + ay, x0 + zx, y0 + zy, hold=60); await p.wait_for_timeout(1100)
+        r.check(await chosen() == want, f'gesture: {await chosen()} / {want}')
     await p.go_back(); await p.wait_for_timeout(400)
     r.check(await p.locator('dialog[open]').count() == 0 and await r.chat_id() == '1c5fa96e', 'back closes only the picker')
     r.check((await chosen()).split()[0] in await p.locator('.setup').inner_text(), 'the button shows the choice')
@@ -805,7 +829,7 @@ async def holds(r, w, h):
 
 async def main():
     only = sys.argv[1:]
-    files = sorted(os.path.basename(f) for f in glob.glob(f'{ROOT}/[3-6][0-9]-*.html'))
+    files = sorted(os.path.basename(f) for f in glob.glob(f'{ROOT}/[3-7][0-9]-*.html'))
     files = [f for f in files if f[:2] >= '31' and (not only or f[:2] in only)]
     total = 0
     async with async_playwright() as pw:

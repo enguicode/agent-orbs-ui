@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>70 Planetas</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.usage-line{height:54px!important;display:grid!important;grid-template-columns:1fr 1fr;align-items:center;padding:4px 14px 0;z-index:2;background:linear-gradient(#0e1518 70%,#0e151800)!important}
+.gauges span{position:static;display:flex;align-items:center;gap:8px}
+.gauges .week{justify-self:end;text-align:left}
+.gauges b{font-size:34px;line-height:40px;font-weight:800;letter-spacing:-.05em;color:transparent!important;background:linear-gradient(0deg,var(--c) var(--v),color-mix(in srgb,var(--c) 58%,#0e1518) var(--v)) 0 8px/100% 24px no-repeat;-webkit-background-clip:text;background-clip:text}
+.gauges b,.gauges span{text-shadow:none}
+.gauges .five{--c:#6fd6e8}.gauges .week{--c:#f4b84a}
+.gauges small{color:var(--dim);line-height:16px}
+.next .home>.add{justify-content:space-between;background:var(--panel);color:var(--dim);border:0;font-weight:400;min-height:48px;border-radius:24px;padding:0 6px 0 18px;background:var(--panel)}
+.next .home>.add::after{content:"+";display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:400 28px/34px system-ui}
+.next .stage{--gx:100%;background:radial-gradient(90% 140% at 100% 60%,color-mix(in srgb,var(--p,#6fd6e8) 30%,#0e1518),#0e1518 74%)}
+.next .stage>.orb{height:205%;left:96%;top:66%}
+.stage>.set{z-index:1}.stage .icon{z-index:3}
+.stage .who{z-index:2;left:16px;right:57%;top:50px}
+.stage .who .name{font-size:20px;overflow-wrap:normal}
+.choose{height:min(106vw,404px,calc(var(--vh,100dvh) - 130px))}
+.group-m .opt{position:absolute;width:72px;height:72px;margin:-36px;align-items:end;font-size:15px;text-shadow:0 0 4px #172227,0 0 3px #172227}
+.group-m .orb{position:absolute;top:-4px;left:6px;width:60px;opacity:.65}
+.group-m .opt:has(:checked) .orb{opacity:1}
+@media (max-height:500px){.next .stage .who{left:56px;right:40%;top:4px}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { orb } from './kit/orbs.js';
+import { sketch, clamp, mix, random, rgba, TAU } from './kit/scene.js';
+import { fitList, drag, fade, nearest, CYAN, AMBER } from './kit/evolve.js';
+
+const stars = (r => Array.from({ length: 70 }, () => [r(), r(), r()]))(random(70));
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed'), usage = api.usageEl(), add = api.newButton('Escribe para empezar un chat');
+  usage.classList.add('usage-line');
+  // the box on the home is the new chat: one tap and you are writing
+  add.addEventListener('click', () => api.foot.querySelector('textarea').focus({ preventScroll: true }));
+  el.append(world, usage, feed, add);
+  const list = fitList(feed, api, (all, W, H) => {
+    const n = all.length, long = n * 36 > H, pitch = long ? 60 : Math.min(H / n, 130), o = clamp(pitch * 3.7, 132, 240), seen = n < 4 ? 0.72 : 0.56;
+    return { long, height: n * pitch, cells: all.map((a, i) => {
+      const right = i % 2 === 1, cut = seen * o, pad = n < 4 ? cut * 0.92 : Math.min(o * 0.42, W * 0.235);
+      return { nl: pitch > 54 ? 2 : 1, x: 0, y: i * pitch, w: W, h: pitch, o, right, ox: right ? W - cut : cut - o, pl: n < 3 && right ? 14 : pad, pr: n < 3 && !right ? 14 : pad, fs: pitch > 46 ? 17 : 16 };
+    }) };
+  });
+  sketch(world, (ctx, w, hh, t) => {
+    ctx.fillStyle = '#e6f0f2';
+    for (const [a, b, c] of stars) { ctx.globalAlpha = 0.1 + 0.4 * c * Math.sin(t * 0.7 + c * 30) ** 2; ctx.beginPath(); ctx.arc(a * w, b * hh, 0.5 + c * 0.9, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  });
+  return list;
+}
+
+/** The planet's atmosphere lights up along its edge. */
+function stage(ctx, w, hh, t, { mem, x, y, r }) {
+  ctx.fillStyle = '#e6f0f2';
+  for (const [a, b, c] of stars.slice(0, 40)) { ctx.globalAlpha = 0.15 + 0.4 * c; ctx.beginPath(); ctx.arc(a * w * 0.6, b * hh, 0.5 + c * 0.8, 0, TAU); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // only the part of the edge that can be seen counts
+  const R = r * 0.83, low = Math.asin(clamp((hh - 6 - y) / R, -1, 1)), high = Math.asin(clamp((y - 6) / R, -1, 1)), top = Math.acos(clamp((w - 58 - x) / R, -1, 1));
+  const from = Math.PI - low, to = Math.min(Math.PI + high, TAU - Math.max(0.2, top) + 0.001), end = from + (to - from) * mem;
+  ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff2b'; ctx.beginPath(); ctx.arc(x, y, R, from, to); ctx.stroke();
+  if (mem < 0.005) return;
+  for (const [lw, a] of [[18, 0.12], [11, 0.22], [5, 1]]) { ctx.lineWidth = lw + (lw > 6 ? Math.sin(t * 2) : 0); ctx.strokeStyle = rgba(CYAN, a); ctx.beginPath(); ctx.arc(x, y, R, from, end); ctx.stroke(); }
+}
+
+/* ---------- pull back, aim and let go ---------- */
+function choose(pad, c) {
+  const cv = h('canvas'), models = c.group('m'), efforts = c.group('e'), fig = c.orb(), still = matchMedia('(prefers-reduced-motion: reduce)');
+  efforts.classList.add('row-e');
+  [...models.children].forEach((o, m) => o.prepend(orb(`model-${c.MODELS[m]}`, 'idle')));
+  pad.append(cv, h('p.tip', {}, 'Tira del orbe hacia abajo, apunta y suelta'), models, efforts, fig);
+  const POWER = [38, 68, 98];
+  let geo = null, pull = null, spot = [0, 0], flown = 0, aim = null;
+  sketch(cv, (ctx, w, hh, t) => {
+    const base = [w / 2, hh - 168], rx = w / 2 - 40;
+    const goals = [0, 1, 2, 3].map(m => { const a = Math.PI * (1.04 + m * 0.307); return [w / 2 + Math.cos(a) * rx, 138 + Math.sin(a) * 66]; });
+    geo = { base, goals };
+    goals.forEach(([x, y], m) => { models.children[m].style.left = `${x}px`; models.children[m].style.top = `${y}px`; });
+    const level = aim ? aim.e : c.s.e, target = goals[aim ? aim.m : c.s.m];
+    for (let e = 0; e < 3; e++) {
+      ctx.lineWidth = e <= level ? 3 : 1.5; ctx.strokeStyle = e <= level ? rgba(CYAN, 0.9 - e * 0.15) : '#ffffff26';
+      ctx.beginPath(); ctx.arc(base[0], base[1], POWER[e] * 0.95, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+    }
+    ctx.strokeStyle = CYAN; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(target[0], target[1] - 8, 26 + Math.sin(t * 3), 0, TAU); ctx.stroke();
+    const goal = pull ? [base[0] + pull[0], base[1] + pull[1]] : flown > t ? [target[0], target[1] - 8] : base;
+    spot = spot[0] ? spot.map((v, i) => mix(v, goal[i], still.matches ? 1 : pull ? 0.7 : 0.17)) : [...base];
+    if (pull) {
+      for (const s of [-34, 34]) { ctx.strokeStyle = AMBER; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(base[0] + s, base[1] - 8); ctx.lineTo(...spot); ctx.stroke(); }
+      ctx.fillStyle = CYAN;
+      for (let i = 1; i < 10; i++) { const k = (i + (t * 2) % 1) / 10; ctx.globalAlpha = 1 - k * 0.6; ctx.beginPath(); ctx.arc(mix(spot[0], target[0], k), mix(spot[1], target[1], k), 3, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+    fig.style.left = `${spot[0]}px`; fig.style.top = `${spot[1]}px`; fig.style.width = `${pull || flown > t ? 66 : 82}px`;
+  });
+  drag(pad, {
+    start: (x, y) => geo && Math.hypot(x - geo.base[0], y - geo.base[1]) < 56,
+    move(x, y, dx, dy) {
+      const d = Math.hypot(dx, dy) || 1, k = Math.min(1, 100 / d);
+      pull = [dx * k, dy * k];
+      // the shot goes the other way; pulling up cancels it
+      if (dy < 14) { aim = null; return; }
+      const a = Math.atan2(dy, -dx);
+      const next = { m: nearest(geo.goals.map(([gx, gy]) => -Math.atan2(geo.base[1] - gy, gx - geo.base[0])), -a), e: nearest(POWER, Math.min(d, 100)) };
+      if (!aim || aim.m !== next.m || aim.e !== next.e) navigator.vibrate?.(6);
+      aim = next;
+    },
+    end(cancelled) {
+      if (aim && !cancelled) { c.set(aim); flown = performance.now() / 1000 + 0.65; }
+      pull = aim = null;
+    },
+  });
+}
+
+start({
+  id: '70', next: true, others: true, home, choose, stage: { draw: stage }, enter: fade,
+  sentence(u, five, week) {
+    const part = (cls, v, ...text) => { const b = h('b', {}, `${v} %`); b.style.setProperty('--v', `${v}%`); return h(`span.${cls}`, {}, b, h('small', {}, text[0], h('br'), text[1])); };
+    return [part('five', u.five, '5 horas', `hasta ${five}`), part('week', u.week, 'Semana', `hasta ${week}`)];
+  },
+  empty: { title: 'Un cielo sin planetas', text: 'Empieza un chat y nacerá el primero.' },
+});
+</script>
+</body>
+</html>

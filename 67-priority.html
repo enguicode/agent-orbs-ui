@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>67 Prioridad</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.gauges{height:56px!important}
+.gauges span{top:5px;display:flex;gap:6px;align-items:baseline}
+.gauges{font-stretch:78%}
+.gauges .five{left:12px}.gauges .week{right:auto;left:calc(50% + 6px)}
+.item.duo .line{grid-area:auto;position:absolute;left:calc(-1*var(--pl) + 2px);bottom:calc(50% - 20px);flex-direction:column-reverse;gap:8px}
+.item.duo .txt{grid-template-columns:minmax(0,max-content) 0 minmax(0,1fr)}
+.next .stage{--gx:72%}
+.next .stage>.orb{height:88%;left:72%}
+.stage .who{left:16px;right:54%;top:48px}
+.stage .who .name{font-size:19px;overflow-wrap:normal}
+.choose{height:min(94vw,352px,calc(var(--vh,100dvh) - 140px))}
+.group .opt{position:absolute;margin:-24px;font-size:16px}
+.group-m .opt{width:64px;margin:-24px -32px}
+@media (max-height:500px){.next .stage .who{left:60px;right:46%;top:4px}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, clamp, mix, random, rgba, TAU } from './kit/scene.js';
+import { fitList, drag, fade, nearest, CYAN, AMBER } from './kit/evolve.js';
+
+const calls = a => a.phase === 'wait' || a.phase === 'block', rests = a => a.phase === 'done' || a.phase === 'idle';
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed');
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let glows = [];
+  const list = fitList(feed, api, (all, W, H) => {
+    const rows = [];
+    for (let i = 0; i < all.length;) {
+      const pair = all.length > 4 && rests(all[i]) && all[i + 1] && rests(all[i + 1]);
+      rows.push(all.slice(i, i += pair ? 2 : 1));
+    }
+    const base = r => (r.length > 1 ? 52 : calls(r[0]) ? 54 : 36), grow = r => (r.length > 1 ? 1 : calls(r[0]) ? 4 : 1);
+    const min = rows.reduce((s, r) => s + base(r), 0), long = min > H, extra = long ? 0 : H - min, parts = rows.reduce((s, r) => s + grow(r), 0);
+    const cells = []; let y = 0, side = 0;
+    for (const r of rows) {
+      const hh = long ? base(r) + (calls(r[0]) ? 34 : 12) : Math.min(base(r) + extra * grow(r) / parts, calls(r[0]) ? 190 : 130);
+      if (r.length > 1) {
+        const o = clamp(hh * 0.94, 46, 60);
+        for (let k = 0; k < 2; k++) cells.push({ x: k * W / 2, y, w: W / 2, h: hh, o, ox: 1, pl: o + 5, pr: 4, nl: 2, fs: 15, duo: true });
+      } else {
+        const right = side++ % 2 === 1, o = calls(r[0]) ? clamp(hh * 1.3, 78, 190) : clamp(hh * 1.4, 54, 128), pad = o * 0.94;
+        cells.push({ x: 0, y, w: W, h: hh, o, right, ox: right ? W - o * 0.95 : -o * 0.05, pl: right ? 14 : pad, pr: right ? pad : 14, nl: hh > 66 ? 2 : 1, fs: calls(r[0]) ? 18 : 16 });
+      }
+      y += hh;
+    }
+    return { cells, height: y, long };
+  }, (L, all) => {
+    L.cells.forEach((c, i) => feed.firstChild.children[i].classList.toggle('duo', !!c.duo));
+    glows = L.long ? [] : L.cells.filter((c, i) => calls(all[i])).map((c, i, a) => [c.ox + c.o / 2, feed.offsetTop + c.y + c.h / 2, c.o, all.filter(calls)[i].phase === 'block' ? '#ff6b85' : AMBER]);
+  });
+  sketch(world, (ctx, w, hh, t) => {
+    for (const [x, y, o, c] of glows) {
+      const R = o * (1.5 + Math.sin(t * 1.8) * 0.08), g = ctx.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, rgba(c, 0.26)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.fillRect(0, y - R, w, R * 2);
+    }
+  });
+  return list;
+}
+
+const jitter = (r => Array.from({ length: 100 }, () => [r(), r()]))(random(67));
+/** A hundred sparks for each window. */
+function usage(ctx, w, hh, t, v) {
+  for (const [x0, k, c] of [[14, v.five, CYAN], [w / 2 + 8, v.week, AMBER]]) {
+    const step = (w / 2 - 24) / 24.5;
+    for (let i = 0; i < 100; i++) {
+      const col = Math.floor(i / 4), on = clamp(k * 100 - i), x = x0 + col * step, y = 29 + (i % 4) * 6.6;
+      ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff30'; ctx.beginPath(); ctx.arc(x, y, 1.2, 0, TAU); ctx.fill();
+      if (!on) continue;
+      ctx.globalAlpha = on * (0.72 + 0.28 * Math.sin(t * 2 + jitter[i][0] * 20)); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, 2.3, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** A hundred sparks go round the figure; the spent ones are lit. */
+function stage(ctx, w, hh, t, { mem, x, y, r }) {
+  for (let i = 0; i < 100; i++) {
+    const on = clamp(mem * 100 - i), a = -TAU / 4 + i / 100 * TAU, ring = i % 3, q = Math.min(hh / 2 - 6, w - x - 6) - ring * 5 + Math.sin(t * 1.2 + jitter[i][0] * 9) * 1.2;
+    const px = x + Math.cos(a) * q, py = y + Math.sin(a) * q;
+    ctx.globalAlpha = on ? 0.6 + 0.4 * Math.sin(t * 2.2 + jitter[i][1] * 20) ** 2 : 0.3;
+    ctx.fillStyle = on ? CYAN : '#ffffff'; ctx.beginPath(); ctx.arc(px, py, on ? 2.8 : 1.2, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- a fan from the corner of the thumb ---------- */
+function choose(pad, c) {
+  const cv = h('canvas'), models = c.group('m'), efforts = c.group('e'), fig = c.orb(), still = matchMedia('(prefers-reduced-motion: reduce)');
+  pad.append(cv, fig, models, efforts);
+  const lit = Array.from({ length: 12 }, () => 0);
+  let geo = null, at = null;
+  sketch(cv, (ctx, w, hh) => {
+    const cx = w - 10, cy = hh - 44, R = Math.min(cx - 4, cy - 2), k = still.matches ? 1 : 0.18, inner = R * 0.2, rim = R * 0.78, deep = (rim - inner) / 3, part = TAU / 16;
+    geo = { cx, cy, R, inner, deep, part };
+    for (let m = 0; m < 4; m++) {
+      const a = Math.PI + m * part;
+      for (let e = 0; e < 3; e++) {
+        const i = m * 3 + e, r1 = inner + e * deep;
+        lit[i] = mix(lit[i], m === c.s.m && e <= c.s.e ? 1 : 0, k);
+        ctx.beginPath(); ctx.arc(cx, cy, r1 + deep - 3, a + 0.02, a + part - 0.02); ctx.arc(cx, cy, r1, a + part - 0.02, a + 0.02, true); ctx.closePath();
+        ctx.fillStyle = '#1f2e34'; ctx.fill(); ctx.globalAlpha = lit[i] * (0.5 + e * 0.25); ctx.fillStyle = CYAN; ctx.fill(); ctx.globalAlpha = 1;
+      }
+      const mid = a + part / 2, el = models.children[m];
+      el.style.left = `${clamp(cx + Math.cos(mid) * R * 0.9, 32, w - 32)}px`; el.style.top = `${cy + Math.sin(mid) * R * 0.9}px`;
+    }
+    [...efforts.children].forEach((el, e) => { el.style.left = `${cx - inner - (e + 0.5) * deep}px`; el.style.top = `${cy + 24}px`; });
+    const a = Math.PI + (c.s.m + 0.5) * part, r = inner + (c.s.e + 0.5) * deep;
+    at = at ? [mix(at[0], a, k), mix(at[1], r, k)] : [a, r];
+    fig.style.left = `${cx + Math.cos(at[0]) * at[1]}px`; fig.style.top = `${cy + Math.sin(at[0]) * at[1]}px`; fig.style.width = `${deep * 1.15}px`;
+  });
+  drag(pad, {
+    start: (x, y) => geo && y < geo.cy,
+    move(x, y) {
+      const a = Math.atan2(geo.cy - y, geo.cx - x), r = Math.hypot(x - geo.cx, y - geo.cy);
+      c.set({ m: clamp(Math.floor(a / geo.part), 0, 3), e: clamp(Math.floor((r - geo.inner) / geo.deep), 0, 2) });
+    },
+  });
+}
+
+start({
+  id: '67', next: true, others: true, home, choose, usage: { draw: usage }, stage: { draw: stage }, enter: fade,
+  empty: { title: 'Nadie te necesita', text: 'Empieza un chat y nacerá el primer orbe.' },
+});
+</script>
+</body>
+</html>

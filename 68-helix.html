@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>68 Hélice</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.gauges{height:46px!important}
+.gauges span{top:4px}.gauges .five{left:12px}.gauges .week{right:12px}
+/* every text leans on the helix */
+.item .txt,.item.right .txt{grid-template-columns:minmax(0,1fr) auto minmax(0,max-content);text-align:right}
+.item.right .txt{grid-template-columns:minmax(0,max-content) auto minmax(0,1fr);text-align:left}
+.item .name{grid-area:1/3}.item.right .name{grid-area:1/1}
+.item .line{align-self:start;flex-direction:column;gap:2px;padding-top:0}
+.item .name,.item .reply{font-stretch:79%!important}
+.next .stage{--gx:50%}
+.next .stage>.orb{height:74%;left:50%;top:44%}
+.stage .who{inset:auto 12px 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:1px 12px;text-shadow:0 0 6px #0e1518,0 0 3px #0e1518}
+.stage .state{grid-row:1;grid-column:2;justify-self:end}.stage .who .name{grid-row:1/3;grid-column:1;font-size:18px;-webkit-line-clamp:2}
+.stage .ctx{grid-row:2;grid-column:2}
+.choose{height:min(84vw,330px,calc(var(--vh,100dvh) - 140px))}
+.group .opt{position:absolute;width:82px;margin:-24px 0;font-size:18px}
+.group-m .opt{left:0}.group-e .opt{right:0}
+@media (max-height:500px){.next .stage .who{inset:auto 60px 4px}.next .stage>.orb{left:36%}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, clamp, mix, rgba, TAU } from './kit/scene.js';
+import { fitList, drag, fade, nearest, CYAN, AMBER } from './kit/evolve.js';
+
+const LANE = 106;
+/** Two strands that cross between figures. `pos(s, k)` gives the point of strand s at k (0 to 1); z tells which one is in front. */
+function strands(ctx, n, pos, spent, wide = 4) {
+  const order = [];
+  for (let i = 0; i < n; i++) for (const s of [0, 1]) order.push([s, i / n, (i + 1) / n, pos(s, (i + 0.5) / n)[2]]);
+  order.sort((a, b) => a[3] - b[3]);
+  ctx.lineCap = 'round';
+  for (const [s, a, b, z] of order) {
+    const p = pos(s, a), q = pos(s, b), on = a < spent[s], front = (z + 1) / 2;
+    ctx.globalAlpha = on ? 0.35 + front * 0.65 : 0.3 + front * 0.25;
+    ctx.strokeStyle = on ? (s ? AMBER : CYAN) : '#3b5058'; ctx.lineWidth = wide * (0.55 + front * 0.6);
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed');
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let geo = null;
+  const v = { five: 0, week: 0 };
+  const list = fitList(feed, api, (all, W, H) => {
+    // figures alternate along the axis, so each text can be two steps high
+    const n = all.length, long = H / (n + 1) < 34, step = long ? 44 : Math.min(H / (n + 1), 90), o = clamp(step * 1.9, 64, 96);
+    return { long, step, height: step * (n + 1), cells: all.map((a, i) => {
+      const right = i % 2 === 1, k = LANE / 2 + (right ? 1 : -1) * (LANE / 2 - 27), mid = W / 2 - LANE / 2 + k;
+      return right
+        ? { x: W / 2, y: i * step, w: W / 2, h: step * 2, o, right, ox: mid - W / 2 - o / 2, pl: LANE / 2 + 1, pr: 6, nl: 3, fs: 15 }
+        : { x: 0, y: i * step, w: W / 2, h: step * 2, o, right, ox: mid - o / 2, pl: 6, pr: LANE / 2 + 1, nl: 3, fs: 15 };
+    }) };
+  }, L => {
+    geo = { step: L.step, n: L.cells.length, top: feed.offsetTop };
+  });
+  sketch(world, (ctx, w, hh, t) => {
+    if (!geo) return;
+    if (feed.classList.contains('long')) { ctx.beginPath(); ctx.rect(0, 0, w, feed.offsetTop + feed.clientHeight); ctx.clip(); }
+    const u = api.used(), k = api.still ? 1 : 0.05, { step, n, top } = geo, amp = LANE / 2 - 25, len = (n + 1) * step;
+    v.five = mix(v.five, u.five, k); v.week = mix(v.week, u.week, k);
+    const shift = feed.classList.contains('long') ? feed.scrollTop : 0;
+    // strand 0 goes through the figures; both start at the top, where their text is
+    const pos = (s, q) => { const y = q * len, a = (y / step - 1) * Math.PI + s * Math.PI; return [w / 2 - Math.cos(a) * amp, top + y - shift, Math.sin(a + t * 0.6 + s)]; };
+    ctx.lineWidth = 1; ctx.strokeStyle = '#6fd6e82e';
+    for (let y = step * 0.25; y < len; y += step / 4) { const p = pos(0, y / len), q = pos(1, y / len); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); }
+    strands(ctx, Math.max(60, n * 14), pos, [v.five, v.week]);
+    for (const [s, val, c] of [[0, v.five, CYAN], [1, v.week, AMBER]]) {
+      const [x, y] = pos(s, val), g = ctx.createRadialGradient(x, y, 0, x, y, 13); g.addColorStop(0, '#fff'); g.addColorStop(0.4, c); g.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 13, 0, TAU); ctx.fill();
+    }
+  });
+  return list;
+}
+
+/** The helix lies down behind the figure and lights up with the context. */
+function stage(ctx, w, hh, t, { mem, y }) {
+  const pos = (s, q) => { const a = q * Math.PI * 5 + s * Math.PI + t * 0.5; return [q * w, y + Math.cos(a) * hh * 0.25, Math.sin(a)]; };
+  ctx.lineWidth = 1; ctx.strokeStyle = '#6fd6e83a';
+  for (let q = 0.01; q < 1; q += 0.022) { const a = pos(0, q), b = pos(1, q); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  strands(ctx, 110, pos, [mem, mem], 5);
+}
+
+/* ---------- a bead on each strand ---------- */
+function choose(pad, c) {
+  const cv = h('canvas'), models = c.group('m'), efforts = c.group('e'), still = matchMedia('(prefers-reduced-motion: reduce)'), fig = c.orb();
+  pad.append(cv, fig, models, efforts);
+  const bead = { m: c.s.m / 3, e: 1 - c.s.e / 2 };
+  let geo = null, held = null;
+  const place = { m: i => i / 3, e: i => 1 - i / 2 };
+  sketch(cv, (ctx, w, hh, t) => {
+    const top = 34, len = hh - 68, cx = w / 2, amp = Math.min(54, w / 2 - 96);
+    geo = { top, len, cx };
+    [...models.children].forEach((el, i) => { el.style.top = `${top + place.m(i) * len}px`; });
+    [...efforts.children].forEach((el, i) => { el.style.top = `${top + place.e(i) * len}px`; });
+    for (const k of ['m', 'e']) bead[k] = mix(bead[k], place[k](c.s[k]), still.matches ? 1 : 0.2);
+    const pos = (s, q) => { const a = q * TAU + Math.PI * s; return [cx - Math.cos(a) * amp, top + q * len, Math.sin(a)]; };
+    ctx.lineWidth = 1; ctx.strokeStyle = '#6fd6e83a';
+    for (let q = 0; q <= 1; q += 0.04) { const a = pos(0, q), b = pos(1, q); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    strands(ctx, 60, pos, [1, 1], 6);
+    for (const [s, k, c2, x0] of [[0, 'm', CYAN, 82], [1, 'e', AMBER, w - 82]]) {
+      const [x, y] = pos(s, bead[k]);
+      ctx.strokeStyle = c2; ctx.lineWidth = 2; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x0, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#0e1518'; ctx.strokeStyle = c2; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 19, 0, TAU); ctx.fill(); ctx.stroke();
+      if (k === 'm') { fig.style.left = `${x}px`; fig.style.top = `${y}px`; fig.style.width = '44px'; }
+      else for (let i = 0; i <= c.s.e; i++) { ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(x + (i - c.s.e / 2) * 10, y, 3.6, 0, TAU); ctx.fill(); }
+    }
+  });
+  const follow = (x, y) => { const q = clamp((y - geo.top) / geo.len); c.set(held === 'm' ? { m: nearest([0, 1, 2, 3].map(place.m), q) } : { e: nearest([0, 1, 2].map(place.e), q) }); };
+  drag(pad, { start: x => { held = geo && x < geo.cx ? 'm' : 'e'; return !!geo; }, move: follow });
+}
+
+start({
+  id: '68', next: true, others: true, home, choose, stage: { draw: stage }, enter: fade,
+  empty: { title: 'La hélice está vacía', text: 'Empieza un chat y nacerá el primer orbe.' },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>66 Cremallera</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.gauges{height:76px!important}
+.gauges span{bottom:0}
+.gauges .five{left:auto;right:calc(50% + 9px);text-align:right}.gauges .week{right:auto;left:calc(50% + 9px);text-align:left}
+.next .stage>.orb{height:84%;left:27%}
+.stage .who{left:54%}
+.choose{height:min(104vw,400px,calc(var(--vh,100dvh) - 130px))}
+.group-m{position:absolute;left:0;right:0;bottom:48px;display:grid;grid-template-columns:repeat(4,1fr)}
+.group-m .opt{min-height:78px;align-items:end;padding-bottom:4px}
+.group-m .orb{position:absolute;top:0;left:50%;width:56px;margin-left:-28px;opacity:.6}
+.group-m .opt:has(:checked) .orb{opacity:1}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { orb } from './kit/orbs.js';
+import { sketch, clamp, mix, rgba, TAU } from './kit/scene.js';
+import { fitList, drag, fade, nearest, CYAN, AMBER } from './kit/evolve.js';
+
+const MIN = 36;
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed');
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let dots = [];
+  const list = fitList(feed, api, (all, W, H) => {
+    // each side gets two rows of height for every figure, so big figures still leave room for 14 chats
+    const n = all.length, long = n * MIN > H, pitch = long ? 56 : Math.min(H / n, 130), o = clamp(pitch * 2.05, 72, n < 4 ? 190 : 128);
+    const pad = Math.min(o * 0.84, n > 8 ? W * 0.205 : W * 0.4), hid = pad + 3 - o; // how much of the figure the edge hides
+    return { long, height: n * pitch, cells: all.map((a, i) => {
+      const right = i % 2 === 1;
+      return { nl: pitch > 54 ? 2 : 1, x: 0, y: i * pitch, w: W, h: pitch, o, right, ox: right ? W - o - hid : hid, pl: n < 3 && right ? 12 : pad, pr: n < 3 && !right ? 12 : pad };
+    }) };
+  }, (L, all) => { dots = L.long ? [] : L.cells.map((c, i) => [c.ox + c.o / 2, feed.offsetTop + c.y + c.h / 2, api.tint(all[i].id), all[i].phase === 'work']); });
+  // the zigzag itself: a thread of light that goes from figure to figure
+  sketch(world, (ctx, w, hh, t) => {
+    ctx.lineCap = 'round';
+    for (let i = 1; i < dots.length; i++) {
+      const [x1, y1, c1] = dots[i - 1], [x2, y2, c2] = dots[i], g = ctx.createLinearGradient(x1, y1, x2, y2);
+      g.addColorStop(0, rgba(CYAN, 0)); g.addColorStop(0.14, rgba(CYAN, 0.2)); g.addColorStop(0.86, rgba(CYAN, 0.2)); g.addColorStop(1, rgba(CYAN, 0));
+      ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); ctx.stroke();
+    }
+  });
+  return list;
+}
+
+/** Two orbits over the screen; a satellite marks what is spent. */
+function usage(ctx, w, hh, t, v) {
+  const cx = w / 2, base = hh - 3;
+  for (const [rx, ry, k, c] of [[w / 2 - 12, hh - 12, v.five, CYAN], [w / 2 - 25, hh - 23, v.week, AMBER]]) {
+    const end = Math.PI * (1 + clamp(k, 0.01, 1));
+    ctx.lineCap = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = '#ffffff22';
+    ctx.beginPath(); ctx.ellipse(cx, base, rx, ry, 0, Math.PI, TAU); ctx.stroke();
+    ctx.lineWidth = 4; ctx.strokeStyle = c; ctx.beginPath(); ctx.ellipse(cx, base, rx, ry, 0, Math.PI, end); ctx.stroke();
+    const x = cx + Math.cos(end) * rx, y = base + Math.sin(end) * ry, g = ctx.createRadialGradient(x, y, 0, x, y, 13);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.35, c); g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 11 + Math.sin(t * 2.4) * 1.4, 0, TAU); ctx.fill();
+  }
+}
+
+/** The figure's own orbit, travelled as the context fills. */
+function stage(ctx, w, hh, t, { mem, x, y, r }) {
+  const rx = Math.min(r * 1.12, x - 6), ry = Math.min(hh / 2 - 8, r * 1.1), from = Math.PI * 0.75, span = Math.PI * 1.5;
+  ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff24';
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, from, from + span); ctx.stroke();
+  if (mem < 0.005) return;
+  const end = from + span * mem;
+  ctx.lineWidth = 6; ctx.strokeStyle = CYAN; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, from, end); ctx.stroke();
+  const px = x + Math.cos(end) * rx, py = y + Math.sin(end) * ry, g = ctx.createRadialGradient(px, py, 0, px, py, 15);
+  g.addColorStop(0, '#fff'); g.addColorStop(0.35, CYAN); g.addColorStop(1, rgba(CYAN, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 15, 0, TAU); ctx.fill();
+}
+
+/* ---------- a figure per model; pull outwards to add rings ---------- */
+function choose(pad, c) {
+  const cv = h('canvas'), models = c.group('m'), efforts = c.group('e'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  efforts.classList.add('row-e');
+  [...models.children].forEach((o, m) => o.prepend(orb(`model-${c.MODELS[m]}`, 'idle')));
+  const bodies = c.MODELS.map(M => orb(`model-${M}`, 'work', 'thumb'));
+  pad.append(cv, ...bodies, models, efforts);
+  let geo = null, on = [0, 0, 0];
+  sketch(cv, (ctx, w, hh, t) => {
+    const free = hh - 132, cx = w / 2, cy = free / 2, R = Math.min(free / 2 - 4, w / 2 - 6), rings = [0.52, 0.75, 0.97].map(k => k * R);
+    geo = { cx, cy, rings };
+    rings.forEach((r, e) => {
+      on[e] = mix(on[e], e <= c.s.e ? 1 : 0, still.matches ? 1 : 0.15);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff26'; ctx.setLineDash([3, 7]); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = on[e]; ctx.lineWidth = 4; ctx.strokeStyle = CYAN; ctx.beginPath(); ctx.arc(cx, cy, r * (0.9 + on[e] * 0.1), 0, TAU); ctx.stroke();
+      for (let i = 0; i <= e; i++) {
+        const a = t * (0.9 - e * 0.2) * (e % 2 ? -1 : 1) + i / (e + 1) * TAU;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 5, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    });
+    bodies.forEach((b, m) => { b.style.left = `${cx}px`; b.style.top = `${cy}px`; b.style.width = `${R * 1.05}px`; b.style.visibility = m === c.s.m ? 'visible' : 'hidden'; });
+  });
+  drag(pad, {
+    start: (x, y) => geo && Math.hypot(x - geo.cx, y - geo.cy) < geo.rings[2] + 10,
+    move: (x, y) => c.set({ e: nearest(geo.rings, Math.hypot(x - geo.cx, y - geo.cy)) }),
+  });
+}
+
+start({
+  id: '66', next: true, others: true, home, choose, usage: { draw: usage }, stage: { draw: stage }, enter: fade,
+  empty: { title: 'Nadie por aquí todavía', text: 'Empieza un chat y nacerá el primer orbe.' },
+});
+</script>
+</body>
+</html>
