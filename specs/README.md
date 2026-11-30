@@ -2,10 +2,10 @@
 
 ## Catálogo (`index.html`)
 
-Galería pública de 50 propuestas futuristas de agent-orbs (01–30, maquetas copiadas de `agent-orbs/design/orb-future`; 31–50, apps de demostración hechas aquí), con caras de [poly-orb](https://enguicode.github.io/poly-orb/).
+Galería pública de 60 propuestas futuristas de agent-orbs (01–30, maquetas copiadas de `agent-orbs/design/orb-future`; 31–60, apps de demostración hechas aquí), con caras de [poly-orb](https://enguicode.github.io/poly-orb/).
 
 - [x] Las maquetas se adaptan al alto de la pantalla (`base.css` sin alto fijo de 915 px).
-- [x] 50 diseños en 10 tandas de 5: 30 maquetas (01–30) y 20 apps de demostración (31–50).
+- [x] 60 diseños en 12 tandas de 5: 30 maquetas (01–30) y 30 apps de demostración (31–60).
 - [x] En escritorio, cada maqueta se ve con dos pantallas: portada (`#home`) y chat (`#chat`).
 - [x] En el móvil, al tocar una se abre un visor que ocupa toda la pantalla (la maqueta toma el alto del móvil, mínimo 780 px de diseño), sin barra: solo una pestaña en el borde derecho, abajo a mano del pulgar, con ‹ (anterior), el número y › (siguiente); se arrastra arriba o abajo y recuerda dónde la dejaste (dentro del filtro de tanda).
 - [x] Deslizar hacia abajo no recarga la página, ni en la lista (que sigue con su scroll) ni en los diseños.
@@ -89,3 +89,24 @@ Tandas 9 y 10. Usan `kit/` como los 31–40, con `next: true` en `start()`; los 
 - [x] Modelo y esfuerzo se eligen juntos, con un gesto: arrastrar el orbe por doce posiciones; cada cambio se guarda al momento. También se puede tocar una posición o usar el teclado.
 - [x] Sin «·» ni «•» como separadores. Sin WebGL, queda un fondo liso y todo funciona. Con movimiento reducido, los fondos se paran. Solo se dibuja lo visible y baja la resolución del fondo si el móvil va justo.
 - [x] `tests/kit.py` prueba los diez en los tres tamaños de móvil y en PC.
+
+## Diseños 51–60: diez mundos II (`51-*.html` … `60-*.html`)
+
+Tandas 11 y 12. Mismo contrato `next: true` en `kit/` que 41–50, sin tocar los 01–50. Diez mundos nuevos con materiales y atmósferas distintas.
+
+| N.º | Portada | Uso de 5 horas y semanal | Contexto en el chat | Modelo y esfuerzo |
+| --- | --- | --- | --- | --- |
+| 51 Aurora | Cortinas polares sobre crestas de hielo | Dos bandas de aurora en el cielo | Cortina boreal tras el orbe | Meridianos polares y latitudes |
+| 52 Vidriera | Rosetones emplomados retroiluminados | Dos rosetones de vidrio | Rosetón gótico con rayos de sol | Cuatro lancetas apuntadas |
+| 53 Vinilo | Discos de vinilo girando en sus fundas | Dos tocadiscos con aguja | Vinilo girando con brazo lector | Cuatro pistas con aguja |
+| 54 Kintsugi | Cerámica negra con vetas de oro | Dos cuencos con grietas doradas | Vasija agrietada en oro | Doce fragmentos unidos por oro |
+| 55 Plasma | Tarjetas sobre un campo de plasma vivo | Dos bobinas Tesla | Esfera de plasma con rayos | Cuatro electrodos y tres voltajes |
+| 56 Dunas | Cuencas de arena bajo el viento | Dos relojes de arena | Dunas y nivel de arena dorada | Cuatro surcos rastrillados |
+| 57 Cuarzo | Celdas de geoda facetada | Dos racimos de cristales | Corona de puntas de cuarzo | Red cristalina de doce vértices |
+| 58 Placa | Pistas de cobre en circuito impreso | Dos matrices de pines LED | Zócalo con pistas energizadas | Matriz de pines con trazas a 45° |
+| 59 Nebulosa | Tarjetas sobre una nebulosa con estrellas | Dos discos de acreción | Disco gravitacional orbitando | Brazos espirales de galaxia |
+| 60 Sumi | Pinceladas ensō sobre papel nocturno | Dos círculos ensō con sello rojo | Gran pincelada ensō | Cuatro columnas de caligrafía |
+
+- [x] Los diez cumplen los mismos requisitos funcionales, táctiles, de accesibilidad, sin WebGL y sin «·»/«•» que 41–50.
+- [x] Fuentes de Google Fonts con licencia OFL comprobada (carpeta `ofl/` de google/fonts, comprobado el 30-nov-2026).
+- [x] `tests/kit.py` pasa los diez en los tres tamaños de móvil y en PC.

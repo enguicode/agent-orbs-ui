@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#140f0c">
+<title>53 Vinilo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'DM Sans';--title:'Righteous';--bg:#130e0b;--ink:#fdf4e7;--dim:#c7b4a2;--line:#5b4537;--panel:#231914;--accent:#f2a65a;--on-accent:#291303;--me:#7d3f22;--bot:#261b15;--r:14px}
+.home{background:linear-gradient(#1f1611,#130e0b 55%,#19120e)}
+.gauges{height:158px;background:linear-gradient(#241913,#17100c);border-bottom:1px solid #4c392d}
+.gauges span{bottom:5px;text-align:center!important}
+.gauges .five{left:26%;transform:translateX(-50%)}.gauges .week{right:auto;left:74%;transform:translateX(-50%)}
+.gauges b{font-family:var(--title);font-weight:400;font-size:17px}
+.feed{padding:10px 12px 24px}
+.item{min-height:132px;padding:12px 14px 12px 12px;gap:18px;margin-bottom:12px;border-radius:14px;background:linear-gradient(90deg,#1c1410 0%,#281d17 24%,#221813 100%);border:1px solid #4c392e;box-shadow:0 8px 20px #06030299}
+/* vinyl disc behind the orb */
+.item::before{content:"";position:absolute;left:10px;top:50%;width:108px;height:108px;transform:translateY(-50%);border-radius:50%;background:repeating-radial-gradient(#090808 0 2px,#1c1917 2px 3.5px,#0b0a0a 3.5px 5px);border:2px solid #4b3a30;box-shadow:0 4px 14px #000b;animation:spin 14s linear infinite;pointer-events:none}
+.item[data-phase=work]::before{animation-duration:5s}
+.item[data-phase=idle]::before{animation-play-state:paused}
+@keyframes spin{from{transform:translateY(-50%) rotate(0deg)}to{transform:translateY(-50%) rotate(360deg)}}
+.item::after{content:"";position:absolute;left:10px;top:50%;width:108px;height:108px;transform:translateY(-50%);border-radius:50%;background:conic-gradient(from 35deg,transparent 0 18%,rgba(255,214,165,.22) 24%,transparent 31% 68%,rgba(255,214,165,.18) 74%,transparent 82%);pointer-events:none}
+.item>.orb{width:76px;margin:0 15px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--c)}
+.item .name{font-size:18px;font-weight:400;line-height:1.18}
+.stage{background:radial-gradient(circle at 29% 50%,#382418,#140f0c 72%)}
+.next .stage>.orb{height:58%}
+.stage .who .name{font-family:var(--title);font-weight:400;font-size:21px;line-height:1.18}
+.ctx{color:var(--accent)}
+.chosen b{font-weight:400;font-size:34px}
+.hello h2{font-family:var(--title);font-weight:400;font-size:30px}
+.empty{inset:33% 22px auto;background:#1f1611f2;border:1px solid #594335;border-radius:16px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { lanes, clamp, mix, TAU } from './kit/scene.js';
+
+/** Turntable disc + tonearm: arm sweeps from outer groove to inner label as `k` rises. */
+function platter(ctx, cx, cy, R, k, t, labelColor) {
+  ctx.fillStyle = '#090706'; ctx.beginPath(); ctx.arc(cx, cy, R + 3, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#6c5240'; ctx.lineWidth = 2; ctx.stroke();
+  for (let r = R - 2; r > R * 0.36; r -= 3.2) {
+    ctx.strokeStyle = r % 6.4 < 3.2 ? '#231e1b' : '#14110f'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+  }
+  // anisotropic sheen
+  const sheen = ctx.createConicGradient(t * 0.35, cx, cy);
+  sheen.addColorStop(0, 'rgba(255,214,165,0)'); sheen.addColorStop(0.12, 'rgba(255,214,165,.22)');
+  sheen.addColorStop(0.24, 'rgba(255,214,165,0)'); sheen.addColorStop(0.62, 'rgba(255,214,165,.18)'); sheen.addColorStop(0.75, 'rgba(255,214,165,0)');
+  ctx.fillStyle = sheen; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+  // played groove highlight
+  const rPlay = mix(R - 3, R * 0.38, clamp(k));
+  ctx.strokeStyle = 'rgba(242,166,90,.42)'; ctx.lineWidth = Math.max(1, R - 3 - rPlay);
+  ctx.beginPath(); ctx.arc(cx, cy, (R - 3 + rPlay) / 2, 0, TAU); ctx.stroke();
+  // center label
+  ctx.fillStyle = labelColor; ctx.beginPath(); ctx.arc(cx, cy, R * 0.34, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#130e0b'; ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, TAU); ctx.fill();
+  // tonearm pivoting from top-right
+  const px = cx + R * 0.94, py = cy - R * 0.68;
+  const ang = mix(2.05, 2.52, clamp(k));
+  const nx = px + Math.cos(ang) * R * 1.16, ny = py + Math.sin(ang) * R * 1.16;
+  ctx.strokeStyle = '#d9bfa5'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+  ctx.fillStyle = '#f2a65a'; ctx.beginPath(); ctx.arc(px, py, 6.5, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff1d9'; ctx.beginPath(); ctx.arc(nx, ny, 3.5, 0, TAU); ctx.fill();
+}
+
+const Y = [0.76, 0.52, 0.28];
+
+start({
+  id: '53', next: true,
+  empty: { title: 'La aguja está levantada', text: 'Empieza un chat y sonará el primer disco.' },
+  home(el, api) {
+    const feed = h('.feed');
+    el.append(api.usageEl(), feed, api.newButton());
+    return api.list(feed, (it, a) => it.style.setProperty('--c', api.tint(a.id)));
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      platter(ctx, w * 0.25, 56, 46, v.five, t, '#d9763c');
+      platter(ctx, w * 0.73, 56, 46, v.week, t * 0.7 + 1, '#a95e74');
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const R = Math.min(hh * 0.43, r * 1.72);
+      // turntable deck groove behind the orb
+      ctx.fillStyle = '#090706'; ctx.beginPath(); ctx.arc(x, y, R + 5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#755846'; ctx.lineWidth = 2.5; ctx.stroke();
+      for (let rad = R - 2; rad > r * 0.96; rad -= 4) {
+        ctx.strokeStyle = rad % 8 < 4 ? '#27201c' : '#14100e'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.stroke();
+      }
+      // amber sheen spinning smoothly
+      const g = ctx.createConicGradient(t * 0.55, x, y);
+      g.addColorStop(0, 'rgba(255,208,148,0)'); g.addColorStop(0.14, 'rgba(255,208,148,.24)');
+      g.addColorStop(0.28, 'rgba(255,208,148,0)'); g.addColorStop(0.64, 'rgba(242,166,90,.22)'); g.addColorStop(0.78, 'rgba(242,166,90,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+      // context arc on the outer strobe rim
+      const a0 = -TAU / 4, a1 = a0 + TAU * clamp(mem);
+      ctx.strokeStyle = '#f2a65a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(x, y, R + 3, a0, a1); ctx.stroke();
+      // tonearm tracking inwards with context
+      const px = x + R * 1.06, py = Math.max(16, y - R * 0.72);
+      const targetR = mix(R - 6, r * 1.04, clamp(mem));
+      const tx = x + Math.cos(0.45) * targetR, ty = y + Math.sin(0.45) * targetR;
+      ctx.strokeStyle = '#e5cbb1'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.fillStyle = '#f2a65a'; ctx.beginPath(); ctx.arc(px, py, 9, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fff5e4'; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, TAU); ctx.fill();
+    },
+  },
+  picker: {
+    ratio: 1.02, ...lanes(Y, 0.94, m => 0.27 + m * 0.20),
+    draw(ctx, w, hh, t, s) {
+      // hi-fi brushed walnut deck with 4 illuminated pitch tracks and a tracking tonearm
+      ctx.fillStyle = '#18110d'; ctx.beginPath(); ctx.roundRect(w * 0.17, hh * 0.06, w * 0.8, hh * 0.81, 14); ctx.fill();
+      ctx.strokeStyle = '#5c4637'; ctx.lineWidth = 1.5; ctx.stroke();
+      for (let m = 0; m < 4; m++) {
+        const cx = w * (0.27 + m * 0.20), on = m === s.m;
+        // strobe groove track
+        ctx.fillStyle = '#0c0806'; ctx.beginPath(); ctx.roundRect(cx - 10, hh * 0.14, 20, hh * 0.68, 10); ctx.fill();
+        for (let k = 0; k < 14; k++) {
+          const ly = hh * (0.78 - k * 0.044);
+          const lit = on && ly >= s.py - 8;
+          ctx.fillStyle = lit ? '#f2a65a' : '#4a382d';
+          ctx.fillRect(cx - 19, ly, 6, 3); ctx.fillRect(cx + 13, ly, 6, 3);
+        }
+        for (let e = 0; e < 3; e++) {
+          ctx.fillStyle = on && e <= s.e ? '#ffe4bd' : '#856b59';
+          ctx.beginPath(); ctx.arc(cx, hh * Y[e], 5.5, 0, TAU); ctx.fill();
+        }
+      }
+      // pivoting arm from top-right to the active orb
+      const px = w * 0.91, py = hh * 0.12;
+      ctx.strokeStyle = '#e5cbb1'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(s.px, s.py); ctx.stroke();
+      ctx.fillStyle = '#f2a65a'; ctx.beginPath(); ctx.arc(px, py, 10, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#130e0b'; ctx.beginPath(); ctx.arc(s.px, s.py, 35, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#f2a65a'; ctx.lineWidth = 2.5; ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>

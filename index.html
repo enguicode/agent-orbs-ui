@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<title>Agent Orbs UI: 50 propuestas futuristas</title>
+<title>Agent Orbs UI: 60 propuestas futuristas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -220,11 +220,11 @@
     <div class="sb-top">
       <div>
         <div class="mono" style="color:var(--mint)">AGENT ORBS UI</div>
-        <h1>50 propuestas ultra futuristas</h1>
+        <h1>60 propuestas ultra futuristas</h1>
       </div>
-      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Las nuevas, <strong>41–50</strong>, son diez mundos: títulos y respuestas siempre a la vista, todo son chats, el orbe en grande con su contexto, y usos y selectores propios. 31–50 son apps completas: puedes escribir y probar el gesto de cada una. Datos de ejemplo en <strong>shared.js</strong> (01–30) y <strong>kit/data.js</strong> (31–50); caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña ‹ › de la derecha pasa de diseño (arrástrala para subirla o bajarla) y «atrás» vuelve a la lista.</span></p>
+      <p>Cada propuesta: portada a la izquierda y chat a la derecha. Son funcionales: toca un orbe para abrir su chat y «‹» para volver. Las nuevas, <strong>51–60</strong>, amplían los mundos de <strong>41–50</strong>: títulos y respuestas siempre a la vista, todo son chats, el orbe en grande con su contexto, y usos y selectores propios. 31–60 son apps completas: puedes escribir y probar cada una. Datos de ejemplo en <strong>shared.js</strong> (01–30) y <strong>kit/data.js</strong> (31–60); caras de <a href="https://enguicode.github.io/poly-orb/" style="color:var(--mint)">poly-orb</a>. Más maquetas en <a href="https://enguicode.github.io/agent-hub-ui/" style="color:var(--mint)">agent-hub-ui</a>. <span class="desk-only">Usa <strong>← →</strong> para navegar.</span><span class="mob-only">Toca una para verla; la pestaña ‹ › de la derecha pasa de diseño (arrástrala para subirla o bajarla) y «atrás» vuelve a la lista.</span></p>
       <div class="filter-pills" id="filterPills">
-        <button class="f-btn active" data-g="all">TODAS (50)</button>
+        <button class="f-btn active" data-g="all">TODAS (60)</button>
         <button class="f-btn" data-g="t1">TANDA 1</button>
         <button class="f-btn" data-g="t2">TANDA 2</button>
         <button class="f-btn" data-g="t3">TANDA 3</button>
@@ -235,6 +235,8 @@
         <button class="f-btn" data-g="t8">TANDA 8</button>
         <button class="f-btn" data-g="t9">TANDA 9</button>
         <button class="f-btn" data-g="t10">TANDA 10</button>
+        <button class="f-btn" data-g="t11">TANDA 11</button>
+        <button class="f-btn" data-g="t12">TANDA 12</button>
       </div>
     </div>
     <div class="list-scroll" id="listScroll"></div>
@@ -243,7 +245,7 @@
   <main class="stage">
     <div class="stage-bar">
       <div class="st-left">
-        <span class="mono" style="color:var(--mint)" id="counter">1 / 50</span>
+        <span class="mono" style="color:var(--mint)" id="counter">1 / 60</span>
         <span class="st-title" id="activeTitle">01 Sistema solar</span>
       </div>
       <div class="st-controls">
@@ -317,7 +319,17 @@ const CATALOG = [
   { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'47-calibre.html', name:'47 Calibre', tag:'TANDA 10', color:'#c9b6ff', desc:'Engranajes que giran al bajar', kit:true },
   { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'48-garden.html', name:'48 Jardín', tag:'TANDA 10', color:'#c9b6ff', desc:'Una flor para cada orbe', kit:true },
   { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'49-mercury.html', name:'49 Mercurio', tag:'TANDA 10', color:'#c9b6ff', desc:'Metal líquido que se une', kit:true },
-  { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'50-paper.html', name:'50 Papel', tag:'TANDA 10', color:'#c9b6ff', desc:'Colinas de papel recortado', kit:true }
+  { g:'t10', group:'TANDA 10: DIEZ MUNDOS (46–50)', file:'50-paper.html', name:'50 Papel', tag:'TANDA 10', color:'#c9b6ff', desc:'Colinas de papel recortado', kit:true },
+  { g:'t11', group:'TANDA 11: DIEZ MUNDOS II (51–55)', file:'51-aurora.html', name:'51 Aurora', tag:'TANDA 11', color:'#68ffd4', desc:'Cortinas polares sobre crestas de hielo', kit:true },
+  { g:'t11', group:'TANDA 11: DIEZ MUNDOS II (51–55)', file:'52-stained.html', name:'52 Vidriera', tag:'TANDA 11', color:'#68ffd4', desc:'Rosetones emplomados con luz de catedral', kit:true },
+  { g:'t11', group:'TANDA 11: DIEZ MUNDOS II (51–55)', file:'53-vinyl.html', name:'53 Vinilo', tag:'TANDA 11', color:'#68ffd4', desc:'Discos girando con aguja y surcos vivos', kit:true },
+  { g:'t11', group:'TANDA 11: DIEZ MUNDOS II (51–55)', file:'54-kintsugi.html', name:'54 Kintsugi', tag:'TANDA 11', color:'#68ffd4', desc:'Cerámica negra reparada con oro líquido', kit:true },
+  { g:'t11', group:'TANDA 11: DIEZ MUNDOS II (51–55)', file:'55-plasma.html', name:'55 Plasma', tag:'TANDA 11', color:'#68ffd4', desc:'Arcos eléctricos y esfera de plasma viva', kit:true },
+  { g:'t12', group:'TANDA 12: DIEZ MUNDOS II (56–60)', file:'56-sand.html', name:'56 Dunas', tag:'TANDA 12', color:'#f5ba67', desc:'Relojes de arena y dunas bajo el viento', kit:true },
+  { g:'t12', group:'TANDA 12: DIEZ MUNDOS II (56–60)', file:'57-quartz.html', name:'57 Cuarzo', tag:'TANDA 12', color:'#f5ba67', desc:'Geoda de cristales con reflejos facetados', kit:true },
+  { g:'t12', group:'TANDA 12: DIEZ MUNDOS II (56–60)', file:'58-circuit.html', name:'58 Placa', tag:'TANDA 12', color:'#f5ba67', desc:'Pistas de cobre dorado y pulsos de señal', kit:true },
+  { g:'t12', group:'TANDA 12: DIEZ MUNDOS II (56–60)', file:'59-nebula.html', name:'59 Nebulosa', tag:'TANDA 12', color:'#f5ba67', desc:'Discos de acreción en espacio profundo', kit:true },
+  { g:'t12', group:'TANDA 12: DIEZ MUNDOS II (56–60)', file:'60-sumi.html', name:'60 Sumi', tag:'TANDA 12', color:'#f5ba67', desc:'Pinceladas ensō de tinta y sello bermellón', kit:true }
 ];
 
 let activeFile = CATALOG[0].file;

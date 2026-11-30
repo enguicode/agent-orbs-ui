@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1c110c">
+<title>56 Dunas</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Rubik:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Rubik';--title:'Yeseva One';--bg:#19100b;--ink:#fff6e8;--dim:#d7beaa;--line:#6c4b39;--panel:#291a12;--accent:#f5ba67;--on-accent:#291302;--me:#8b4721;--bot:#2e1d14;--r:18px}
+.home{background:linear-gradient(#381d18,#24140e 42%,#19100b)}
+.gauges{height:160px}
+.gauges span{bottom:6px;text-shadow:0 1px 6px #180d07,0 0 12px #180d07}
+.gauges small{color:#f0dbc9}
+.gauges b{font-family:var(--title);font-weight:400;font-size:17px}
+.feed{padding:6px 12px 24px}
+.item{min-height:126px;padding:12px 14px;gap:14px;margin-bottom:12px;border-radius:20px;background:linear-gradient(150deg,#2c1c14e6,#1d120def);border:1px solid #6b4c38;box-shadow:0 8px 20px #09040288,inset 0 1px 0 #ffdba829}
+.item>.orb{width:96px;filter:drop-shadow(0 6px 12px #0b0502aa)}
+.item .name{font-size:19px;font-weight:400;line-height:1.18}
+.stage{background:linear-gradient(160deg,#3d2017,#1e120c 72%)}
+.next .stage>.orb{height:68%}
+.stage .who{text-shadow:0 2px 10px #160c07,0 0 16px #160c07}
+.stage .who .name{font-family:var(--title);font-weight:400;font-size:21px;line-height:1.18}
+.ctx{color:var(--accent)}
+.chosen b{font-weight:400;font-size:34px}
+.hello h2{font-family:var(--title);font-weight:400;font-size:30px}
+.empty{inset:33% 22px auto;background:#24160ff2;border:1px solid #78553f;border-radius:18px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { shader, lanes, clamp, mix, random, TAU } from './kit/scene.js';
+
+const grains = (r => Array.from({ length: 34 }, () => [r(), r(), r()]))(random(56));
+
+/** Slender hourglass: bottom dune fills with `k` as golden sand trickles down. */
+function hourglass(ctx, cx, cy, R, k, t) {
+  const w = R * 0.72, h = R * 0.92;
+  ctx.fillStyle = '#0e0704'; ctx.beginPath(); ctx.roundRect(cx - w - 6, cy - h - 5, (w + 6) * 2, 7, 3);
+  ctx.roundRect(cx - w - 6, cy + h - 2, (w + 6) * 2, 7, 3); ctx.fill();
+  ctx.strokeStyle = '#d99e56'; ctx.lineWidth = 1.6;
+  const bulb = () => {
+    ctx.beginPath();
+    ctx.moveTo(cx - w, cy - h); ctx.bezierCurveTo(cx - w, cy - h * 0.15, cx - 5, cy - 8, cx - 3, cy);
+    ctx.bezierCurveTo(cx - 5, cy + 8, cx - w, cy + h * 0.15, cx - w, cy + h);
+    ctx.lineTo(cx + w, cy + h); ctx.bezierCurveTo(cx + w, cy + h * 0.15, cx + 5, cy + 8, cx + 3, cy);
+    ctx.bezierCurveTo(cx + 5, cy - 8, cx + w, cy - h * 0.15, cx + w, cy - h); ctx.closePath();
+  };
+  bulb(); ctx.fillStyle = 'rgba(20,11,7,.72)'; ctx.fill();
+  ctx.save(); bulb(); ctx.clip();
+  // remaining sand in top chamber
+  const rem = clamp(1 - k);
+  if (rem > 0.02) {
+    const topY = cy - h * rem * 0.92;
+    const g1 = ctx.createLinearGradient(cx, topY, cx, cy);
+    g1.addColorStop(0, '#f7c572'); g1.addColorStop(1, '#b8632a');
+    ctx.fillStyle = g1; ctx.fillRect(cx - w, topY, w * 2, cy - topY);
+  }
+  // accumulated dune in bottom chamber
+  const botH = h * clamp(k) * 0.94;
+  if (botH > 1) {
+    const g2 = ctx.createLinearGradient(cx, cy + h - botH, cx, cy + h);
+    g2.addColorStop(0, '#ffe09e'); g2.addColorStop(0.55, '#e69445'); g2.addColorStop(1, '#8c3f18');
+    ctx.fillStyle = g2; ctx.beginPath();
+    ctx.moveTo(cx - w, cy + h); ctx.quadraticCurveTo(cx, cy + h - botH * 1.45, cx + w, cy + h); ctx.closePath(); ctx.fill();
+  }
+  // falling stream
+  if (rem > 0.02 && k < 0.99) {
+    ctx.strokeStyle = 'rgba(255,228,162,.85)'; ctx.lineWidth = 1.6;
+    ctx.setLineDash([3, 3]); ctx.lineDashOffset = -t * 28;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + h - botH * 0.7); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+  bulb(); ctx.strokeStyle = '#e5b16c'; ctx.lineWidth = 1.8; ctx.stroke();
+}
+
+const Y = [0.76, 0.51, 0.26];
+
+start({
+  id: '56', next: true,
+  empty: { title: 'El desierto está en silencio', text: 'Empieza un chat y dejará la primera huella.' },
+  home(el, api) {
+    const dunes = h('canvas.world'), feed = h('.feed');
+    el.append(dunes, api.usageEl(), feed, api.newButton());
+    shader(dunes, `uniform float S;
+      vec3 scene(vec2 p){
+        vec2 uv=p/R;
+        vec3 c=mix(vec3(.25,.12,.09),vec3(.09,.055,.04),uv.y);
+        // layered wind-carved sand ridges moving with scroll
+        for(int i=0;i<5;i++){
+          float fi=float(i),y0=120.+fi*155.-mod(S*(.15+fi*.07),220.);
+          float crest=y0+sin(p.x*.011+fi*1.7+T*.12)*26.+sin(p.x*.029-fi)*9.;
+          float d=p.y-crest;
+          if(d>0.){
+            float ripples=.5+.5*sin(p.y*.55+p.x*.08+fbm(p*.015)*6.-T*.35);
+            vec3 lit=mix(vec3(.62,.34,.17),vec3(.24,.13,.08),clamp(d/150.,0.,1.));
+            vec3 shadow=vec3(.11,.065,.045);
+            c=mix(shadow,lit,.68+.16*ripples);
+            c+=vec3(1.,.78,.45)*exp(-d/7.)*.28;
+          }
+        }
+        return c;}`, () => ({ S: feed.scrollTop }));
+    return api.list(feed);
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      hourglass(ctx, w * 0.24, 54, 46, v.five, t);
+      hourglass(ctx, w * 0.76, 54, 46, v.week, t + 1.2);
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      // terraced desert ripples around the orb, lit up to `mem`
+      const rings = 8;
+      for (let i = rings - 1; i >= 0; i--) {
+        const rad = r * (0.94 + i * 0.095), lit = clamp(mem * rings - i);
+        ctx.strokeStyle = lit > 0.02 ? `rgba(245,${Math.round(165 + lit * 45)},102,${0.25 + lit * 0.65})` : 'rgba(130,86,60,.26)';
+        ctx.lineWidth = lit > 0.02 ? 2.4 : 1.2;
+        ctx.beginPath();
+        for (let k = 0; k <= 48; k++) {
+          const a = k / 48 * TAU;
+          const q = rad + Math.sin(a * 3 + i + t * 0.6) * 3;
+          ctx[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q * 0.9);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
+      // rising golden sand level along the bottom of the stage
+      const level = mix(hh, hh * 0.12, clamp(mem));
+      const g = ctx.createLinearGradient(0, level, 0, hh);
+      g.addColorStop(0, 'rgba(245,186,103,.32)'); g.addColorStop(1, 'rgba(120,58,24,.45)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, hh);
+      for (let px = 0; px <= w; px += 10) ctx.lineTo(px, level + Math.sin(px * 0.025 + t * 0.8) * 6);
+      ctx.lineTo(w, hh); ctx.closePath(); ctx.fill();
+      // drifting golden grains
+      for (const [a, b, c] of grains) {
+        const gx = ((a * w + t * (16 + c * 24)) % w), gy = b * hh + Math.sin(t + a * 12) * 4;
+        ctx.fillStyle = `rgba(255,222,155,${0.25 + c * 0.45})`; ctx.fillRect(gx, gy, 1.8, 1.8);
+      }
+    },
+  },
+  picker: {
+    ratio: 1.02, ...lanes(Y, 0.94, m => 0.27 + m * 0.20),
+    draw(ctx, w, hh, t, s) {
+      // zen sand bed with raked grooves along 4 model lanes
+      ctx.fillStyle = '#20130c'; ctx.beginPath(); ctx.roundRect(w * 0.17, hh * 0.06, w * 0.81, hh * 0.81, 16); ctx.fill();
+      for (let k = 0; k < 22; k++) {
+        const gy = hh * (0.10 + k * 0.035);
+        ctx.strokeStyle = 'rgba(218,162,102,.15)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let px = w * 0.19; px <= w * 0.96; px += 10) {
+          const d = Math.hypot(px - s.px, gy - s.py), push = Math.exp(-d / 38) * 14;
+          ctx[px === w * 0.19 ? 'moveTo' : 'lineTo'](px, gy + (gy > s.py ? push : -push));
+        }
+        ctx.stroke();
+      }
+      for (let m = 0; m < 4; m++) {
+        const cx = w * (0.27 + m * 0.20), on = m === s.m;
+        ctx.strokeStyle = on ? '#f5ba67' : '#6c4b39'; ctx.lineWidth = on ? 3 : 1.2;
+        ctx.beginPath(); ctx.moveTo(cx, hh * Y[0]); ctx.lineTo(cx, hh * Y[2]); ctx.stroke();
+        for (let e = 0; e < 3; e++) {
+          ctx.fillStyle = on && e <= s.e ? '#ffe5b0' : '#9c7559';
+          ctx.beginPath(); ctx.arc(cx, hh * Y[e], 5.5, 0, TAU); ctx.fill();
+        }
+      }
+      const glow = ctx.createRadialGradient(s.px, s.py, 10, s.px, s.py, 48 + Math.sin(t * 2) * 3);
+      glow.addColorStop(0, 'rgba(255,212,138,.6)'); glow.addColorStop(1, 'rgba(255,180,90,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(s.px, s.py, 48, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#1c110c'; ctx.beginPath(); ctx.arc(s.px, s.py, 33, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#f5ba67'; ctx.lineWidth = 2.4; ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>

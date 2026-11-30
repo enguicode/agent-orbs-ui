@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#070511">
+<title>59 Nebulosa</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Manrope';--title:'Audiowide';--bg:#060410;--ink:#f8f4ff;--dim:#c2b4db;--line:#49366e;--panel:#140e29;--accent:#ff96d5;--on-accent:#29041d;--me:#6a286b;--bot:#181032;--r:18px}
+.home{background:radial-gradient(120% 70% at 30% 15%,#34144a,#060410 72%)}
+.gauges{height:160px}
+.gauges span{bottom:4px;text-align:center!important;text-shadow:0 1px 8px #05030d}
+.gauges .five{left:26%;transform:translateX(-50%)}.gauges .week{right:auto;left:74%;transform:translateX(-50%)}
+.gauges b{font-family:var(--title);font-weight:400;font-size:15px}
+.feed{padding:6px 12px 24px}
+.item{min-height:124px;padding:12px 14px;gap:14px;margin-bottom:12px;border-radius:20px;background:linear-gradient(135deg,#171030d9,#0c081ce8);border:1px solid color-mix(in srgb,var(--c) 40%,#4c3875);box-shadow:0 8px 24px #03010a88}
+.item>.orb{width:96px;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 55%,transparent))}
+.item .name{font-size:16px;font-weight:400;line-height:1.25}
+.stage{background:radial-gradient(circle at 29% 50%,#3e1859,#060410 74%)}
+.next .stage>.orb{height:64%}
+.stage .who .name{font-family:var(--title);font-weight:400;font-size:17px;line-height:1.28}
+.ctx{color:var(--accent)}
+.chosen b{font-weight:400;font-size:28px}
+.hello h2{font-family:var(--title);font-weight:400;font-size:24px}
+.empty{inset:33% 22px auto;background:#120c26f2;border:1px solid #59418a;border-radius:18px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { shader, clamp, mix, random, TAU } from './kit/scene.js';
+
+const dust = (r => Array.from({ length: 65 }, () => [r(), r(), r()]))(random(59));
+
+/** Accretion disk around a dark core: lit spiral arms fill proportionally to `k`. */
+function accretion(ctx, cx, cy, R, k, t, col1, col2) {
+  const g = ctx.createRadialGradient(cx, cy, R * 0.25, cx, cy, R);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.55, col1); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = 0.25 + k * 0.45; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  const n = 28;
+  for (let i = 0; i < n; i++) {
+    const lit = clamp(k * n - i);
+    const a = i / n * TAU - TAU / 4 + t * 0.35;
+    const rad = R * (0.48 + 0.38 * ((i * 7) % 5) / 4);
+    ctx.strokeStyle = lit > 0.02 ? (i % 2 ? col1 : col2) : 'rgba(130,110,180,.22)';
+    ctx.lineWidth = lit > 0.02 ? 2.4 : 1.1;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, a, a + 0.38); ctx.stroke();
+  }
+  ctx.fillStyle = '#04020a'; ctx.beginPath(); ctx.arc(cx, cy, R * 0.36, 0, TAU); ctx.fill();
+  ctx.strokeStyle = col2; ctx.lineWidth = 1.6; ctx.stroke();
+}
+
+const RADII = [0.16, 0.29, 0.42];
+const ARM = (m, e) => -Math.PI * 0.88 + m * (TAU / 4) + e * 0.22;
+const spot = (m, e) => [0.5 + Math.cos(ARM(m, e)) * RADII[e], 0.5 + Math.sin(ARM(m, e)) * RADII[e]];
+
+start({
+  id: '59', next: true,
+  empty: { title: 'El sector está vacío', text: 'Empieza un chat y encenderás la primera estrella.' },
+  home(el, api) {
+    const space = h('canvas.world'), feed = h('.feed');
+    el.append(space, api.usageEl(), feed, api.newButton());
+    shader(space, `uniform float S;
+      vec3 scene(vec2 p){
+        vec2 q=vec2(p.x,p.y+S*.28)*.0055;
+        float n1=fbm(q+vec2(T*.025,-T*.018)),n2=fbm(q*1.8+n1*1.9+vec2(-T*.02,T*.03));
+        vec3 c=vec3(.02,.015,.055);
+        c+=vec3(.65,.18,.52)*smoothstep(.35,.85,n1)*.52;
+        c+=vec3(.16,.68,.82)*smoothstep(.45,.9,n2)*.42;
+        c+=vec3(1.,.72,.38)*pow(smoothstep(.55,.95,n1*n2*1.4),2.)*.45;
+        vec2 g=floor((p+vec2(0.,S*.12))/3.5);float st=hash(g);
+        c+=step(.9962,st)*(.4+.5*sin(T*1.4+st*800.))*vec3(1.,.95,.9);
+        return c;}`, () => ({ S: feed.scrollTop }));
+    return api.list(feed, (it, a) => it.style.setProperty('--c', api.tint(a.id)));
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      accretion(ctx, w * 0.26, 56, 48, v.five, t, '#ff7ec8', '#ffd28a');
+      accretion(ctx, w * 0.74, 56, 48, v.week, -t * 0.8, '#5de6ff', '#c68fff');
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const R = Math.min(hh * 0.46, r * 1.65);
+      // tilted elliptical accretion ring orbiting behind the orb
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-0.24);
+      for (let i = 0; i < dust.length; i++) {
+        const [a0, band, size] = dust[i];
+        const lit = clamp(mem * dust.length - i);
+        const ang = a0 * TAU + t * (0.28 + band * 0.25);
+        const rx = R * (0.82 + band * 0.36), ry = rx * 0.34;
+        const px = Math.cos(ang) * rx, py = Math.sin(ang) * ry;
+        ctx.fillStyle = lit > 0.02 ? (i % 3 === 0 ? '#ffd58a' : i % 2 ? '#ff8ad4' : '#7aeaff') : 'rgba(150,130,200,.24)';
+        ctx.beginPath(); ctx.arc(px, py, lit > 0.02 ? 1.6 + size * 2.2 : 1.1, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+      // gravitational lensing arc
+      ctx.strokeStyle = 'rgba(255,150,213,.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R * 0.85, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = '#ff96d5'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(x, y, R * 0.85, -TAU / 4, -TAU / 4 + TAU * clamp(mem)); ctx.stroke();
+    },
+  },
+  picker: {
+    ratio: 1,
+    pos: (m, e) => spot(m, e),
+    model: m => [[0.14, 0.08], [0.86, 0.08], [0.86, 0.92], [0.14, 0.92]][m],
+    effort: e => [0.5, 0.5 - [0.19, 0.32, 0.45][e]],
+    draw(ctx, w, hh, t, s) {
+      const c = w / 2;
+      for (let m = 0; m < 4; m++) {
+        const on = m === s.m;
+        ctx.strokeStyle = on ? '#ff96d5' : 'rgba(130,105,190,.35)'; ctx.lineWidth = on ? 2.8 : 1.3;
+        ctx.beginPath(); ctx.moveTo(c, c);
+        for (let k = 1; k <= 24; k++) {
+          const f = k / 24, a = -Math.PI * 0.88 + m * (TAU / 4) + f * 0.44, rad = f * w * 0.42;
+          ctx.lineTo(c + Math.cos(a) * rad, c + Math.sin(a) * rad);
+        }
+        ctx.stroke();
+        for (let e = 0; e < 3; e++) {
+          const [px, py] = spot(m, e);
+          ctx.fillStyle = on && e <= s.e ? '#ffe0a8' : '#7b68ad';
+          ctx.beginPath(); ctx.arc(px * w, py * hh, on && e === s.e ? 7 : 5, 0, TAU); ctx.fill();
+        }
+      }
+      // glowing galactic core
+      const core = ctx.createRadialGradient(c, c, 2, c, c, 28 + Math.sin(t * 2) * 3);
+      core.addColorStop(0, '#fff2d6'); core.addColorStop(0.5, 'rgba(255,150,213,.55)'); core.addColorStop(1, 'rgba(255,150,213,0)');
+      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(c, c, 30, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#090617'; ctx.beginPath(); ctx.arc(s.px, s.py, 33, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#ff96d5'; ctx.lineWidth = 2.4; ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#121010">
+<title>54 Kintsugi</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Work Sans';--title:'Cormorant Garamond';--bg:#121010;--ink:#f8f2e8;--dim:#c3b7a6;--line:#55483a;--panel:#1f1c1a;--accent:#f4c96b;--on-accent:#241803;--me:#695023;--bot:#221e1c;--r:12px}
+.home{background:radial-gradient(120% 70% at 30% 10%,#26211e,#121010 72%)}
+.gauges{height:158px;background:#1c1816;border-bottom:1px solid #4d3f2c}
+.gauges span{bottom:4px;text-align:center!important;text-shadow:0 1px 6px #0c0a0a}
+.gauges .five{left:26%;transform:translateX(-50%)}.gauges .week{right:auto;left:74%;transform:translateX(-50%)}
+.gauges b{font-family:var(--title);font-weight:700;font-size:21px}
+.feed{padding:10px 12px 24px}
+.item{min-height:126px;padding:12px 14px;gap:14px;margin-bottom:14px;border-radius:12px;background:linear-gradient(145deg,#211e1de6,#161414ee);border:1px solid #4d3f2c;box-shadow:0 8px 20px #05040499}
+.item::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(115deg,transparent 35%,rgba(244,201,107,.16) 49%,transparent 63%);pointer-events:none}
+.item>.orb{width:96px;position:relative;z-index:1}
+.item .name{font-size:23px;font-weight:700;line-height:1.12}
+.stage{background:radial-gradient(circle at 29% 50%,#312921,#121010 72%)}
+.next .stage>.orb{height:66%}
+.stage .who .name{font-family:var(--title);font-weight:700;font-size:26px;line-height:1.1}
+.next :is(.item,.stage .who) .name{padding-bottom:0;margin-bottom:0}
+.ctx{color:var(--accent)}
+.chosen b{font-weight:700;font-size:38px}
+.hello h2{font-family:var(--title);font-weight:700;font-size:35px}
+.empty{inset:33% 22px auto;background:#1a1716f2;border:1px solid #6b5636;border-radius:14px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, clamp, random, TAU } from './kit/scene.js';
+
+function goldGrad(ctx, x0, y0, x1, y1, t) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  const s = 0.5 + 0.35 * Math.sin(t * 0.9);
+  g.addColorStop(0, '#9e7023'); g.addColorStop(clamp(s - 0.18, 0.05, 0.9), '#f4c96b');
+  g.addColorStop(clamp(s, 0.1, 0.95), '#fff3c4'); g.addColorStop(1, '#b8832c');
+  return g;
+}
+
+/** Ceramic bowl from above with branching gold cracks filling to `k`. */
+function bowl(ctx, cx, cy, R, k, t, seed) {
+  const rnd = random(seed);
+  ctx.fillStyle = '#0c0a0a'; ctx.beginPath(); ctx.arc(cx, cy, R + 3, 0, TAU); ctx.fill();
+  const body = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, 4, cx, cy, R);
+  body.addColorStop(0, '#302b28'); body.addColorStop(0.75, '#191615'); body.addColorStop(1, '#0e0c0c');
+  ctx.fillStyle = body; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#6c5a46'; ctx.lineWidth = 2; ctx.stroke();
+  const branches = 5;
+  for (let b = 0; b < branches; b++) {
+    let a = b / branches * TAU + rnd() * 0.5;
+    const pts = [[cx, cy]];
+    let rad = 0;
+    for (let j = 0; j < 6; j++) { rad += R / 6; a += (rnd() - 0.5) * 0.55; pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); }
+    ctx.strokeStyle = '#090707'; ctx.lineWidth = 3.2; ctx.beginPath();
+    pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.stroke();
+    const reach = clamp(k * branches - b);
+    if (reach > 0.01) {
+      const n = Math.max(2, Math.ceil(pts.length * reach));
+      ctx.strokeStyle = goldGrad(ctx, cx - R, cy - R, cx + R, cy + R, t + b); ctx.lineWidth = 2.6;
+      ctx.beginPath(); pts.slice(0, n).forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = goldGrad(ctx, cx - R, cy, cx + R, cy, t); ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(cx, cy, R, -TAU / 4, -TAU / 4 + TAU * clamp(k)); ctx.stroke();
+}
+
+const Y = [0.30, 0.56, 0.82];
+const X = (m, e) => 0.255 + m * 0.195 + (e === 1 ? 0.035 : 0);
+
+start({
+  id: '54', next: true,
+  empty: { title: 'La cerámica está intacta', text: 'Empieza un chat y aparecerá su primera veta de oro.' },
+  home(el, api) {
+    const vein = h('canvas.world'), feed = h('.feed');
+    el.append(vein, api.usageEl(), feed, api.newButton());
+    // continuous golden kintsugi veins behind the ceramic cards
+    const rnd = random(54);
+    const spine = Array.from({ length: 48 }, (_, i) => [0.18 + Math.sin(i * 0.65) * 0.08 + (rnd() - 0.5) * 0.06, i * 68]);
+    sketch(vein, (ctx, w, hh, t) => {
+      const s = feed.scrollTop;
+      ctx.strokeStyle = goldGrad(ctx, 0, 0, w, hh, t); ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      spine.forEach(([fx, y], i) => { const py = y - s * 0.72; ctx[i ? 'lineTo' : 'moveTo'](fx * w, py); });
+      ctx.stroke();
+      for (let i = 2; i < spine.length; i += 3) {
+        const [fx, y] = spine[i], py = y - s * 0.72;
+        if (py < -80 || py > hh + 80) continue;
+        ctx.strokeStyle = 'rgba(244,201,107,.45)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(fx * w, py); ctx.lineTo(fx * w + 84, py + 32); ctx.lineTo(w * 0.92, py + 18); ctx.stroke();
+      }
+    });
+    return api.list(feed);
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      bowl(ctx, w * 0.26, 54, 42, v.five, t, 14);
+      bowl(ctx, w * 0.74, 54, 42, v.week, t + 1.5, 29);
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const rnd = random(540), R = Math.min(hh * 0.48, r * 1.58), rays = 14;
+      // dark lacquer plate
+      ctx.fillStyle = '#181514'; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#3f352d'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.clip(); // cracks stay on the plate
+      for (let i = 0; i < rays; i++) {
+        let a = i / rays * TAU - TAU / 4, d = r * 0.85;
+        const pts = [[x + Math.cos(a) * d, y + Math.sin(a) * d]];
+        for (let step = 0; step < 5; step++) { d += (R - r * 0.85) / 5 + (rnd() - 0.3) * 10; a += (rnd() - 0.5) * 0.25; pts.push([x + Math.cos(a) * d, y + Math.sin(a) * d]); }
+        ctx.strokeStyle = '#090707'; ctx.lineWidth = 4; ctx.beginPath(); pts.forEach((p, idx) => ctx[idx ? 'lineTo' : 'moveTo'](...p)); ctx.stroke();
+        const lit = clamp(mem * rays - i);
+        if (lit > 0.02) {
+          ctx.strokeStyle = goldGrad(ctx, x - R, y - R, x + R, y + R, t + i * 0.3); ctx.lineWidth = 2.6;
+          ctx.shadowColor = 'rgba(244,201,107,.55)'; ctx.shadowBlur = 10;
+          ctx.beginPath(); pts.forEach((p, idx) => ctx[idx ? 'lineTo' : 'moveTo'](...p)); ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+      }
+      ctx.restore();
+      // gold rim ring for exact context readout
+      ctx.strokeStyle = goldGrad(ctx, x - R, y, x + R, y, t); ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(x, y, R, -TAU / 4, -TAU / 4 + TAU * clamp(mem)); ctx.stroke();
+      ctx.fillStyle = '#141110'; ctx.beginPath(); ctx.arc(x, y, r * 0.92, 0, TAU); ctx.fill();
+    },
+  },
+  picker: {
+    ratio: 1.05,
+    pos: (m, e) => [X(m, e), Y[e]],
+    model: m => [X(m, 0), 0.10],
+    effort: e => [0.09, Y[e]],
+    draw(ctx, w, hh, t, s) {
+      // ceramic shards linked by golden veins
+      const gold = goldGrad(ctx, 0, 0, w, hh, t);
+      for (let m = 0; m < 4; m++) {
+        ctx.strokeStyle = m === s.m ? gold : '#4e4135'; ctx.lineWidth = m === s.m ? 3.2 : 1.4;
+        ctx.beginPath();
+        for (let e = 0; e < 3; e++) { const x = X(m, e) * w, y = Y[e] * hh; ctx[e ? 'lineTo' : 'moveTo'](x, y); }
+        ctx.stroke();
+      }
+      for (let e = 0; e < 3; e++) {
+        ctx.strokeStyle = e === s.e ? gold : '#3c322a'; ctx.lineWidth = e === s.e ? 2.4 : 1.1;
+        ctx.beginPath();
+        for (let m = 0; m < 4; m++) { const x = X(m, e) * w, y = Y[e] * hh; ctx[m ? 'lineTo' : 'moveTo'](x, y); }
+        ctx.stroke();
+      }
+      for (let m = 0; m < 4; m++) for (let e = 0; e < 3; e++) {
+        const x = X(m, e) * w, y = Y[e] * hh, on = m === s.m && e === s.e;
+        const r = on ? 30 : 22;
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.3 + (m + e) * 0.2, rad = r * (0.85 + 0.18 * ((k + m) % 2)); ctx[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rad, y + Math.sin(a) * rad); }
+        ctx.closePath();
+        ctx.fillStyle = on ? '#2c241c' : '#1b1817'; ctx.fill();
+        ctx.strokeStyle = on ? '#fff0ba' : (m === s.m ? '#d8a94f' : '#574a3e'); ctx.lineWidth = on ? 2.8 : 1.3; ctx.stroke();
+      }
+      ctx.fillStyle = '#151211'; ctx.beginPath(); ctx.arc(s.px, s.py, 33, 0, TAU); ctx.fill();
+      ctx.strokeStyle = gold; ctx.lineWidth = 2.6; ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>

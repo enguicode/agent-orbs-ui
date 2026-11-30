@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#070515">
+<title>55 Plasma</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Space Grotesk';--title:'Orbitron';--bg:#070515;--ink:#f4f2ff;--dim:#aea7d6;--line:#43357a;--panel:#140f2e;--accent:#6be7ff;--on-accent:#021d26;--me:#4b238a;--bot:#171236;--r:14px}
+.home{background:radial-gradient(120% 70% at 20% 10%,#251357,#070515 72%)}
+.gauges{height:158px;background:linear-gradient(#070515b3 55%,#070515e6 68%)}
+.gauges small{color:#d6d0f2}
+.gauges span{bottom:6px;text-shadow:0 1px 8px #050312}
+.gauges b{font-family:var(--title);font-weight:700;font-size:15px}
+.feed{padding:6px 12px 24px}
+.item{min-height:124px;padding:12px 14px 12px 16px;gap:14px;margin-bottom:12px;border-radius:16px;background:linear-gradient(135deg,#130d2ee6,#0c0820f0);border:1px solid color-mix(in srgb,var(--c) 48%,#48358a);box-shadow:0 0 20px color-mix(in srgb,var(--c) 18%,transparent)}
+.item>.orb{width:96px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 60%,transparent))}
+.item .name{font-size:16px;font-weight:700;line-height:1.25}
+.stage{background:radial-gradient(circle at 29% 50%,#31186d,#070515 74%)}
+.next .stage>.orb{height:68%}
+.stage .who .name{font-family:var(--title);font-weight:700;font-size:17px;line-height:1.28}
+.ctx{color:var(--accent)}
+.chosen b{font-weight:700;font-size:27px}
+.hello h2{font-family:var(--title);font-weight:700;font-size:23px}
+.empty{inset:33% 22px auto;background:#110c2af2;border:1px solid #5944a6;border-radius:16px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { shader, clamp, mix, random, TAU } from './kit/scene.js';
+
+/** Jagged electric arc between two points. */
+function bolt(ctx, x0, y0, x1, y1, color, seed, t, amp = 9, lw = 2) {
+  const seg = 9, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.shadowColor = color; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.moveTo(x0, y0);
+  for (let i = 1; i < seg; i++) {
+    const f = i / seg, env = Math.sin(f * Math.PI);
+    const j = Math.sin(t * 22 + seed * 13 + i * 5.7) * amp * env + Math.cos(t * 15 - seed * 7 + i * 3.1) * amp * 0.45 * env;
+    ctx.lineTo(x0 + dx * f + nx * j, y0 + dy * f + ny * j);
+  }
+  ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.shadowBlur = 0; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = lw * 0.42; ctx.stroke();
+  ctx.restore();
+}
+
+const RADII = [0.16, 0.29, 0.42];
+const ANGLES = [-Math.PI * 0.75, -Math.PI * 0.25, Math.PI * 0.25, Math.PI * 0.75];
+const spot = (m, e) => [0.5 + Math.cos(ANGLES[m]) * RADII[e], 0.5 + Math.sin(ANGLES[m]) * RADII[e]];
+
+start({
+  id: '55', next: true,
+  empty: { title: 'La cámara está descargada', text: 'Empieza un chat y saltará el primer arco eléctrico.' },
+  home(el, api) {
+    const field = h('canvas.world'), feed = h('.feed');
+    el.append(field, api.usageEl(), feed, api.newButton());
+    shader(field, `uniform float S;
+      vec3 scene(vec2 p){
+        vec2 q=vec2(p.x,p.y+S*.35)*.008;
+        float a=fbm(q+vec2(T*.09,-T*.06)),b=fbm(q*1.6+a*2.2-vec2(T*.07,T*.11));
+        float fil=pow(1.-abs(b*2.-1.),4.);
+        vec3 c=mix(vec3(.025,.018,.085),vec3(.13,.05,.32),a);
+        c+=vec3(.65,.28,1.)*fil*.65+vec3(.25,.85,1.)*pow(fil,2.5)*.7;
+        return c;}`, () => ({ S: feed.scrollTop }));
+    return api.list(feed, (it, a) => it.style.setProperty('--c', api.tint(a.id)));
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      // two Tesla discharge tubes: arc climbs from bottom to height proportional to usage
+      const coil = (cx, k, col, seed) => {
+        const top = 16, bot = 98, h = bot - top, reach = bot - h * clamp(k);
+        ctx.fillStyle = '#0c0820'; ctx.beginPath(); ctx.roundRect(cx - 42, top - 4, 84, h + 10, 14); ctx.fill();
+        ctx.strokeStyle = 'rgba(130,115,210,.45)'; ctx.lineWidth = 1.4; ctx.stroke();
+        // side electrodes
+        ctx.fillStyle = '#4e4185'; ctx.fillRect(cx - 32, top + 2, 4, h - 4); ctx.fillRect(cx + 28, top + 2, 4, h - 4);
+        // filled glow plasma column
+        const g = ctx.createLinearGradient(cx, bot, cx, reach);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,.1)');
+        ctx.globalAlpha = 0.25; ctx.fillStyle = g; ctx.fillRect(cx - 26, reach, 52, bot - reach); ctx.globalAlpha = 1;
+        // dancing arcs across the electrodes up to `reach`
+        const arcs = Math.max(1, Math.round(k * 5));
+        for (let i = 0; i < arcs; i++) {
+          const y = mix(bot - 6, reach + 4, i / Math.max(1, arcs - 1));
+          bolt(ctx, cx - 28, y, cx + 28, y, col, seed + i, t, 7, 1.8);
+        }
+      };
+      coil(w * 0.25, v.five, '#6be7ff', 1);
+      coil(w * 0.75, v.week, '#d67bff', 9);
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const R = Math.min(hh * 0.47, r * 1.56);
+      // glass plasma globe
+      const bg = ctx.createRadialGradient(x, y, r * 0.2, x, y, R);
+      bg.addColorStop(0, 'rgba(140,80,255,.35)'); bg.addColorStop(0.75, 'rgba(15,10,42,.88)'); bg.addColorStop(1, 'rgba(107,231,255,.28)');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(138,216,255,.45)'; ctx.lineWidth = 2; ctx.stroke();
+      // perimeter arc gauge
+      ctx.strokeStyle = '#6be7ff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(x, y, R, -TAU / 4, -TAU / 4 + TAU * clamp(mem)); ctx.stroke();
+      // live plasma filaments radiating from orb edge to glass wall
+      const count = Math.round(mem * 16);
+      for (let i = 0; i < count; i++) {
+        const a = -TAU / 4 + (i / 16) * TAU + Math.sin(t * 1.8 + i) * 0.08;
+        const x0 = x + Math.cos(a) * r * 0.82, y0 = y + Math.sin(a) * r * 0.82;
+        const x1 = x + Math.cos(a) * R, y1 = y + Math.sin(a) * R;
+        bolt(ctx, x0, y0, x1, y1, i % 2 ? '#6be7ff' : '#d67bff', i + 3, t, 6, 1.6);
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x1, y1, 2.6, 0, TAU); ctx.fill();
+      }
+    },
+  },
+  picker: {
+    ratio: 1,
+    pos: (m, e) => spot(m, e),
+    model: m => [[0.14, 0.08], [0.86, 0.08], [0.86, 0.92], [0.14, 0.92]][m],
+    effort: e => [0.5, 0.5 - [0.19, 0.31, 0.44][e]],
+    draw(ctx, w, hh, t, s) {
+      const c = w / 2;
+      RADII.forEach((rad, e) => {
+        ctx.strokeStyle = e <= s.e ? '#6be7ff' : '#3a2c6b'; ctx.lineWidth = e === s.e ? 2.2 : 1.1;
+        ctx.beginPath(); ctx.arc(c, c, rad * w, 0, TAU); ctx.stroke();
+      });
+      for (let m = 0; m < 4; m++) {
+        const [ex, ey] = spot(m, 2);
+        ctx.strokeStyle = m === s.m ? 'rgba(107,231,255,.55)' : 'rgba(110,92,175,.3)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(c, c); ctx.lineTo(ex * w, ey * hh); ctx.stroke();
+        for (let e = 0; e < 3; e++) {
+          const [px, py] = spot(m, e);
+          ctx.fillStyle = m === s.m && e <= s.e ? '#aef4ff' : '#6f5eb0';
+          ctx.beginPath(); ctx.arc(px * w, py * hh, 5, 0, TAU); ctx.fill();
+        }
+      }
+      // live discharge from core to the selected orb position
+      bolt(ctx, c, c, s.px, s.py, '#6be7ff', 2, t, 8 + s.e * 4, 2.4);
+      bolt(ctx, c, c, s.px, s.py, '#d67bff', 7, t + 1, 6 + s.e * 3, 1.5);
+      ctx.fillStyle = '#0c0820'; ctx.strokeStyle = '#d67bff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(c, c, 14, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0b0720'; ctx.beginPath(); ctx.arc(s.px, s.py, 34, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#6be7ff'; ctx.lineWidth = 2.4; ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>

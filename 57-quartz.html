@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0d0b1c">
+<title>57 Cuarzo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Inter';--title:'Chakra Petch';--bg:#0c0a1a;--ink:#f8f5ff;--dim:#bcb4db;--line:#493e7a;--panel:#181433;--accent:#9bf2ff;--on-accent:#041e26;--me:#4e2c8a;--bot:#1b163a;--r:10px}
+.home{background:radial-gradient(120% 60% at 80% 0,#2d1c5e,#0c0a1a 72%)}
+.gauges{height:158px;border-bottom:1px solid #3c3168}
+.gauges span{bottom:5px;text-shadow:0 1px 6px #090714}
+.gauges b{font-family:var(--title);font-weight:700;font-size:17px}
+.feed{padding:10px 12px 24px}
+.item{min-height:126px;padding:12px 14px;gap:14px;margin-bottom:12px;background:linear-gradient(135deg,#1d173de8,#110d24f2);border:1px solid color-mix(in srgb,var(--c) 45%,#4b3e82);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:inset 0 1px 0 #d9f9ff29}
+.item::before{content:"";position:absolute;inset:0;background:linear-gradient(118deg,transparent 24%,color-mix(in srgb,var(--c) 24%,transparent) 42%,rgba(155,242,255,.16) 50%,transparent 60%);background-size:240% 100%;background-position:calc(var(--s,0)*.25% + var(--i)*19%) 0;pointer-events:none}
+.item>.orb{width:96px;position:relative;z-index:1}
+.item .name{font-size:18px;font-weight:700;line-height:1.18}
+.stage{background:radial-gradient(circle at 29% 50%,#322066,#0c0a1a 74%)}
+.next .stage>.orb{height:64%}
+.stage .who .name{font-family:var(--title);font-weight:700;font-size:21px;line-height:1.18}
+.ctx{color:var(--accent)}
+.chosen b{font-weight:700;font-size:34px}
+.hello h2{font-family:var(--title);font-weight:700;font-size:29px}
+.empty{inset:33% 22px auto;background:#161230f2;border:1px solid #594b96;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { clamp, mix, TAU } from './kit/scene.js';
+
+/** Single pointed quartz crystal prism with lit facet highlight. */
+function crystal(ctx, x, y, w, h, ang, lit, col1, col2) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  const tip = h * 0.28;
+  // left facet
+  ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(-w / 2, -h + tip); ctx.lineTo(-w / 2, 0); ctx.lineTo(0, 0); ctx.closePath();
+  ctx.fillStyle = lit > 0.02 ? col1 : '#201a3d'; ctx.globalAlpha = lit > 0.02 ? 0.35 + lit * 0.65 : 0.9; ctx.fill();
+  // right facet (brighter refraction)
+  ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(w / 2, -h + tip); ctx.lineTo(w / 2, 0); ctx.lineTo(0, 0); ctx.closePath();
+  ctx.fillStyle = lit > 0.02 ? col2 : '#2d2454'; ctx.globalAlpha = lit > 0.02 ? 0.4 + lit * 0.6 : 0.9; ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = lit > 0.02 ? '#e9fbff' : '#4f4185'; ctx.lineWidth = lit > 0.02 ? 1.3 : 0.9;
+  ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(-w / 2, -h + tip); ctx.lineTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.lineTo(w / 2, -h + tip); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(0, 0); ctx.stroke();
+  ctx.restore();
+}
+
+/** Cluster of 7 quartz crystals growing from a mineral base. */
+function cluster(ctx, cx, baseY, k, t, col1, col2) {
+  const specs = [[-36, 44, -0.45], [-24, 62, -0.26], [-12, 74, -0.11], [0, 86, 0], [12, 72, 0.12], [24, 60, 0.28], [36, 42, 0.46]];
+  specs.forEach(([dx, h, ang], i) => {
+    const lit = clamp(k * specs.length - i);
+    const pulse = lit > 0 ? 1 + 0.03 * Math.sin(t * 2 + i) : 1;
+    crystal(ctx, cx + dx, baseY, 15, h * mix(0.45, 1, lit) * pulse, ang, lit, col1, col2);
+  });
+}
+
+const ROWS = [0.78, 0.52, 0.26];
+const X = (m, e) => 0.25 + m * 0.195 + (e === 1 ? 0.045 : 0);
+
+start({
+  id: '57', next: true,
+  empty: { title: 'La geoda está cerrada', text: 'Empieza un chat y cristalizará la primera punta.' },
+  home(el, api) {
+    const feed = h('.feed');
+    el.append(api.usageEl(), feed, api.newButton());
+    const move = () => feed.style.setProperty('--s', feed.scrollTop.toFixed(1));
+    feed.addEventListener('scroll', move, { passive: true });
+    return api.list(feed, (it, a, i) => { it.style.setProperty('--c', api.tint(a.id)); it.style.setProperty('--i', i); });
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      cluster(ctx, w * 0.24, 102, v.five, t, '#65d8f0', '#b7f7ff');
+      cluster(ctx, w * 0.76, 102, v.week, t + 2, '#a774ff', '#f0a6ff');
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const n = 16;
+      // 16 quartz points radiating from behind the orb; each crystal lights up with context
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU - TAU / 4, lit = clamp(mem * n - i);
+        const len = r * mix(0.28, 0.62, lit) + Math.sin(t * 1.8 + i) * 1.5;
+        const bx = x + Math.cos(a) * r * 0.85, by = y + Math.sin(a) * r * 0.85;
+        crystal(ctx, bx, by, 14, len, a + TAU / 4, lit, i % 2 ? '#78e3ff' : '#a774ff', i % 2 ? '#d6fbff' : '#f2b8ff');
+      }
+      ctx.fillStyle = '#0c0a1a'; ctx.beginPath(); ctx.arc(x, y, r * 0.88, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#9bf2ff'; ctx.lineWidth = 1.6; ctx.stroke();
+    },
+  },
+  picker: {
+    ratio: 1.02,
+    pos: (m, e) => [X(m, e), ROWS[e]],
+    model: m => [X(m, 0), 0.94],
+    effort: e => [0.09, ROWS[e]],
+    draw(ctx, w, hh, t, s) {
+      // crystalline lattice connecting the 12 vertices
+      ctx.strokeStyle = 'rgba(130,115,215,.35)'; ctx.lineWidth = 1.2;
+      for (let m = 0; m < 4; m++) for (let e = 0; e < 3; e++) {
+        const x1 = X(m, e) * w, y1 = ROWS[e] * hh;
+        if (m < 3) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(X(m + 1, e) * w, y1); ctx.stroke(); }
+        if (e < 2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(X(m, e + 1) * w, ROWS[e + 1] * hh); ctx.stroke(); }
+      }
+      // refracted light prism along the active model column
+      const baseX = X(s.m, 0) * w, baseY = ROWS[0] * hh + 24;
+      const beam = ctx.createLinearGradient(baseX, baseY, s.px, s.py);
+      beam.addColorStop(0, 'rgba(167,116,255,.35)'); beam.addColorStop(0.6, 'rgba(155,242,255,.55)'); beam.addColorStop(1, 'rgba(255,255,255,.2)');
+      ctx.fillStyle = beam; ctx.beginPath();
+      ctx.moveTo(baseX - 24, baseY); ctx.lineTo(baseX + 24, baseY); ctx.lineTo(s.px + 34, s.py); ctx.lineTo(s.px - 34, s.py); ctx.closePath(); ctx.fill();
+      for (let m = 0; m < 4; m++) for (let e = 0; e < 3; e++) {
+        const x = X(m, e) * w, y = ROWS[e] * hh, on = m === s.m && e <= s.e;
+        const rad = on ? 14 : 9;
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) { const a = k * TAU / 4; ctx[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rad, y + Math.sin(a) * rad * 1.25); }
+        ctx.closePath();
+        ctx.fillStyle = on ? '#9bf2ff' : '#2a2252'; ctx.fill();
+        ctx.strokeStyle = on ? '#ffffff' : '#6556a3'; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+      ctx.fillStyle = '#0e0b22'; ctx.beginPath(); ctx.arc(s.px, s.py, 33, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#9bf2ff'; ctx.lineWidth = 2.4; ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>

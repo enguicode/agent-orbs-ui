@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Touch tests for designs 31-50, with real touch events (CDP) in headless Chromium.
+"""Touch tests for designs 31-60, with real touch events (CDP) in headless Chromium.
 
 Usage: python3 -m http.server 8391 --bind 127.0.0.1   (from the repo root, in another shell)
        python3 tests/kit.py [31 32 ...]
@@ -691,7 +691,7 @@ async def holds(r, w, h):
 
 async def main():
     only = sys.argv[1:]
-    files = sorted(os.path.basename(f) for f in glob.glob(f'{ROOT}/[345][0-9]-*.html'))
+    files = sorted(os.path.basename(f) for f in glob.glob(f'{ROOT}/[3-6][0-9]-*.html'))
     files = [f for f in files if f[:2] >= '31' and (not only or f[:2] in only)]
     total = 0
     async with async_playwright() as pw:

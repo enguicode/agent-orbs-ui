@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#101318">
+<title>60 Sumi</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Noto Sans';--title:'Shippori Mincho';--bg:#101318;--ink:#f5f2ea;--dim:#b5bcc4;--line:#3d4652;--panel:#1a1f27;--accent:#ef5b4c;--on-accent:#fff7f5;--me:#6b2622;--bot:#1d222b;--r:14px}
+.home{background:radial-gradient(120% 60% at 50% 0,#1c222d,#101318 72%)}
+.gauges{height:160px;border-bottom:1px solid #303844}
+.gauges span{bottom:4px;text-align:center!important;text-shadow:0 1px 6px #0c0f14}
+.gauges .five{left:26%;transform:translateX(-50%)}.gauges .week{right:auto;left:74%;transform:translateX(-50%)}
+.gauges b{font-family:var(--title);font-weight:700;font-size:17px}
+.feed{padding:10px 12px 24px}
+.item{min-height:126px;padding:12px 14px;gap:26px;margin-bottom:14px;border-radius:12px;background:#171c24e6;border:1px solid #343d4a;box-shadow:0 6px 18px #05070a88}
+.item::before{content:"";position:absolute;left:9px;top:50%;width:106px;height:106px;transform:translateY(-50%) rotate(var(--rot,0deg));border-radius:50%;border:5px solid rgba(242,238,228,.22);border-top-color:rgba(242,238,228,.75);border-right-color:rgba(242,238,228,.48);border-bottom-color:transparent;pointer-events:none}
+.item[data-phase=wait],.item[data-phase=block]{border-left-color:#ef5b4c;box-shadow:inset 3px 0 0 #ef5b4c,0 6px 18px #05070a88}
+.item[data-phase=wait]::before,.item[data-phase=block]::before{border-top-color:#ef5b4c}
+.item>.orb{width:96px;position:relative;z-index:1}
+.item .name{font-size:19px;font-weight:700;line-height:1.2}
+.stage{background:radial-gradient(circle at 29% 50%,#242b36,#101318 74%)}
+.next .stage>.orb{height:64%}
+.stage .who .name{font-family:var(--title);font-weight:700;font-size:21px;line-height:1.2}
+.ctx{color:#f5988e}
+.chosen b{font-weight:700;font-size:32px}
+.hello h2{font-family:var(--title);font-weight:700;font-size:29px}
+.empty{inset:33% 22px auto;background:#171c24f2;border:1px solid #485363;border-radius:14px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, lanes, clamp, mix, TAU } from './kit/scene.js';
+
+/** Sumi-e brush circle (ensō) with bristled stroke thickness driven by `k`. */
+function enso(ctx, cx, cy, R, k, t, seal) {
+  // faint dry-brush guide ring
+  ctx.strokeStyle = 'rgba(180,192,208,.18)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  const steps = 64, end = Math.round(steps * clamp(k));
+  const a0 = -TAU / 4;
+  for (let b = -2; end && b <= 2; b++) {
+    ctx.strokeStyle = b === 0 ? 'rgba(242,238,228,.92)' : 'rgba(210,218,228,.34)';
+    ctx.beginPath();
+    for (let i = 0; i <= end; i++) {
+      const f = i / steps, a = a0 + f * TAU * 0.96;
+      const wobble = Math.sin(f * 13 + b * 2.1 + t * 0.25) * 1.4;
+      const rad = R + b * 2.2 + wobble;
+      const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+      ctx[i ? 'lineTo' : 'moveTo'](px, py);
+    }
+    ctx.lineWidth = b === 0 ? 7.5 : 2.1; ctx.lineCap = 'round'; ctx.stroke();
+  }
+  if (seal) {
+    // vermilion hanko stamp tucked on the lower rim
+    ctx.fillStyle = '#ef5b4c'; ctx.beginPath(); ctx.roundRect(cx + R * 0.52, cy + R * 0.42, 14, 14, 2); ctx.fill();
+    ctx.strokeStyle = '#101318'; ctx.lineWidth = 1.4; ctx.strokeRect(cx + R * 0.52 + 3, cy + R * 0.42 + 3, 8, 8);
+  }
+}
+
+const Y = [0.76, 0.51, 0.26];
+
+start({
+  id: '60', next: true,
+  empty: { title: 'El papel está en blanco', text: 'Empieza un chat y trazará su primer círculo.' },
+  home(el, api) {
+    const wash = h('canvas.world'), feed = h('.feed');
+    el.append(wash, api.usageEl(), feed, api.newButton());
+    sketch(wash, (ctx, w, hh, t) => {
+      const top = feed.offsetTop, s = feed.scrollTop;
+      // soft sumi ink wash clouds floating behind the feed
+      for (let i = 0; i < 4; i++) {
+        const y = ((i * 230 - s * 0.25) % (hh + 260) + hh + 260) % (hh + 260) - 130;
+        const x = w * (0.2 + (i % 2) * 0.6) + Math.sin(t * 0.2 + i) * 16;
+        const g = ctx.createRadialGradient(x, y, 8, x, y, 140);
+        g.addColorStop(0, 'rgba(210,220,232,.07)'); g.addColorStop(1, 'rgba(16,19,24,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 140, 0, TAU); ctx.fill();
+      }
+      // subtle vermilion margin rule
+      ctx.strokeStyle = 'rgba(239,91,76,.22)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(w - 14, top); ctx.lineTo(w - 14, hh); ctx.stroke();
+    });
+    return api.list(feed, (it, a, i) => it.style.setProperty('--rot', `${(i * 47) % 360}deg`));
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      enso(ctx, w * 0.26, 56, 42, v.five, t, true);
+      enso(ctx, w * 0.74, 56, 42, v.week, t + 2, true);
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const R = Math.min(hh * 0.44, r * 1.42);
+      // ink wash bloom behind the orb
+      const wash = ctx.createRadialGradient(x, y, r * 0.4, x, y, R * 1.35);
+      wash.addColorStop(0, 'rgba(235,232,224,.16)'); wash.addColorStop(0.7, 'rgba(150,165,180,.06)'); wash.addColorStop(1, 'rgba(16,19,24,0)');
+      ctx.fillStyle = wash; ctx.beginPath(); ctx.arc(x, y, R * 1.35, 0, TAU); ctx.fill();
+      enso(ctx, x, y, R, mem, t, true);
+    },
+  },
+  picker: {
+    ratio: 1.02, ...lanes(Y, 0.94, m => 0.27 + m * 0.20),
+    draw(ctx, w, hh, t, s) {
+      // dark washi calligraphy sheet with 4 vertical brush columns
+      ctx.fillStyle = '#151a22'; ctx.beginPath(); ctx.roundRect(w * 0.17, hh * 0.06, w * 0.81, hh * 0.81, 14); ctx.fill();
+      ctx.strokeStyle = '#384252'; ctx.lineWidth = 1.4; ctx.stroke();
+      for (let m = 0; m < 4; m++) {
+        const cx = w * (0.27 + m * 0.20), on = m === s.m;
+        const thick = on ? 6 + s.e * 5 : 4;
+        // ink wash vertical brushstroke from bottom to active effort height
+        ctx.strokeStyle = on ? 'rgba(245,242,234,.85)' : 'rgba(150,164,182,.26)';
+        ctx.lineWidth = thick; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx, hh * Y[0]); ctx.lineTo(cx, on ? s.py : hh * Y[2]); ctx.stroke();
+        for (let e = 0; e < 3; e++) {
+          ctx.fillStyle = on && e <= s.e ? '#ef5b4c' : '#6c7785';
+          ctx.beginPath(); ctx.arc(cx, hh * Y[e], 5 + e * 1.2, 0, TAU); ctx.fill();
+        }
+      }
+      // spreading sumi ink halo around the selected orb
+      const ink = ctx.createRadialGradient(s.px, s.py, 16, s.px, s.py, 46 + Math.sin(t * 2) * 3);
+      ink.addColorStop(0, 'rgba(239,91,76,.45)'); ink.addColorStop(1, 'rgba(239,91,76,0)');
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(s.px, s.py, 46, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#12161d'; ctx.beginPath(); ctx.arc(s.px, s.py, 33, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#ef5b4c'; ctx.lineWidth = 2.4; ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>

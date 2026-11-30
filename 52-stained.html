@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0f0b14">
+<title>52 Vidriera</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Source Sans 3';--title:'Cinzel';--bg:#0d0912;--ink:#fdf6ec;--dim:#c7b8cf;--line:#513f61;--panel:#1c1426;--accent:#f6c25b;--on-accent:#291600;--me:#6a2548;--bot:#20172c;--r:14px}
+body{font-size:17px}
+.home{background:radial-gradient(120% 55% at 50% 0,#2c1a42,#0d0912 72%)}
+.gauges{height:160px;background:#100b17;border-bottom:3px solid #2b2236}
+.gauges span{bottom:4px;text-align:center!important;text-shadow:0 1px 6px #09050e}
+.gauges .five{left:26%;transform:translateX(-50%)}.gauges .week{right:auto;left:74%;transform:translateX(-50%)}
+.gauges b{font-family:var(--title);font-weight:700;font-size:16px}
+.feed{padding:10px 12px 24px}
+.item{min-height:132px;padding:12px 14px 12px 12px;gap:16px;margin-bottom:12px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#171022),#130d1ce8 58%,#1e142ae8);border:3px solid #261e30;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,#7c6294),0 8px 20px #05020a99}
+.item::before{content:"";position:absolute;left:10px;top:50%;width:104px;height:104px;transform:translateY(-50%);border-radius:50%;background:conic-gradient(from var(--a,0deg),color-mix(in srgb,var(--c) 82%,#ffd27d),#1b1226 12%,color-mix(in srgb,var(--c) 55%,#638fff) 25%,#1b1226 37%,color-mix(in srgb,var(--c) 75%,#ff7aa8) 50%,#1b1226 62%,color-mix(in srgb,var(--c) 82%,#6bffcb) 75%,#1b1226 87%,color-mix(in srgb,var(--c) 82%,#ffd27d));border:3px solid #09060d;box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent);pointer-events:none}
+.item>.orb{width:100px;position:relative;z-index:1}
+.item .name{font-size:18px;font-weight:700;line-height:1.2}
+.item .txt{text-shadow:0 1px 4px #09050e}
+.stage{background:radial-gradient(circle at 29% 50%,#361c4c,#0e0914 74%)}
+.next .stage>.orb{height:64%}
+.stage .who .name{font-family:var(--title);font-weight:700;font-size:19px;line-height:1.2}
+.next :is(.item,.stage .who) .name{padding-bottom:0;margin-bottom:0}
+.ctx{color:var(--accent)}
+.chosen b{font-weight:700;font-size:31px}
+.hello h2{font-family:var(--title);font-weight:700;font-size:27px}
+.empty{inset:33% 22px auto;background:#160f20f0;border:2px solid #4d3b61;border-radius:14px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, lanes, clamp, random, TAU } from './kit/scene.js';
+
+const GLASS = ['#ff5f85', '#f6b94c', '#4adbc8', '#6898ff', '#ba7dff'];
+const motes = (r => Array.from({ length: 28 }, () => [r(), r(), r()]))(random(52));
+
+/** Stained-glass rosette: 16 leaded glass wedges illuminated up to `k`. */
+function rosette(ctx, cx, cy, R, k, t, shift) {
+  const n = 16;
+  ctx.fillStyle = '#09060e'; ctx.beginPath(); ctx.arc(cx, cy, R + 4, 0, TAU); ctx.fill();
+  for (let i = 0; i < n; i++) {
+    const a0 = i / n * TAU - TAU / 4, a1 = (i + 1) / n * TAU - TAU / 4;
+    const lit = clamp(k * n - i);
+    const col = GLASS[(i + shift) % GLASS.length];
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath();
+    if (lit > 0.02) {
+      const g = ctx.createRadialGradient(cx, cy, R * 0.12, cx, cy, R);
+      g.addColorStop(0, '#fff4d6'); g.addColorStop(0.5, col); g.addColorStop(1, '#26143a');
+      ctx.globalAlpha = 0.32 + lit * 0.68; ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = '#1b1426'; ctx.fill();
+    }
+    ctx.strokeStyle = '#07040b'; ctx.lineWidth = 2.4; ctx.stroke();
+  }
+  ctx.strokeStyle = '#4f3d63'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  ctx.fillStyle = '#0e0914'; ctx.beginPath(); ctx.arc(cx, cy, R * 0.28, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#f6c25b'; ctx.lineWidth = 1.6; ctx.stroke();
+  const pulse = 0.4 + 0.3 * Math.sin(t * 1.4 + shift);
+  ctx.fillStyle = `rgba(255,232,175,${pulse * k})`; ctx.beginPath(); ctx.arc(cx, cy, R * 0.14, 0, TAU); ctx.fill();
+}
+
+const Y = [0.74, 0.51, 0.28];
+
+start({
+  id: '52', next: true,
+  empty: { title: 'La nave está a oscuras', text: 'Empieza un chat y entrará la luz por su vidriera.' },
+  home(el, api) {
+    const light = h('canvas.world'), feed = h('.feed');
+    el.append(light, api.usageEl(), feed, api.newButton());
+    sketch(light, (ctx, w, hh, t) => {
+      const s = feed.scrollTop;
+      // cathedral sunbeams slanting across the dark stone
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) {
+        const bx = w * (0.12 + i * 0.26) + Math.sin(t * 0.25 + i) * 18;
+        const g = ctx.createLinearGradient(bx, 0, bx + 90, hh);
+        g.addColorStop(0, ['rgba(246,194,91,.13)', 'rgba(255,95,133,.1)', 'rgba(104,152,255,.11)', 'rgba(74,219,200,.1)'][i]);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath();
+        ctx.moveTo(bx - 16, 0); ctx.lineTo(bx + 24, 0); ctx.lineTo(bx + 150, hh); ctx.lineTo(bx + 45, hh); ctx.fill();
+      }
+      for (const [a, b, c] of motes) {
+        const x = (a * w + Math.sin(t * 0.35 + b * 9) * 18) % w;
+        const y = ((b * hh + t * (6 + c * 8) - s * 0.15) % hh + hh) % hh;
+        ctx.fillStyle = `rgba(255,236,184,${0.18 + c * 0.35})`; ctx.beginPath(); ctx.arc(x, y, 1 + c * 1.4, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    });
+    const list = api.list(feed, (it, a, i) => { it.style.setProperty('--c', api.tint(a.id)); it.style.setProperty('--a', `${(i * 37) % 360}deg`); });
+    return list;
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      rosette(ctx, w * 0.26, 56, 48, v.five, t, 0);
+      rosette(ctx, w * 0.74, 56, 48, v.week, t, 2);
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      const outer = Math.min(hh * 0.45, r * 1.65), n = 24;
+      // colored light rays radiating across the stage
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < n; i++) {
+        const lit = clamp(mem * n - i);
+        if (lit <= 0.02) continue;
+        const a = (i + 0.5) / n * TAU - TAU / 4;
+        const col = GLASS[i % GLASS.length];
+        const g = ctx.createLinearGradient(x, y, x + Math.cos(a) * w * 0.7, y + Math.sin(a) * w * 0.7);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.16 * lit; ctx.strokeStyle = g; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * w * 0.7, y + Math.sin(a) * w * 0.7); ctx.stroke();
+      }
+      ctx.restore();
+      // gothic rosette around the orb
+      for (let i = 0; i < n; i++) {
+        const a0 = i / n * TAU - TAU / 4, a1 = (i + 1) / n * TAU - TAU / 4, lit = clamp(mem * n - i);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, outer, a0, a1); ctx.closePath();
+        ctx.fillStyle = lit > 0.02 ? GLASS[i % GLASS.length] : '#1c1428';
+        ctx.globalAlpha = lit > 0.02 ? 0.35 + lit * 0.55 : 0.85; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#09060e'; ctx.lineWidth = 2.6; ctx.stroke();
+      }
+      ctx.strokeStyle = '#624b78'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y, outer, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#0e0914'; ctx.beginPath(); ctx.arc(x, y, r * 0.94, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#f6c25b'; ctx.lineWidth = 2; ctx.stroke();
+    },
+  },
+  picker: {
+    ratio: 1.02, ...lanes(Y, 0.94, m => 0.27 + m * 0.20),
+    draw(ctx, w, hh, t, s) {
+      // four gothic lancet windows, each split into 3 stained-glass panels
+      const arch = (cx, bw, top, bot) => {
+        ctx.beginPath();
+        ctx.moveTo(cx - bw / 2, bot); ctx.lineTo(cx - bw / 2, top + bw * 0.65);
+        ctx.quadraticCurveTo(cx - bw / 2, top + bw * 0.12, cx, top);
+        ctx.quadraticCurveTo(cx + bw / 2, top + bw * 0.12, cx + bw / 2, top + bw * 0.65);
+        ctx.lineTo(cx + bw / 2, bot); ctx.closePath();
+      };
+      for (let m = 0; m < 4; m++) {
+        const cx = w * (0.27 + m * 0.20), bw = w * 0.165, top = hh * 0.08, bot = hh * 0.86, on = m === s.m;
+        arch(cx, bw, top, bot);
+        ctx.fillStyle = '#120c1c'; ctx.fill();
+        ctx.save(); ctx.clip();
+        for (let e = 0; e < 3; e++) {
+          const y0 = hh * (e === 2 ? 0.08 : e === 1 ? 0.395 : 0.625);
+          const y1 = hh * (e === 2 ? 0.395 : e === 1 ? 0.625 : 0.86);
+          const lit = on && e <= s.e;
+          if (lit) {
+            const g = ctx.createLinearGradient(cx - bw / 2, y0, cx + bw / 2, y1);
+            g.addColorStop(0, GLASS[(m + e) % GLASS.length]); g.addColorStop(1, '#f6c25b');
+            ctx.globalAlpha = 0.72 + 0.14 * Math.sin(t * 2 + e); ctx.fillStyle = g;
+          } else {
+            ctx.globalAlpha = 1; ctx.fillStyle = on ? '#281d3b' : '#1b1427';
+          }
+          ctx.fillRect(cx - bw / 2, y0, bw, y1 - y0); ctx.globalAlpha = 1;
+          ctx.strokeStyle = '#09060e'; ctx.lineWidth = 3; ctx.strokeRect(cx - bw / 2, y0, bw, y1 - y0);
+        }
+        ctx.restore();
+        arch(cx, bw, top, bot);
+        ctx.strokeStyle = on ? '#f6c25b' : '#4f3e63'; ctx.lineWidth = on ? 2.6 : 1.5; ctx.stroke();
+        for (let e = 0; e < 3; e++) {
+          ctx.fillStyle = m === s.m && e <= s.e ? '#fff5d6' : '#85709b';
+          ctx.beginPath(); ctx.arc(cx, hh * Y[e], 4.5, 0, TAU); ctx.fill();
+        }
+      }
+      ctx.fillStyle = '#0e0914'; ctx.beginPath(); ctx.arc(s.px, s.py, 34, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#f6c25b'; ctx.lineWidth = 2.4; ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>

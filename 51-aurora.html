@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#040d18">
+<title>51 Aurora</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Plus Jakarta Sans';--title:'Syne';--bg:#040d18;--ink:#eefbff;--dim:#9ec4d4;--line:#234f66;--panel:#0b1f31;--accent:#68ffd4;--on-accent:#01231b;--me:#104e5e;--bot:#0c2336;--r:18px}
+.home{background:linear-gradient(#06182c,#040d18 65%,#071b2e)}
+.gauges{height:164px}
+.gauges span{bottom:8px;text-shadow:0 1px 8px #020a14,0 0 14px #020a14}
+.gauges small{color:#ccebf7}
+.gauges b{font-family:var(--title);font-weight:700;font-size:17px}
+.feed{padding:6px 12px 24px}
+.item{min-height:122px;padding:12px 14px;gap:14px;margin-bottom:12px;border-radius:20px;background:linear-gradient(135deg,#0d2538cc,#071625e6);border:1px solid color-mix(in srgb,var(--c) 38%,#2a5e78);box-shadow:0 8px 24px #02081280,inset 0 1px 0 #b8f6ff2e;backdrop-filter:blur(6px)}
+.item:nth-child(even){flex-direction:row-reverse}
+.item>.orb{width:98px;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 55%,transparent))}
+.item .name{font-size:18px;font-weight:600;line-height:1.18;letter-spacing:-.01em}
+.item .txt{text-shadow:0 1px 4px #030b16}
+.add{background:linear-gradient(100deg,#52f7cb,#84e9ff 52%,#b594ff)!important;color:#041921!important}
+.stage{background:radial-gradient(110% 100% at 28% 85%,#103b4d,#040d18 72%)}
+.next .stage>.orb{height:76%}
+.stage .who{text-shadow:0 2px 10px #020a14,0 0 18px #020a14}
+.stage .who .name{font-family:var(--title);font-weight:700;font-size:19px;line-height:1.2}
+.ctx{color:#eafff9}
+.tag{font-size:14px}
+.chosen b{font-weight:700;font-size:32px}
+.hello h2{font-family:var(--title);font-weight:700;font-size:28px}
+.empty{inset:32% 22px auto;background:#071726e8;border:1px solid #2b5f7a;border-radius:18px;padding:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { shader, clamp, mix, random, TAU } from './kit/scene.js';
+
+const use = { five: 0, week: 0 };
+const stars = (r => Array.from({ length: 42 }, () => [r(), r(), r()]))(random(51));
+const RAYS = [0.19, 0.32, 0.45];
+const angle = m => (154 - m * 42.6) * Math.PI / 180;
+const RATIO = 1.08;
+const spot = (m, e) => [0.5 + RAYS[e] * Math.cos(angle(m)), 0.86 - RAYS[e] * Math.sin(angle(m)) * RATIO];
+
+start({
+  id: '51', next: true,
+  empty: { title: 'La noche polar espera', text: 'Empieza un chat y nacerá su aurora en el cielo.' },
+  home(el, api) {
+    const sky = h('canvas.world'), feed = h('.feed');
+    el.append(sky, api.usageEl(), feed, api.newButton());
+    shader(sky, `uniform float F,W,S;
+      vec3 scene(vec2 p){
+        vec2 uv=p/R;
+        vec3 c=mix(vec3(.015,.045,.11),vec3(.01,.025,.055),uv.y);
+        // polar stars
+        vec2 g=floor(p/3.5);float st=hash(g);
+        c+=step(.9965,st)*smoothstep(.78,.05,uv.y)*(.4+.5*sin(T*1.1+st*700.))*vec3(.82,.96,1.);
+        // sweeping aurora curtains driven by usage and scroll
+        for(int i=0;i<3;i++){
+          float fi=float(i),phase=T*(.14+fi*.05)+S*.0012*(1.+fi*.35);
+          float x=uv.x*(2.4+fi*.9)+sin(uv.y*2.5+phase+fi*2.1)*.45;
+          float wave=fbm(vec2(x,fi*3.7+T*.04));
+          float band=exp(-abs(uv.y-(.16+fi*.22+wave*.16))*6.5);
+          float rays=.55+.45*sin(p.x*(.055+fi*.02)+wave*7.-T*.7);
+          float power=mix(.45,1.1,uv.x<.5?F:W);
+          vec3 col=mix(vec3(.12,.96,.72),vec3(.58,.36,1.),clamp(fi*.42+uv.x*.35,0.,1.));
+          c+=col*band*rays*power*(.42-.08*fi);
+        }
+        // distant ice ridge at the bottom
+        float ridge=R.y*.88+sin(p.x*.018)*14.+fbm(vec2(p.x*.025,1.))*24.;
+        if(p.y>ridge){
+          float d=clamp((p.y-ridge)/110.,0.,1.);
+          c=mix(vec3(.09,.25,.35),vec3(.02,.06,.12),d)+vec3(.2,.85,.78)*exp(-(p.y-ridge)/7.)*.35;
+        }
+        return c;}`, () => ({ F: use.five, W: use.week, S: feed.scrollTop }));
+    return api.list(feed, (it, a) => it.style.setProperty('--c', api.tint(a.id)));
+  },
+  usage: {
+    draw(ctx, w, hh, t, v) {
+      Object.assign(use, v);
+      // two polar aurora arcs: left = 5h (emerald), right = week (violet-cyan)
+      const drawArc = (x0, x1, k, c1, c2, flip) => {
+        const n = 42, span = x1 - x0;
+        for (let i = 0; i < n; i++) {
+          const f = i / (n - 1), lit = clamp(k * n - i);
+          const x = x0 + f * span, base = 98 - Math.sin(f * Math.PI) * 24;
+          const sway = Math.sin(f * 5 + t * 1.4 + flip) * 6;
+          const hRay = (lit ? 22 + lit * 44 : 14) + Math.sin(i * 0.9 + t * 2) * 5;
+          const g = ctx.createLinearGradient(x, base + sway, x, base + sway - hRay);
+          g.addColorStop(0, lit ? c1 : 'rgba(120,180,210,.16)');
+          g.addColorStop(0.55, lit ? c2 : 'rgba(120,180,210,.06)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = g; ctx.lineWidth = span / n * 0.78;
+          ctx.beginPath(); ctx.moveTo(x, base + sway); ctx.lineTo(x + sway * 0.25, base + sway - hRay); ctx.stroke();
+        }
+      };
+      drawArc(16, w * 0.47, v.five, 'rgba(84,255,204,.92)', 'rgba(92,226,255,.45)', 0);
+      drawArc(w * 0.53, w - 16, v.week, 'rgba(176,130,255,.92)', 'rgba(98,236,255,.42)', 2.4);
+    },
+  },
+  stage: {
+    draw(ctx, w, hh, t, { mem, x, y, r }) {
+      for (const [sx, sy, sb] of stars) {
+        const al = 0.25 + 0.55 * Math.sin(t * 1.3 + sb * 20);
+        ctx.fillStyle = `rgba(210,248,255,${al})`; ctx.fillRect(sx * w, sy * hh * 0.78, 1.8, 1.8);
+      }
+      // 60 aurora ribbons sweeping across the sky behind the orb; each ribbon fills with context
+      const n = 60;
+      for (let i = 0; i < n; i++) {
+        const f = i / (n - 1), lit = clamp(mem * n - i);
+        const rx = f * w, curve = Math.sin(f * Math.PI * 1.4 + t * 0.5) * 14;
+        const top = hh * 0.08 + Math.sin(f * 4 + t * 0.6) * 8;
+        const bot = hh * 0.88 + curve * 0.4;
+        const g = ctx.createLinearGradient(rx, bot, rx, top);
+        if (lit > 0.02) {
+          g.addColorStop(0, `rgba(74,255,206,${0.65 * lit})`);
+          g.addColorStop(0.5, `rgba(92,216,255,${0.42 * lit})`);
+          g.addColorStop(0.85, `rgba(172,118,255,${0.25 * lit})`);
+          g.addColorStop(1, 'rgba(172,118,255,0)');
+        } else {
+          g.addColorStop(0, 'rgba(90,150,185,.12)');
+          g.addColorStop(1, 'rgba(90,150,185,0)');
+        }
+        ctx.strokeStyle = g; ctx.lineWidth = w / n + 1.2;
+        ctx.beginPath(); ctx.moveTo(rx, bot); ctx.lineTo(rx + Math.sin(i * 0.3 + t) * 4, top); ctx.stroke();
+      }
+      // glacial reflection halo behind orb
+      const halo = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 1.45);
+      halo.addColorStop(0, 'rgba(6,22,36,.92)'); halo.addColorStop(0.62, 'rgba(104,255,212,.22)'); halo.addColorStop(1, 'rgba(104,255,212,0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * 1.45, 0, TAU); ctx.fill();
+    },
+  },
+  picker: {
+    ratio: RATIO,
+    pos: (m, e) => spot(m, e),
+    model: m => { const [x, y] = spot(m, 2); return [x, y - 0.14]; },
+    effort: e => [0.5 + [0.16, 0.305, 0.45][e], 0.945],
+    draw(ctx, w, hh, t, s) {
+      const cx = w / 2, cy = hh * 0.86;
+      // polar arcs for effort latitudes
+      RAYS.forEach((rad, e) => {
+        ctx.strokeStyle = e <= s.e ? '#68ffd4' : '#2a5670'; ctx.lineWidth = e === s.e ? 2.6 : 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, rad * w, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+        for (let m = 0; m < 4; m++) {
+          const [x, y] = spot(m, e);
+          ctx.fillStyle = m === s.m && e <= s.e ? '#b6fff0' : '#5787a1';
+          ctx.beginPath(); ctx.arc(x * w, y * hh, 5, 0, TAU); ctx.fill();
+        }
+      });
+      // meridian rays
+      for (let m = 0; m < 4; m++) {
+        const [x, y] = spot(m, 2);
+        ctx.strokeStyle = m === s.m ? 'rgba(104,255,212,.55)' : 'rgba(90,150,185,.22)'; ctx.lineWidth = m === s.m ? 2 : 1;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x * w, y * hh); ctx.stroke();
+      }
+      // aurora plume towards the chosen spot
+      const g = ctx.createLinearGradient(cx, cy, s.px, s.py);
+      g.addColorStop(0, 'rgba(104,255,212,.85)'); g.addColorStop(0.55, 'rgba(98,220,255,.45)'); g.addColorStop(1, 'rgba(176,130,255,.15)');
+      const a = Math.atan2(s.py - cy, s.px - cx), nx = -Math.sin(a), ny = Math.cos(a), wide = 18 + s.e * 8 + Math.sin(t * 2.6) * 2;
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx + nx * 6, cy + ny * 6); ctx.lineTo(s.px + nx * wide, s.py + ny * wide);
+      ctx.lineTo(s.px - nx * wide, s.py - ny * wide); ctx.lineTo(cx - nx * 6, cy - ny * 6); ctx.fill();
+      ctx.fillStyle = '#071c2c'; ctx.strokeStyle = '#68ffd4'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 16, 0, TAU); ctx.fill(); ctx.stroke();
+    },
+  },
+});
+</script>
+</body>
+</html>
