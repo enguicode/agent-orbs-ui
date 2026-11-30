@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1a0a24">
+<title>61 Pliegue</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Familjen Grotesk';--bg:#160a22;--ink:#fff8f4;--dim:#e3cfe0;--line:#6b3f6f;--panel:#2b1539;--accent:#ffc27a;--on-accent:#2b0f12;--me:#a32850;--bot:transparent;--r:0px}
+.home{background:#160a22}
+.next .feed{padding:0;margin:0 12px;overflow-y:hidden;perspective:700px}
+.next .feed.long{overflow-y:auto}
+.feed:not(.long){touch-action:none}
+.item{--z:calc(var(--f,1)*9px);height:var(--h,40px);gap:8px;padding:0 16px 0 10px;overflow:hidden;color:#fff;
+  background:linear-gradient(var(--d1),var(--d2)),hsl(var(--hue) 62% 37%);
+  clip-path:polygon(0 0,100% 0,calc(100% - var(--z)) 100%,var(--z) 100%)}
+.item.odd{clip-path:polygon(var(--z) 0,calc(100% - var(--z)) 0,100% 100%,0 100%)}
+.item{--d1:#fff0;--d2:rgba(14,0,24,calc(.08 + var(--f,1)*.5))}
+.item.odd{--d1:rgba(14,0,24,calc(.08 + var(--f,1)*.5));--d2:#fff0}
+.item>.orb{width:var(--o,44px);margin:0 0 0 2px}
+.txt{display:grid;grid-template-columns:1fr auto;gap:0 6px;align-content:center}
+.next .item .name{font-size:16px;font-weight:700;line-height:18px;-webkit-line-clamp:1;padding:0;margin:0}
+.line{flex-wrap:nowrap}
+.item .state span,.item .at{display:none}
+.item .state{--p:#fff}.item .glyph,.item[data-phase] .glyph{width:17px;height:17px;background:none;border-color:#fff;color:#fff;font-size:14px;line-height:13px}
+.item[data-phase=wait] .glyph,.item[data-phase=block] .glyph{background:#fff;color:#3a1030}
+.item .new{font-size:14px;line-height:18px;min-width:18px;height:18px}
+.item .reply{grid-column:1/-1;font-size:14px;line-height:18px;-webkit-line-clamp:var(--rows,1);color:#fff}
+.item.open .name{grid-column:1/-1;font-size:18px;line-height:22px}
+.item.open .line{grid-column:1/-1}
+.item.open .state span{display:inline}.item.open .state{color:#fff}
+.item.open .reply{font-size:15px;line-height:19px}
+.ribbons{position:absolute;inset:var(--top) 0 auto;width:100%;height:calc(100% - 64px - var(--top) - var(--bottom));pointer-events:none;z-index:2}
+.next .gauges{height:calc(64px + var(--bottom));overflow:visible}
+.gauges .five{left:12px}.gauges .week{right:12px}.gauges span{top:12px}
+.gauges b{font-size:15px;line-height:20px}.gauges small{font-size:14px;line-height:19px}
+.next .home>.add{position:absolute;left:50%;bottom:var(--bottom);transform:translateX(-50%);margin:0 0 8px;min-height:48px;padding:0 14px;border-radius:0;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.home>.add:focus-visible{outline-offset:-5px}
+/* chat: the figure looks out from behind the folded sheet */
+.next .stage{background:radial-gradient(90% 120% at 30% 40%,#7a2a5c,#1d0c2b 75%)}
+.next .stage>.orb{height:118%;left:31%;top:54%}
+.stage>.set{z-index:1}
+.stage .who{z-index:2;left:60%;top:50px;bottom:34%;justify-content:flex-start}
+.stage .who .name{font-size:18px;font-weight:700}
+.stage .ctx{position:absolute;right:0;top:calc(100% + 8px);font-size:17px;font-weight:700;text-shadow:0 1px 4px #24001e}
+.others{background:#1d0c2b}.other+.other{border-left:1px solid var(--line)}
+.log{padding:0 0 14px}.day{margin:14px}
+.msg,.msg.me{max-width:none;margin:0;align-items:stretch}
+.bubble{padding:14px 16px 4px;background:none}
+.msg.agent+.msg.agent{border-top:1px solid #6b3f6f66}
+.msg .meta{padding:0 12px 6px}
+.msg.me{margin:8px 0;background:linear-gradient(#fff0,#1c002880),var(--me);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,12px 100%)}
+.me .bubble{background:none;font-weight:500;padding:12px 24px 2px}.me .meta{padding:0 22px 6px;color:#fff;justify-content:flex-end}
+.msg.sys{padding:10px 16px}
+.photos{border-radius:0}.hello{padding:0 20px}
+.foot{padding-top:8px}.box,.tools .btn,.btn{border-radius:6px}.box .icon{border-radius:4px}
+dialog{border-radius:0}.chosen b{font-weight:700}
+/* picker: a fan */
+.choose{height:min(74vw,310px,calc(var(--vh,100dvh) - 190px));margin-bottom:56px}
+.choose>canvas:first-child{position:absolute;inset:0;width:100%;height:100%}
+.group-m .opt{position:absolute;margin:-24px -34px;width:68px;text-shadow:0 1px 3px #2a0020;color:#fff;font-size:16px}
+.group-e{position:absolute;left:0;right:0;top:100%;display:grid;grid-template-columns:1fr 1fr 1fr}
+.group-e .opt:has(:checked){color:var(--on-accent);background:var(--accent);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.choose .thumb{position:absolute;width:84px;left:50%;bottom:-16px;margin-left:-42px}
+@media (max-height:500px){.next .stage .who{left:52%;bottom:30px}.stage .ctx{top:100%;font-size:15px}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, clamp, mix, TAU } from './kit/scene.js';
+
+const MIN = 36.6, hue = k => 372 - k * 130; // one dyed sheet: coral at the top, indigo at the bottom
+
+function home(el, api) {
+  const feed = h('.feed'), ribbons = h('canvas.ribbons');
+  el.append(feed, ribbons, api.usageEl(), api.newButton());
+  let n = 0, focus = 0, at = 0, dirty = true, room = 0, touched = false;
+  const list = api.list(feed, (it, a, i) => {
+    it.classList.toggle('odd', i % 2 === 1); it.dataset.small = '';
+    it.style.setProperty('--hue', hue(n > 1 ? i / (n - 1) : 0.3));
+    dirty = true;
+  });
+  const render = list.render;
+  list.render = all => {
+    // the open fold follows its agent when the order changes
+    const open = touched && feed.children[focus];
+    n = all.length; render(all);
+    if (open?.isConnected) focus = [...feed.children].indexOf(open);
+    focus = clamp(focus, 0, Math.max(0, n - 1));
+  };
+  function lay() {
+    room = feed.clientHeight;
+    if (!room || !n) return;
+    const long = n * MIN + 40 > room;
+    feed.classList.toggle('long', long);
+    const items = [...feed.children];
+    const w = items.map((_, i) => Math.exp(-((i - at) ** 2) / 0.42)), sum = w.reduce((a, b) => a + b, 0);
+    items.forEach((it, i) => {
+      const extra = long ? 22 : Math.min(room - n * MIN, 118) * (w[i] / sum);
+      // what the open fold cannot use is shared by all of them
+      const spare = long ? 0 : Math.max(0, room - n * MIN - 118) / n;
+      const height = MIN + Math.min(spare, 60) + extra, open = !long && i === Math.round(at) && extra > 40;
+      const s = it.style;
+      s.setProperty('--h', `${height.toFixed(2)}px`);
+      s.setProperty('--f', long ? 0.8 : clamp(1.05 - (extra / 90)).toFixed(3));
+      s.setProperty('--o', `${clamp(height * 0.98, 38, 112).toFixed(1)}px`);
+      s.setProperty('--rows', Math.max(1, Math.floor((height - (open ? 48 : 19)) / (open ? 19 : 18))));
+      it.classList.toggle('open', open);
+    });
+  }
+  // sliding a finger opens the fold under it; its place is worked out from even slots, so it never jumps
+  let down = null, slid = false;
+  const under = y => { const r = feed.getBoundingClientRect(); return clamp((y - r.top) / r.height * n - 0.5, 0, n - 1); };
+  feed.addEventListener('pointerdown', e => { down = { y: e.clientY }; slid = false; });
+  feed.addEventListener('pointermove', e => {
+    if (feed.classList.contains('long') || (e.pointerType !== 'mouse' && !down)) return;
+    if (e.pointerType !== 'mouse' && !slid && Math.abs(e.clientY - down.y) < 10) return;
+    if (down) slid = true;
+    if (e.pointerType === 'mouse' && !down) { const it = e.target.closest('.item'); if (it) focus = [...feed.children].indexOf(it); } else focus = under(e.clientY);
+    touched = dirty = true;
+  });
+  const up = () => { down = null; focus = Math.round(focus); dirty = true; };
+  for (const t of ['pointerup', 'pointercancel']) feed.addEventListener(t, up);
+  feed.addEventListener('click', e => { if (slid && e.detail) { slid = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  feed.addEventListener('focusin', e => { const i = [...feed.children].indexOf(e.target); if (i >= 0 && e.target.matches(':focus-visible')) { focus = i; touched = dirty = true; } });
+  new ResizeObserver(() => { dirty = true; }).observe(feed);
+  const v = { five: 0, week: 0 };
+  sketch(ribbons, (ctx, w, hh, t) => {
+    if (Math.abs(at - focus) > 0.004) { at = api.still ? focus : mix(at, focus, 0.2); dirty = true; } else at = focus;
+    if (dirty) { dirty = false; lay(); }
+    const u = api.used(), k = api.still ? 1 : 0.05;
+    v.five = mix(v.five, u.five, k); v.week = mix(v.week, u.week, k);
+    for (const [x, val, a, b] of [[1, v.five, '#ffc27a', '#f0853c'], [w - 11, v.week, '#8fe9ff', '#3b9ee0']]) {
+      ctx.fillStyle = '#ffffff24'; ctx.fillRect(x + 4, 0, 2, hh);
+      const end = hh * (1 - val);
+      for (let y = hh; y > end; y -= 14) {
+        const top = Math.max(end, y - 14), s = Math.sin(y * 0.05 + t * 1.3) * 1.2;
+        ctx.fillStyle = Math.round((hh - y) / 14) % 2 ? a : b;
+        ctx.beginPath(); ctx.moveTo(x + s, y); ctx.lineTo(x + 10 + s, y); ctx.lineTo(x + 10 - s, top); ctx.lineTo(x - s, top); ctx.fill();
+      }
+      ctx.fillStyle = a; ctx.beginPath(); ctx.moveTo(x, end); ctx.lineTo(x, end - 11); ctx.lineTo(x + 5, end - 4); ctx.lineTo(x + 10, end - 11); ctx.lineTo(x + 10, end); ctx.fill();
+    }
+  });
+  return list;
+}
+
+/** The folded sheet in front of the figure: 20 folds, the used ones are dyed. */
+function stage(ctx, w, hh, t, { mem }) {
+  const n = 20, top = hh * 0.7, fw = w / n;
+  for (let i = 0; i < n; i++) {
+    const on = clamp(mem * n - i), x = i * fw, up = i % 2, y1 = top + (up ? 9 : 0), y2 = top + (up ? 0 : 9);
+    const g = ctx.createLinearGradient(x, 0, x + fw, 0), c = `hsl(${hue(i / n)} 64% ${up ? 45 : 36}%)`;
+    g.addColorStop(0, up ? c : '#2a1238'); g.addColorStop(1, up ? '#2a1238' : c);
+    ctx.globalAlpha = 1; ctx.fillStyle = up ? '#31163f' : '#3d1d4b';
+    const face = () => { ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x + fw + 0.6, y2); ctx.lineTo(x + fw + 0.6, hh); ctx.lineTo(x, hh); ctx.fill(); };
+    face(); ctx.globalAlpha = on; ctx.fillStyle = g; face();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- the fan ---------- */
+const HALF = [26, 48, 74]; // degrees from the middle to the last rib
+function choose(pad, c) {
+  const cv = h('canvas'), models = c.group('m'), efforts = c.group('e');
+  pad.append(cv, models, c.orb(), efforts);
+  let half = HALF[c.s.e], lift = [0, 0, 0, 0], W = 0, H = 0;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  sketch(cv, (ctx, w, hh) => {
+    W = w; H = hh;
+    const k = still.matches ? 1 : 0.18, R = Math.min(hh * 0.93, w * 0.49), cx = w / 2, cy = hh - 4;
+    half = mix(half, HALF[c.s.e], k);
+    for (let m = 0; m < 4; m++) {
+      lift[m] = mix(lift[m], m === c.s.m ? 1 : 0, k);
+      const step = half * 2 / 4, from = -90 - half + m * step, r = R * (0.9 + lift[m] * 0.1);
+      for (let j = 0; j < 6; j++) {
+        const a = (from + j * step / 6) * TAU / 360, b = (from + (j + 1) * step / 6) * TAU / 360, on = lift[m];
+        ctx.fillStyle = `hsl(${hue((m + j / 6) / 4)} ${30 + on * 40}% ${(j % 2 ? 27 : 20) + on * 17}%)`;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * 0.24, cy + Math.sin(a) * R * 0.24);
+        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.lineTo(cx + Math.cos(b) * r, cy + Math.sin(b) * r);
+        ctx.lineTo(cx + Math.cos(b) * R * 0.24, cy + Math.sin(b) * R * 0.24); ctx.fill();
+      }
+      const mid = (from + step / 2) * TAU / 360, el = models.children[m];
+      el.style.left = `${cx + Math.cos(mid) * r * 0.82}px`; el.style.top = `${cy + Math.sin(mid) * r * 0.82}px`;
+      el.style.transform = `rotate(${(from + step / 2 + 90) * (half > 60 ? 0.45 : 1)}deg)`;
+      if (half < 60) el.style.transform += ' rotate(-90deg)';
+    }
+    ctx.strokeStyle = '#ffc27a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      const a = (-90 + s * half) * TAU / 360;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
+      ctx.fillStyle = '#ffc27a'; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R * 0.97, cy + Math.sin(a) * R * 0.97, 8, 0, TAU); ctx.fill();
+    }
+  });
+  let from = null, opened = false;
+  pad.addEventListener('pointerdown', e => { from = e.target.closest('.group-e') ? null : [e.clientX, e.clientY]; opened = false; });
+  addEventListener('pointermove', function move(e) {
+    if (!pad.isConnected) { if (W) removeEventListener('pointermove', move); return; }
+    if (!from || (!opened && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 10)) return;
+    opened = true;
+    const r = cv.getBoundingClientRect(), deg = Math.abs(Math.atan2(e.clientX - r.left - W / 2, r.top + H - e.clientY)) * 360 / TAU;
+    c.set({ e: HALF.reduce((best, v, i) => (Math.abs(v - deg) < Math.abs(HALF[best] - deg) ? i : best), 0) });
+  });
+  for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { from = null; });
+  pad.addEventListener('click', e => { if (opened && e.detail) { opened = false; e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+start({
+  id: '61', next: true, others: true, home, choose, stage: { draw: stage },
+  empty: { title: 'Una hoja sin plegar', text: 'Cada chat será un pliegue de esta hoja.' },
+  enter: r => {
+    const H = innerHeight, top = r ? Math.max(0, r.top) : H * 0.6, bottom = r ? Math.max(0, H - r.bottom) : 0;
+    return [{ clipPath: `inset(${top}px 0 ${bottom}px 0)`, transform: 'perspective(800px) rotateX(-28deg)' }, { clipPath: 'inset(0 0 0 0)', transform: 'perspective(800px) rotateX(0deg)' }];
+  },
+});
+</script>
+</body>
+</html>

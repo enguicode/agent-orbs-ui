@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1422c9">
+<title>62 Frase</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Bricolage Grotesque';--bg:#1422c9;--ink:#fff;--dim:#cfd6ff;--line:#5b69f0;--panel:#0d1796;--accent:#ffe14a;--on-accent:#10145c;--me:transparent;--bot:transparent;--r:0px;--idle:#cfd6ff;--done:#cfe0ff;--block:#ffb3c4}
+body{font-stretch:88%}
+.home{background:#1422c9}
+/* one single text: every chat is a piece of it */
+.next .feed{display:block;padding:8px 14px 4px;font-size:var(--s,16px);line-height:1.34;letter-spacing:-.012em;overflow-y:hidden}
+.next .feed.long{overflow-y:auto}
+.story>*,.story .txt{display:inline}
+.item{color:var(--ink);text-decoration:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:6px}
+.item::after{content:" "}
+/* no break between a figure, its title and its state */
+.item{white-space:nowrap}.item :is(.name,.reply),.item::after{white-space:normal}
+.item.pinned .name::before{content:"★\00a0"!important}
+.icon{font-family:system-ui}
+.item>.orb{display:inline-block;width:1.7em;margin:-.5em .2em -.48em 0;vertical-align:baseline;-webkit-mask:none;mask:none;transform:scale(1.18)}
+.next .item .name,.item .reply{display:inline;font-size:inherit;line-height:inherit;padding:0;margin:0;overflow:visible;overflow-wrap:normal}
+.next .item .name{font-weight:800;font-family:var(--font)}
+.item .reply{font-weight:340;color:#e6eaff}
+/* the state sign is part of the title, so it never ends up alone on a line */
+.next .item .line{display:none}
+.item .name::after{content:"\00a0" var(--sign);font-weight:700}
+.item .reply::before{content:" "}
+[data-phase=wait]{--sign:"?"}[data-phase=block]{--sign:"!"}[data-phase=work]{--sign:"»"}[data-phase=done]{--sign:"✓"}[data-phase=idle]{--sign:"–"}
+/* who needs you is highlighted like with a marker */
+.item:is([data-phase=wait],[data-phase=block]) .name{background:var(--accent);color:var(--on-accent)!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.item:is([data-phase=wait],[data-phase=block]) .name{padding:0 .18em;border-radius:.15em}
+.item.pinned .name::before{color:inherit}
+.item:active .name{text-decoration:underline}
+.item.has-new .name{text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.12em}
+/* the first sentence is the usage; its underline is how much is spent */
+.next .gauges{display:inline;position:static;height:auto;overflow:visible;font-size:inherit;line-height:inherit;letter-spacing:inherit;text-align:left;width:auto}
+.next .gauges canvas{display:none}
+.usage-line{position:relative;display:block;padding:8px 14px 0;font-size:max(17px,calc(var(--s,16px)*1.12));line-height:1.3;min-height:48px;text-align:left;width:100%;font-weight:600;letter-spacing:-.012em}
+.usage-line u{text-decoration:none;background:linear-gradient(var(--accent),var(--accent)) 0 100%/calc(var(--v)*100%) .24em no-repeat,linear-gradient(#5b69f0,#5b69f0) 0 100%/100% .24em no-repeat;padding-bottom:.18em;-webkit-box-decoration-break:slice;box-decoration-break:slice}
+.usage-line .week{--accent:#7ff0ff}
+.usage-line{cursor:pointer}
+.next .home>.add{border-radius:0;margin:4px 14px calc(10px + var(--bottom));min-height:48px;font-size:19px;font-weight:800;justify-content:flex-start;padding:0 12px;border:0}
+/* chat: the figure is cut by the edge and the words go round it */
+.next .stage{background:#0d1796}
+.next .stage>.orb{height:150%;left:8%;top:52%}
+.stage .who{left:54%;top:46px;bottom:4px}
+.stage .who .name{font-size:21px;font-weight:800;line-height:1.06;-webkit-line-clamp:3}
+.stage .ctx{font-size:16px;color:var(--accent);font-weight:750}
+.stage>.icon:first-of-type{background:#0d1796cc}
+.others{background:#0d1796;border-color:#3543dd}
+.log{padding:6px 16px 16px}
+.msg,.msg.me{max-width:none;margin:18px 0 0;align-items:stretch}
+.bubble{background:none!important;padding:0;font-size:17px;line-height:1.42}
+.me .bubble{font-size:23px;line-height:1.16;font-weight:800;letter-spacing:-.02em}
+.msg.me::before{content:"";width:34px;height:5px;background:var(--accent);margin-bottom:8px}
+.meta{padding:0}
+.code,.photos{border-radius:0}
+.hello h2{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:.95}.hello p{font-size:18px}
+.box,.tools .btn{border-radius:0}.box{border-width:0 0 3px;border-color:#fff;background:none}.tools .btn{background:none;border:0;border-bottom:2px solid var(--line);padding:4px 6px}
+.box .icon{border-radius:0}
+dialog{border-radius:0;border:0}
+.empty{align-items:flex-start;text-align:left}.empty h2{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em}
+/* picker: a sentence with two words that turn */
+dialog.setup .chosen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.choose{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;font-size:20px;font-weight:500;height:min(370px,calc(var(--vh,100dvh) - 110px));grid-template-rows:1fr 1fr;touch-action:auto}
+.group{height:100%;min-height:96px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:calc((min(370px,var(--vh,100dvh) - 110px)/2 - 60px)/2) 0;-webkit-mask:linear-gradient(transparent,#000 34% 66%,transparent);mask:linear-gradient(transparent,#000 34% 66%,transparent);touch-action:pan-y}
+.group::-webkit-scrollbar{display:none}
+.group .opt{height:60px;scroll-snap-align:center;justify-content:start;font-size:50px;line-height:60px;font-weight:800;letter-spacing:-.045em;color:#8f9bff}
+.group .opt:has(:checked){color:var(--accent);font-weight:800}
+.choose .thumb{display:none}
+@media (max-height:500px){.next .stage .who{left:50%}.next .stage .who .name{-webkit-line-clamp:1}.group{padding:20px 0}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { TAU } from './kit/scene.js';
+
+function home(el, api) {
+  const feed = h('.feed.story'), usage = api.usageEl();
+  usage.className = 'gauges usage-line';
+  const add = api.newButton();
+  el.append(usage, feed, add);
+  let dirty = true, sig = '';
+  const full = new Map();
+  const list = api.list(feed, (it, a) => { full.set(a.id, it.querySelector('.reply').textContent); dirty = true; }, 'a');
+  /** Find the biggest letter that still fits, with replies as long as possible. */
+  function fit() {
+    const items = [...feed.children], room = feed.clientHeight, w = feed.clientWidth;
+    if (!room || !items.length) return;
+    const texts = items.map(it => full.get(it.firstChild.dataset.agent) || '');
+    const now = `${room} ${w} ${el.offsetHeight} ${document.fonts.status} ${texts.join('|')}${items.map(i => i.className + i.textContent.slice(0, 60)).join()}`;
+    if (now === sig) return;
+    const put = len => items.forEach((it, i) => {
+      const r = it.querySelector('.reply'), words = texts[i].split(' ');
+      let s = '';
+      for (const word of words) { if (s && (s + word).length > len) { s = `${s.replace(/[\s,.;:]+$/, '')}…`; break; } s += (s ? ' ' : '') + word; }
+      r.textContent = s;
+    });
+    const size = s => el.style.setProperty('--s', `${s}px`);
+    const fits = () => feed.scrollHeight <= feed.clientHeight;
+    feed.classList.remove('long');
+    let len = 24; put(len); size(15);
+    if (!fits()) { size(17); put(120); feed.classList.add('long'); sig = ''; }
+    else {
+      // first longer replies, then bigger letters
+      while (len < 130) { put(len + 6); if (!fits()) { put(len); break; } len += 6; if (len === 54) break; }
+      let s = 15;
+      while (s < 34) { size(s + 0.25); if (!fits()) { size(s); break; } s += 0.25; }
+      while (len < 400) { put(len + 4); if (!fits()) { put(len); break; } len += 4; }
+    }
+    sig = `${feed.clientHeight} ${feed.clientWidth} ${el.offsetHeight} ${document.fonts.status} ${texts.join('|')}${items.map(i => i.className + i.textContent.slice(0, 60)).join()}`;
+  }
+  const soon = () => { if (dirty) return; dirty = true; requestAnimationFrame(run); };
+  const run = () => { dirty = false; fit(); };
+  const render = list.render;
+  list.render = all => { render(all); run(); };
+  let last = '';
+  new ResizeObserver(() => { const k = `${el.offsetWidth} ${el.offsetHeight}`; if (k !== last) { last = k; sig = ''; soon(); } }).observe(el);
+  document.fonts.ready.then(() => { sig = ''; soon(); });
+  document.fonts.addEventListener('loadingdone', () => { sig = ''; soon(); });
+  list.reveal = id => { const o = list.orb(id); if (o && feed.classList.contains('long')) o.scrollIntoView({ block: 'nearest' }); };
+  return list;
+}
+
+/** A ring of letters round the figure: the spent ones are lit. */
+function stage(ctx, w, hh, t, { mem, x, y, r }) {
+  const R = r * 0.86, word = 'contexto ', n = 14 * word.length, from = -1.12, span = 2.24;
+  ctx.fillStyle = '#1422c9'; ctx.beginPath(); ctx.arc(x, y, r * 0.98, 0, TAU); ctx.fill();
+  ctx.font = `800 ${Math.max(13, r * 0.12)}px "Bricolage Grotesque"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let a = from, i = 0;
+  while (a < from + span) {
+    const ch = word[i++ % word.length];
+    a += (ctx.measureText(ch).width + 1) / 2 / R;
+    const k = (a - from) / span;
+    ctx.save(); ctx.translate(x + Math.cos(a) * R, y + Math.sin(a) * R); ctx.rotate(a + TAU / 4);
+    ctx.fillStyle = k <= mem ? '#ffe14a' : '#4d5af0'; ctx.fillText(ch, 0, 0); ctx.restore();
+    a += (ctx.measureText(ch).width + 1) / 2 / R;
+    if (i > n) break;
+  }
+}
+
+/* ---------- «Piensa con Opus y pon esfuerzo alto» ---------- */
+function choose(pad, c) {
+  for (const [k, label] of [['m', 'Piensa con'], ['e', 'con esfuerzo']]) {
+    const g = c.group(k); let timer = 0, ready = false;
+    pad.append(h('span', {}, label), g);
+    const go = smooth => { const el = g.children[c.s[k]]; g.scrollTo({ top: el.offsetTop - g.offsetTop - (g.clientHeight - el.offsetHeight) / 2, behavior: smooth ? 'smooth' : 'instant' }); };
+    const mine = () => { const mid = g.getBoundingClientRect().top + g.clientHeight / 2; return [...g.children].reduce((b, el, i, all) => { const d = e => { const r = e.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - mid); }; return d(el) < d(all[b]) ? i : b; }, 0); };
+    let moving = false;
+    g.addEventListener('pointerdown', () => { moving = true; });
+    g.addEventListener('wheel', () => { moving = true; }, { passive: true });
+    // only a finger or the wheel chooses; the scroll that follows a tap does not
+    g.addEventListener('scroll', () => { if (!ready || !moving) return; clearTimeout(timer); timer = setTimeout(() => c.set({ [k]: mine() }), 90); });
+    g.addEventListener('change', () => { moving = false; clearTimeout(timer); go(!matchMedia('(prefers-reduced-motion: reduce)').matches); });
+    requestAnimationFrame(() => requestAnimationFrame(() => { go(false); requestAnimationFrame(() => { ready = true; }); }));
+  }
+}
+
+let homeEl;
+const ui = (el, api) => { homeEl = el; return home(el, api); };
+start({
+  id: '62', next: true,
+  sentence(u, five, week) {
+    const part = (cls, v, text) => { const el = h(`u.${cls}`, {}, text); el.style.setProperty('--v', v / 100); return el; };
+    return ['Llevas gastado ', part('five', u.five, `el ${u.five} % de las 5 horas, hasta las ${five},`), ' y ', part('week', u.week, `el ${u.week} % de la semana, hasta el ${week}.`)];
+  },
+  others: true, home: ui, choose, stage: { draw: stage },
+  empty: { title: 'Aquí empieza el texto.', text: 'Cada chat nuevo le añade una frase.' },
+  enter: r => {
+    const x = r ? r.left + r.width / 2 - homeEl.getBoundingClientRect().left : homeEl.offsetWidth / 2, y = r ? r.top + r.height / 2 : innerHeight * 0.8;
+    // you go into the letter: the text grows from that point while the chat opens from it
+    const opening = document.getElementById('app').classList.contains('in-chat');
+    homeEl.style.transformOrigin = `${x}px ${y}px`;
+    homeEl.animate([{ transform: 'none' }, { transform: 'scale(9)' }], { duration: opening ? 420 : 360, easing: 'cubic-bezier(.5,0,.6,1)', direction: opening ? 'normal' : 'reverse' });
+    return [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight) * 1.05}px at ${x}px ${y}px)` }];
+  },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#04110f">
+<title>63 Membrana</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<style>
+:root{--font:'Sofia Sans Condensed';--bg:#03100f;--ink:#f3fffb;--dim:#b5d3cb;--line:#2c5a52;--panel:#0a2421;--accent:#8dffd2;--on-accent:#02201a;--me:#14564a;--bot:#0a2421;--r:26px}
+body{font-size:17px}
+.home{background:#03100f}
+.next .feed{margin:14px 12px 0;padding:0;overflow:hidden}
+.next .feed.long{overflow-y:auto}
+.cells{position:relative;width:100%}
+.item{position:absolute;display:grid;grid-template-columns:var(--o) 1fr;gap:0 5px;align-content:center;padding:3px 10px;left:var(--x);top:var(--y);width:var(--w);height:var(--hh);transform-origin:center;border-radius:26px}
+.item>.orb{width:var(--o);grid-row:2;align-self:center;-webkit-mask:none;mask:none;margin:-4px 0}
+.item.wide>.orb{grid-row:1/3}
+.item .txt{display:contents}
+.next .item .name{font-size:var(--fs,16px);line-height:17px;font-weight:700;-webkit-line-clamp:var(--nl,1);padding:0;margin:0 0 1px;grid-column:1/-1;grid-row:1}
+.item .line{position:absolute;left:8px;bottom:3px;gap:2px;flex-wrap:nowrap}
+.item.wide .line{left:12px;bottom:8px}
+.item .state span,.item .at{display:none}
+.item .glyph{width:18px;height:18px;font-size:14px;line-height:15px}
+.item:not([data-phase=wait],[data-phase=block]) .glyph{background:#04221d}
+.icon{font-family:system-ui}
+.item .new{line-height:18px;min-width:18px;height:18px;padding:0 4px}
+.item .reply{grid-column:2;grid-row:2;align-self:center;font-size:15px;line-height:16px;-webkit-line-clamp:var(--rows,2);color:#e2f5ef}
+.item.wide{grid-template-columns:var(--o) 1fr}
+.item.wide .reply{align-self:start;font-size:16px;line-height:17px}
+.item.wide .name{grid-column:2;align-self:end;font-size:19px;line-height:20px;font-weight:800}
+.noglass .item{background:#0d2d28;border:1px solid #2f6b5f}
+/* usage: the outline of the whole screen */
+.outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.next .gauges{height:calc(62px + var(--bottom));overflow:visible}
+.gauges .five{left:18px}.gauges .week{right:18px}.gauges span{top:8px}
+.gauges b{font-size:17px;line-height:20px}.gauges .five b{color:#ffcf7d}.gauges .week b{color:#8dffd2}
+.gauges small{font-size:15px;line-height:18px}
+.next .home>.add{position:absolute;left:50%;bottom:calc(var(--bottom) + 15px);transform:translateX(-50%);margin:0;min-height:44px;border-radius:22px;font-size:18px;font-weight:700;padding:0 16px;white-space:nowrap}
+/* chat: the figure floats in the liquid of its cell */
+.next .stage{background:#03100f}
+.next .stage>.orb{height:92%;left:50%;top:50%}
+.stage .who{left:14px;right:14px;top:auto;bottom:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 10px}
+.stage .who .name{font-size:20px;font-weight:800;max-width:170px;text-shadow:0 1px 8px #03100f,0 0 3px #03100f}
+.stage .state{grid-column:1;grid-row:1;margin-bottom:2px}.stage .who .name{grid-row:2}
+.stage .ctx{grid-column:2;grid-row:2;font-size:18px;font-weight:700;text-shadow:0 1px 8px #03100f}
+.others{border:0;gap:6px;padding:0 8px;height:58px}
+.other{width:210px;border-radius:29px;border:1px solid #2c5a52;background:#0a2421;margin:2px 0}
+.otxt{font-size:15px}.other .reply{font-size:15px}
+.bubble{border-radius:28px 28px 28px 10px}.me .bubble{border-radius:28px 28px 10px 28px}
+.msg.agent+.msg.agent{margin-top:-2px}
+.hello{text-align:center;align-items:center;margin:0 auto}.hello h2{font-size:34px;font-weight:800}
+/* picker: a cell that divides */
+.chosen b{font-weight:800}
+.choose{height:min(88vw,370px,calc(var(--vh,100dvh) - 140px))}
+.choose>canvas:first-child{position:absolute;inset:0;width:100%;height:100%}
+.group-m .opt{position:absolute;width:86px;height:56px;font-size:19px;font-weight:600}
+.group-m .opt:nth-child(1){left:0;top:0}.group-m .opt:nth-child(2){right:0;top:0}
+.group-m .opt:nth-child(3){left:0;bottom:56px}.group-m .opt:nth-child(4){right:0;bottom:56px}
+.group-e{position:absolute;left:12%;right:12%;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr}
+.opt:has(:checked){color:var(--accent)}
+.choose .thumb{position:absolute;width:74px;margin:-37px;pointer-events:none}
+@media (max-height:500px){.next .stage .who{left:60px;right:54px;bottom:4px;top:auto}.next .stage>.orb{left:44%}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, shader, clamp, mix, random, TAU } from './kit/scene.js';
+
+const N = 30, rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+const PH = { wait: 0, block: 1, work: 2, done: 3, idle: 4 };
+const COL = [[1, 0.77, 0.37], [1, 0.42, 0.53], [0.37, 0.9, 0.78], [0.62, 0.72, 1], [0.6, 0.64, 0.71]];
+// each cell is a soft box; two cells never touch, and the wall between them is a bright film
+const GLASS = `uniform vec4 B[${N}];uniform vec4 C[${N}];uniform float Count;uniform vec4 Tap;uniform float Top;
+float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+vec3 scene(vec2 p){vec2 q=p;q.y+=Top;
+ vec2 w=vec2(sin(q.y*.035+T*.8)+.6*sin(q.x*.05-T*.5),cos(q.x*.032-T*.7)+.6*cos(q.y*.047+T*.6))*1.5;
+ float tap=exp(-dot(p-Tap.xy,p-Tap.xy)/3800.)*Tap.z;vec2 away=(p-Tap.xy)/(length(p-Tap.xy)+1.);w-=away*tap*9.;
+ float d=1e3,e=1e3;vec4 col=vec4(0.);vec4 bx=vec4(0.);
+ for(int i=0;i<${N};i++){if(float(i)>=Count)break;vec4 b=B[i];float s=box(q+w-b.xy,b.zw,min(27.,b.w));if(s<d){e=d;d=s;col=C[i];bx=b;}else if(s<e)e=s;}
+ float edge=exp(-abs(d)*.55),halo=exp(-max(d,0.)*.16),in_=smoothstep(1.,-1.5,d);
+ vec2 l=(q-bx.xy)/bx.zw;
+ float th=d*.14+l.x*1.1-l.y*.8+fbm(q*.018+T*.08)*3.4;
+ vec3 film=.5+.5*cos(th*1.8+vec3(0.,2.1,4.2));
+ vec3 c=vec3(.008,.042,.04)+col.rgb*halo*.13;
+ float depth=clamp(-d/24.,0.,1.);
+ vec3 body=mix(col.rgb*.36,vec3(.015,.085,.08)+col.rgb*.055,depth)+film*.035;
+ body+=film*(1.-depth)*(1.-depth)*.22;
+ body+=col.rgb*col.a*(.06+.05*sin(T*2.2))*(1.-depth*.5);
+ float shine=smoothstep(.16,0.,abs(l.y+.83-.12*l.x*l.x))*smoothstep(.9,.2,abs(l.x+.2));
+ body+=vec3(.8,1.,.95)*shine*.2;
+ c=mix(c,body,in_);
+ c+=mix(col.rgb,film,.45)*edge*(.6+tap*.9);
+ return c;}`;
+
+const ruler = document.createElement('canvas').getContext('2d');
+const titleWidth = (a, font = '700 16px') => { ruler.font = `${font} 'Sofia Sans Condensed'`; return ruler.measureText((a.pinned ? '★ ' : '') + a.name).width; };
+/** Share the places in rows: who needs you gets a whole row, the rest go in pairs of different width. */
+function layout(list, W, H) {
+  const rows = [];
+  for (let i = 0; i < list.length;) {
+    const big = list.length <= 4 || (PH[list[i].phase] < 2 && rows.filter(r => r.length === 1).length < 2);
+    const row = big ? [list[i++]] : list.slice(i, i += 2);
+    rows.push(row);
+  }
+  // an even count in pairs needs an even number of whole rows; the last cell may end alone
+  const weight = r => (list.length <= 4 ? 1 : r.length === 1 ? 1.12 : 1);
+  const sum = rows.reduce((s, r) => s + weight(r), 0);
+  const min = 62, long = rows.length * min > H, per = long ? 78 : Math.min(H / sum, 190);
+  let y = 0; const out = [];
+  rows.forEach((r, k) => {
+    // each pair shares the width by the length of its titles
+    const wide = r.map(a => titleWidth(a) + 26), fs = wide.reduce((s, v) => s + v, 0) > W ? 15 : 16;
+    const need = r.map(a => titleWidth(a, `700 ${fs}px`) + 26), spare = W - need.reduce((s, v) => s + v, 0);
+    const hh = per * weight(r), cut = r.length > 1 && clamp((need[0] + spare * (k % 2 ? 0.6 : 0.4)) / W, 0.4, 0.6);
+    if (r.length === 1) out.push({ x: 0, y, w: W, h: hh, wide: true });
+    else out.push({ x: 0, y, w: W * cut, h: hh, fs }, { x: W * cut, y, w: W * (1 - cut), h: hh, fs });
+    y += hh;
+  });
+  return { cells: out, height: y, long };
+}
+
+function home(el, api) {
+  const glass = h('canvas.world'), feed = h('.feed'), cells = h('.cells'), outline = h('canvas.outline');
+  feed.append(cells);
+  el.append(glass, feed, outline, api.usageEl(), api.newButton());
+  const B = new Float32Array(N * 4), C = new Float32Array(N * 4), now = new Float32Array(N * 4);
+  let agents = [], count = 0, size = '', top = 0, tap = [0, 0, 0], press = 0;
+  const base = api.list(cells, () => {});
+  function place(force) {
+    const W = feed.clientWidth, H = feed.clientHeight;
+    if (!W || !H) return;
+    const key = `${W} ${H}`;
+    if (!force && key === size) return;
+    size = key;
+    const L = layout(agents, W, H);
+    feed.classList.toggle('long', L.long); cells.style.height = `${L.height}px`;
+    const fr = feed.getBoundingClientRect(), hr = el.getBoundingClientRect();
+    top = fr.top - hr.top;
+    L.cells.forEach((c, i) => {
+      const it = cells.children[i], s = it.style, o = c.wide ? Math.min(c.h * 0.94, 92) : clamp(c.h - 34, 34, 60), name = titleWidth(agents[i], c.wide ? '800 19px' : `700 ${c.fs}px`);
+      const lines = name > c.w - 24 - (c.wide ? o + 8 : 0) && c.h > (c.wide ? 68 : 80) ? 2 : 1, rows = Math.floor((c.h - (c.wide ? 16 : 10) - lines * (c.wide ? 20 : 18)) / (c.wide ? 17 : 16));
+      it.classList.toggle('wide', !!c.wide);
+      for (const [k, v] of [['x', c.x + 2], ['y', c.y + 2], ['w', c.w - 4], ['hh', c.h - 4], ['o', o]]) s.setProperty(`--${k}`, `${v.toFixed(1)}px`);
+      s.setProperty('--fs', `${c.fs || 19}px`); s.setProperty('--nl', lines); s.setProperty('--rows', Math.max(1, rows));
+      B.set([fr.left - hr.left + c.x + c.w / 2, top + c.y + c.h / 2, c.w / 2 - 4.5, c.h / 2 - 4.5], i * 4);
+      C.set([...mixCol(COL[PH[agents[i].phase]], rgb(api.tint(agents[i].id)), 0.45), PH[agents[i].phase] < 2 ? 1 : 0], i * 4);
+    });
+    for (let i = count; i < agents.length; i++) now.set([B[i * 4], B[i * 4 + 1], 1, 1], i * 4);
+    count = agents.length;
+  }
+  const render = base.render;
+  base.render = all => { agents = all; render(all); place(true); };
+  new ResizeObserver(() => place()).observe(feed);
+  document.fonts.addEventListener('loadingdone', () => place(true));
+  el.addEventListener('pointerdown', e => { const r = el.getBoundingClientRect(); tap[0] = e.clientX - r.left; tap[1] = e.clientY - r.top; press = 1; });
+  el.addEventListener('pointermove', e => { if (press || e.pointerType === 'mouse') { const r = el.getBoundingClientRect(); tap[0] = e.clientX - r.left; tap[1] = e.clientY - r.top; } });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { press = 0; });
+  const ok = shader(glass, GLASS, () => {
+    const k = api.still ? 1 : 0.16;
+    for (let i = 0; i < N * 4; i++) now[i] = mix(now[i], B[i], k);
+    tap[2] = mix(tap[2], press, 0.2);
+    return { B: now, C, Count: count, Tap: [tap[0], tap[1], tap[2], 0], Top: feed.scrollTop };
+  });
+  if (!ok) el.classList.add('noglass');
+  const v = { five: 0, week: 0 };
+  sketch(outline, (ctx, w, hh, t) => {
+    const u = api.used(), k = api.still ? 1 : 0.05;
+    v.five = mix(v.five, u.five, k); v.week = mix(v.week, u.week, k);
+    // both lines start at the bottom centre and go round the screen
+    for (const [inset, val, c] of [[3, v.five, '#ffcf7d'], [9, v.week, '#8dffd2']]) {
+      const x = inset, y = inset, W = w - inset * 2, H = hh - inset * 2, r = 24 - inset, len = 2 * (W + H) - 8 * r + TAU * r;
+      ctx.beginPath(); ctx.moveTo(w / 2, y + H); ctx.arcTo(x, y + H, x, y, r); ctx.arcTo(x, y, x + W, y, r); ctx.arcTo(x + W, y, x + W, y + H, r); ctx.arcTo(x + W, y + H, x, y + H, r); ctx.closePath();
+      ctx.lineCap = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff1f'; ctx.setLineDash([]); ctx.stroke();
+      ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.setLineDash([len * val, len]); ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.setLineDash([16, len]); ctx.lineDashOffset = -((t * 60) % Math.max(20, len * val - 16)); ctx.stroke();
+      ctx.lineDashOffset = 0;
+    }
+  });
+  return base;
+}
+const mixCol = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
+
+const motes = (r => Array.from({ length: 26 }, () => [r(), r(), r()]))(random(63));
+/** The cell: its liquid is the context. */
+function stage(ctx, w, hh, t, { mem, x, y, r, phase }) {
+  const col = { wait: '#ffc45e', block: '#ff6b87', work: '#5fe6c6', done: '#9fb8ff', idle: '#9aa3b5' }[phase];
+  const L = 6, T = 6, W = w - 12, H = hh - 10;
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(L, T, W, H, 34); ctx.clip();
+  ctx.fillStyle = '#072420'; ctx.fillRect(0, 0, w, hh);
+  const top = T + H * (1 - mem);
+  for (const [k, a, s] of [[0, '33', 0.7], [1, '55', 1.1]]) {
+    const g = ctx.createLinearGradient(0, top, 0, hh); g.addColorStop(0, col + (k ? 'aa' : '55')); g.addColorStop(1, `#0b3b34${k ? 'ff' : '88'}`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, hh);
+    for (let i = 0; i <= w + 8; i += 8) ctx.lineTo(i, mem < 0.01 ? hh : top + Math.sin(i * 0.022 + t * s + k * 2) * 4 + Math.sin(i * 0.05 - t * s) * 2);
+    ctx.lineTo(w, hh); ctx.fill();
+  }
+  ctx.fillStyle = '#ffffff66';
+  for (const [a, b, c] of motes) { const yy = hh - ((b + t * 0.02 * (1 + c)) % 1) * H * mem; ctx.beginPath(); ctx.arc(a * w + Math.sin(t + b * 9) * 4, yy, 1 + c * 2.4, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  const g = ctx.createLinearGradient(0, 0, w, hh); g.addColorStop(0, '#8dffd2'); g.addColorStop(0.35, col); g.addColorStop(0.65, '#d38bff'); g.addColorStop(1, '#8dd9ff');
+  ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(L, T, W, H, 34); ctx.stroke();
+  ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(w * 0.5, T + 9, w * 0.2, 3, 0, 0, TAU); ctx.stroke();
+}
+
+/* ---------- a cell that divides: 1, 2 or 3 nuclei ---------- */
+const NEAR = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+function choose(pad, c) {
+  const cv = h('canvas'), figs = [0, 1, 2].map(() => c.orb()), still = matchMedia('(prefers-reduced-motion: reduce)');
+  pad.append(cv, c.group('m'), c.group('e'), ...figs);
+  let lean = [...NEAR[c.s.m]], pts = null, pull = [0, 0], down = null, acted = false;
+  sketch(cv, (ctx, w, hh, t) => {
+    const k = still.matches ? 1 : 0.13, cx = w / 2, cy = (hh - 56) / 2, n = c.s.e + 1;
+    lean = lean.map((v, i) => mix(v, NEAR[c.s.m][i], k));
+    const sep = n === 1 ? 0 : n === 2 ? 43 : 50;
+    const goal = figs.map((_, i) => {
+      const a = n === 2 ? (i ? 0 : Math.PI) : -Math.PI / 2 + i * TAU / 3, on = i < n;
+      return [cx + lean[0] * w * 0.07 + (on ? Math.cos(a) * sep : 0) + pull[0] * 0.25, cy + lean[1] * hh * 0.05 + (on ? Math.sin(a) * sep : 0) + pull[1] * 0.25, on ? 1 : 0];
+    });
+    pts = pts ? pts.map((p, i) => p.map((v, j) => mix(v, goal[i][j], k))) : goal;
+    const corner = NEAR.map(([x, y]) => [cx + x * (w / 2 - 43), y < 0 ? 28 : hh - 84]);
+    const tip = corner[0].map((_, j) => corner.reduce((s, p, m) => s + p[j] * (m === c.s.m ? 1 : 0), 0));
+    // the cell reaches for the chosen model with a soft neck
+    const body = r => {
+      for (const [x, y, on] of [...pts, [cx + lean[0] * w * 0.07, cy + lean[1] * hh * 0.05, 0]]) { ctx.beginPath(); ctx.arc(x, y, r * (0.7 + on * 0.3), 0, TAU); ctx.fill(); }
+      const dx = tip[0] - cx, dy = tip[1] - cy, d = Math.hypot(dx, dy), nx = -dy / d, ny = dx / d, a = r * 0.75, b = 30 + (r - 50), m = 5 + (r - 50);
+      const sx = cx + lean[0] * w * 0.07, sy = cy + lean[1] * hh * 0.05, mx = (sx + tip[0]) / 2 + dx * 0.12, my = (sy + tip[1]) / 2 + dy * 0.12;
+      ctx.beginPath(); ctx.moveTo(sx + nx * a, sy + ny * a); ctx.quadraticCurveTo(mx + nx * m, my + ny * m, tip[0] + nx * b * 0.7, tip[1] + ny * b * 0.7);
+      ctx.lineTo(tip[0] - nx * b * 0.7, tip[1] - ny * b * 0.7); ctx.quadraticCurveTo(mx - nx * m, my - ny * m, sx - nx * a, sy - ny * a); ctx.fill();
+    };
+    const wob = Math.sin(t * 2) * 1.2;
+    for (const [r, fill] of [[54 + wob, '#8dffd2'], [51 + wob, '#0e4a3f']]) { ctx.fillStyle = fill; body(r); }
+    corner.forEach((p, m) => {
+      const on = m === c.s.m;
+      ctx.beginPath(); ctx.ellipse(p[0], p[1], 43, 28, 0, 0, TAU); ctx.fillStyle = on ? '#0e4a3f' : '#0d302b'; ctx.fill();
+      ctx.strokeStyle = on ? '#8dffd2' : '#2c5a52'; ctx.lineWidth = on ? 3 : 1.5; ctx.stroke();
+    });
+    figs.forEach((f, i) => { f.style.left = `${pts[i][0]}px`; f.style.top = `${pts[i][1]}px`; f.style.opacity = clamp(pts[i][2]); });
+  });
+  // drag to a corner: model. Stretch sideways from the middle: the cell divides or joins again
+  pad.addEventListener('pointerdown', e => {
+    acted = false;
+    if (e.target.closest('.group-e')) return;
+    down = { x: e.clientX, y: e.clientY, e: c.s.e };
+  });
+  addEventListener('pointermove', function move(e) {
+    if (!pad.isConnected) { if (pts) removeEventListener('pointermove', move); return; }
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (!acted && Math.hypot(dx, dy) < 10) return;
+    acted = true; pull = [clamp(dx, -90, 90), clamp(dy, -90, 90)];
+    const r = pad.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / (r.height - 56);
+    if ((x < 0.3 || x > 0.7) && (y < 0.28 || y > 0.72)) c.set({ m: (x > 0.5 ? 1 : 0) + (y > 0.5 ? 2 : 0) });
+    else if (Math.abs(dx) > Math.abs(dy) * 1.5) c.set({ e: clamp(down.e + Math.round(dx / 70), 0, 2) });
+  });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { down = null; pull = [0, 0]; });
+  pad.addEventListener('click', e => { if (acted && e.detail) { acted = false; e.preventDefault(); e.stopPropagation(); } }, true);
+}
+
+start({
+  id: '63', next: true, others: true, choose, stage: { draw: stage },
+  home,
+  empty: { title: 'Aún no hay ninguna célula', text: 'Empieza un chat y nacerá la primera.' },
+  enter: r => {
+    const app = document.getElementById('app').getBoundingClientRect();
+    const it = r && document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find(e => e.matches('.item'));
+    const q = it?.getBoundingClientRect() || r, H = innerHeight;
+    if (!q) return [{ clipPath: 'inset(80% 30% 5% 30% round 40px)' }, { clipPath: 'inset(0 0 0 0 round 0px)' }];
+    return [{ clipPath: `inset(${Math.max(0, q.top)}px ${Math.max(0, app.right - q.right)}px ${Math.max(0, H - q.bottom)}px ${Math.max(0, q.left - app.left)}px round 30px)` }, { clipPath: 'inset(0px 0px 0px 0px round 4px)' }];
+  },
+});
+</script>
+</body>
+</html>

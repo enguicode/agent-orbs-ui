@@ -82,7 +82,7 @@ Tandas 9 y 10. Usan `kit/` como los 31–40, con `next: true` en `start()`; los 
 | 49 Mercurio | Gotas de metal líquido que se unen | Dos tubos de mercurio | Anillo líquido | Gota que se arrastra por doce huecos |
 | 50 Papel | Colinas de papel recortado con luz detrás | Sol y luna en su arco | Capas de papel iluminadas | Tres colinas |
 
-- [x] En la portada, cada orbe lleva siempre a la vista su título y la última respuesta del agente (nunca «Escribiendo…» en su lugar). No hace falta tocar ni seleccionar nada; si no caben todos, se baja. «Chat nuevo» va debajo de la lista, sin tapar textos. La estrella marca los anclados.
+- [x] En la portada, cada orbe de la lista lleva escritos su título y la última respuesta del agente (nunca «Escribiendo…» en su lugar), sin tocar ni seleccionar nada. Solo caben de 2 a 4 orbes por pantalla y para los demás hay que bajar: **no cumple** «que en todo momento se vean todos», que es lo que se pidió. Lo retoman los 61–65. «Chat nuevo» va debajo de la lista, sin tapar textos. La estrella marca los anclados.
 - [x] No existe «encargo»: todo son chats. «Chat nuevo» abre la misma pantalla, con los mismos controles y opciones (adjuntar, modelo y esfuerzo, proyecto, título, anclar, compactar). Nace al enviar el primer mensaje; el título sale de él si no se ha puesto otro. Salir antes no pierde el borrador ni sus ajustes.
 - [x] En el chat, la parte de arriba (entre 1/4 y 1/3 del alto, también con teclado) muestra el orbe en grande y el contexto usado, con dibujo y número.
 - [x] El uso de 5 horas y el semanal son un dibujo propio en cada diseño, con el porcentaje y la hora de reinicio en texto.
@@ -107,6 +107,31 @@ Tandas 11 y 12. Mismo contrato `next: true` en `kit/` que 41–50, sin tocar los
 | 59 Nebulosa | Tarjetas sobre una nebulosa con estrellas | Dos discos de acreción | Disco gravitacional orbitando | Brazos espirales de galaxia |
 | 60 Sumi | Pinceladas ensō sobre papel nocturno | Dos círculos ensō con sello rojo | Gran pincelada ensō | Cuatro columnas de caligrafía |
 
-- [x] Los diez cumplen los mismos requisitos funcionales, táctiles, de accesibilidad, sin WebGL y sin «·»/«•» que 41–50.
+- [x] Los diez cumplen (con el mismo límite: no se ven todos los orbes a la vez) los mismos requisitos funcionales, táctiles, de accesibilidad, sin WebGL y sin «·»/«•» que 41–50.
 - [x] Fuentes de Google Fonts con licencia OFL comprobada (carpeta `ofl/` de google/fonts, comprobado el 30-nov-2026).
 - [x] `tests/kit.py` pasa los diez en los tres tamaños de móvil y en PC.
+
+## Diseños 61–65: de cero (`61-*.html` … `65-*.html`)
+
+Tanda 13. Los 41–60 no convencieron: se esperaba más sorpresa y que se hiciera lo pedido. Estos cinco parten del encargo, no de la lista común. El encargo, literal:
+
+> Te tienes que currar 10 mas que diga yo WTF pero coño has hecho esto tan requetereguapo???????? Me gustaría que en todo momento se vea. Títulos y respuestas de todos los orbes. Que tanto en nuevo e cargo como en chats tenga las mismas opciones. Creo q mejor convertir encargo en chat. Y además que entre 1/3 o 1/4 del chat arriba se vea el orbe medio en grande con el uso de contexto de chat. Y en la portada hay que cambiar la forma en la q s enseña la ventana de 5 horas y semanal. Tambken cambiar el selector de modelo y de esfuerzo.
+
+La sorpresa está en cómo funciona cada uno, no en el fondo:
+
+| N.º | Portada | Uso de 5 horas y semanal | Orbe y contexto en el chat | Modelo y esfuerzo | De la portada al chat |
+| --- | --- | --- | --- | --- | --- |
+| 61 Pliegue | Una hoja plegada en acordeón, un pliegue por orbe. Al pasar el dedo, el pliegue se abre debajo | Dos cintas a lo largo de los bordes de la pantalla | El orbe asoma detrás de la hoja; los pliegues gastados son el contexto | Un abanico: la varilla es el modelo; cuánto se abre, el esfuerzo | El pliegue se despliega hasta llenar la pantalla |
+| 62 Frase | Un solo texto seguido con los orbes como letras; crece hasta llenar la pantalla justa | La primera frase lo cuenta y se subraya según lo usado | Orbe gigante cortado por el borde; el texto lo rodea y un anillo de letras es el contexto | Una frase con dos palabras que giran | Te metes dentro de la letra |
+| 63 Membrana | Células vivas que ocupan toda la pantalla: más grandes las que te esperan | El contorno entero de la pantalla, en dos líneas | El orbe flota en el líquido de su célula, que sube con el contexto | La célula se divide en 1, 2 o 3 (esfuerzo); cuatro núcleos (modelo) | La célula crece y se come la pantalla |
+| 64 Estanque | Los textos están bajo el agua: al tocar, las ondas los deforman y los orbes flotan | Dos ondas alrededor del botón «Chat nuevo» | Medio orbe asoma del agua; el nivel es el contexto | Mantener pulsado un modelo: cuanto más, mayor la gota (esfuerzo) | Una onda sale del orbe y descubre el chat |
+| 65 Relieve | Textos grabados en piedra que iluminan los propios orbes y el dedo | Una grieta de luz que parte la pantalla por la mitad | El orbe es la lámpara de una hornacina e ilumina los mensajes; su arco es el contexto | Dos anillos de piedra que se giran, como una caja fuerte | La luz del orbe inunda la pantalla |
+
+- [ ] **(pendiente)** Con los 14 chats de ejemplo, la portada enseña a la vez los 14 títulos y las 14 respuestas (la respuesta, recortada si es larga), sin bajar ni tocar, a 360×640, 360×780 y 430×932. Con 30 no caben con letra legible y se baja.
+- [ ] **(pendiente)** Dentro del chat, una tira fija bajo el orbe lleva el título y la respuesta de todos los demás; se desliza de lado y al tocar uno se cambia de chat. A la vez caben uno o dos. Con el teclado abierto se esconde.
+- [ ] **(pendiente)** Todo son chats: el nuevo y los ya empezados tienen los mismos controles y opciones, como en 41–60.
+- [ ] **(pendiente)** El orbe y el contexto (dibujo y número) ocupan entre 1/4 y 1/3 del alto del chat, colocados de forma distinta en cada diseño.
+- [ ] **(pendiente)** Uso con porcentaje y hora de reinicio en texto. El selector tiene su propio gesto en cada diseño y también funciona tocando y con el teclado.
+- [ ] **(pendiente)** El estado se entiende sin depender del color. Sin WebGL o con movimiento reducido se lee y se usa todo. Sin «·» ni «•».
+- [ ] **(pendiente)** Fuentes con licencia OFL comprobada y ningún dato privado.
+- [ ] **(pendiente)** `tests/kit.py` prueba los cinco en los tres tamaños de móvil y en PC; los 31–60 siguen pasando.

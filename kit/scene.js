@@ -30,9 +30,11 @@ let quality = 0.75; // pixels per CSS pixel in shaders; drops on slow phones
 /**
  * Full-canvas fragment shader. `body` defines `vec3 scene(vec2 p)`, with p in CSS pixels from the top left.
  * It can use R (size), T (seconds), noise() and fbm(). `values()` returns the other uniforms, declared in `body`.
+ * A value can be { image: canvas, ver }: it is a texture, sent again when `ver` changes.
+ * `opts.q` fixes the pixels per CSS pixel (for text) and `opts.live` draws every frame.
  * Without WebGL the canvas is removed and the design's plain background stays.
  */
-export function shader(canvas, body, values = () => ({})) {
+export function shader(canvas, body, values = () => ({}), opts = {}) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl) { canvas.hidden = true; return null; }
   const src = `precision highp float;uniform vec2 R;uniform float T,K;
@@ -41,14 +43,14 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
 ${body}
 void main(){vec2 p=vec2(gl_FragCoord.x,R.y*K-gl_FragCoord.y)/K;vec3 c=scene(p);gl_FragColor=vec4(c+(hash(gl_FragCoord.xy)-.5)/200.,1.);}`;
-  let prog = null, where = {};
+  let prog = null, where = {}, tex = {};
   function compile() {
     const part = (type, code) => {
       const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s));
       return s;
     };
-    prog = gl.createProgram(); where = {};
+    prog = gl.createProgram(); where = {}; tex = {};
     gl.attachShader(prog, part(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
     gl.attachShader(prog, part(gl.FRAGMENT_SHADER, src));
     gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog); gl.useProgram(prog);
@@ -60,13 +62,26 @@ void main(){vec2 p=vec2(gl_FragCoord.x,R.y*K-gl_FragCoord.y)/K;vec3 c=scene(p);g
   // phones drop the context when the app is in the background
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); prog = null; });
   canvas.addEventListener('webglcontextrestored', () => { try { compile(); } catch { canvas.hidden = true; } });
+  function image(name, v) {
+    const n = tex[name] ??= { unit: Object.keys(tex).length, id: gl.createTexture(), ver: -1 };
+    gl.activeTexture(gl.TEXTURE0 + n.unit); gl.bindTexture(gl.TEXTURE_2D, n.id);
+    if (n.ver !== v.ver) {
+      n.ver = v.ver;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v.image);
+      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    }
+    gl.uniform1i(at(name), n.unit);
+  }
   const at = name => (where[name] ??= gl.getUniformLocation(prog, name));
-  return add(canvas, { gpu: true, draw(s, t) {
+  return add(canvas, { gpu: true, live: opts.live, draw(s, t) {
     if (!prog) return;
-    if (!s.w || s.k !== quality) { s.k = quality; fit(s, s.k); gl.viewport(0, 0, canvas.width, canvas.height); if (!s.w) return; }
+    const q = opts.q || quality;
+    if (!s.w || s.k !== q) { s.k = q; fit(s, s.k); gl.viewport(0, 0, canvas.width, canvas.height); if (!s.w) return; }
     gl.uniform2f(at('R'), s.w, s.h); gl.uniform1f(at('T'), t); gl.uniform1f(at('K'), s.k);
     for (const [name, v] of Object.entries(values(s))) {
-      if (typeof v === 'number') gl.uniform1f(at(name), v);
+      if (v.image) image(name, v);
+      else if (typeof v === 'number') gl.uniform1f(at(name), v);
       else if (v instanceof Float32Array) gl.uniform4fv(at(name), v);
       else gl[`uniform${v.length}f`](at(name), ...v);
     }
@@ -82,7 +97,7 @@ function tick(now) {
   for (const s of all) {
     if (!s.canvas.isConnected) { if (now - s.born > 4000) { all.delete(s); seen.unobserve(s.canvas); sized.unobserve(s.canvas); } continue; }
     s.born = now;
-    if (!s.inView || (still.matches && frame % 10) || (s.gpu && frame % 2)) continue;
+    if (!s.inView || (still.matches && frame % 10) || (s.gpu && !s.live && frame % 2)) continue;
     if (!s.canvas.checkVisibility({ visibilityProperty: true })) continue;
     s.draw(s, still.matches ? 8 : now / 1000);
     gpu ||= s.gpu;

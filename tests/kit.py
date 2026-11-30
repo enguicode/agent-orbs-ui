@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Touch tests for designs 31-60, with real touch events (CDP) in headless Chromium.
+"""Touch tests for designs 31-65, with real touch events (CDP) in headless Chromium.
 
 Usage: python3 -m http.server 8391 --bind 127.0.0.1   (from the repo root, in another shell)
        python3 tests/kit.py [31 32 ...]
 Needs Playwright for Python. It cannot check the real keyboard or pull-to-refresh: use a phone for those.
 """
-import asyncio, base64, glob, os, sys
+import asyncio, base64, glob, math, os, sys
 from playwright.async_api import async_playwright
 
 BASE = os.environ.get('BASE', 'http://127.0.0.1:8391')
@@ -247,7 +247,7 @@ async def home_actions(r, w, h):
 async def home_next(r, w, h):
     """41-50: every title and last reply is written on the home, and both can be read and tapped."""
     p, ev = r.p, r.ev
-    for n in (14, 30):
+    for n in () if r.name >= '61' else (14, 30):
         await r.load('' if n == 14 else '?agents=30')
         bad = await ev("""n=>{const out=[],feed=document.querySelector('.feed'),list=kitStore.sorted();
           if(document.querySelectorAll('.item').length!==n) out.push('items');
@@ -270,11 +270,15 @@ async def home_next(r, w, h):
             r.check(False, f'home with {n}: {x}')
     await r.load()
     text = await p.locator('.gauges').inner_text()
-    r.check('5 horas 38 %' in text and 'Semana 61 %' in text and text.count('hasta') == 2, f'usage in text: {text!r}')
+    r.check('38 %' in text and '61 %' in text and '5 horas' in text and 'semana' in text.lower() and text.count('hasta') == 2, f'usage in text: {text!r}')
     r.check(await ev("[...document.querySelectorAll('.gauges span')].every(e=>{const q=e.getBoundingClientRect(),g=e.parentElement.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&q.top>=g.top&&q.bottom<=g.bottom+1})"), 'usage text fits')
+    if r.name >= '61':
+        await r.load('?agents=30')
     b = await p.locator('.feed').bounding_box()
     await r.swipe(w / 2, b['y'] + b['height'] * .8, w / 2, b['y'] + b['height'] * .2); await p.wait_for_timeout(500)
-    r.check(await ev("document.querySelector('.feed').scrollTop") > 60 and await r.chat_id() is None, 'the list scrolls with a finger')
+    r.check(await ev("(f=>f.scrollTop>60||f.scrollHeight<=f.clientHeight+60)(document.querySelector('.feed'))") and await r.chat_id() is None, 'the list scrolls with a finger')
+    if r.name >= '61':
+        await r.load()
     # every chat: figure, context and its name side by side
     for i in (await ev("kitStore.sorted().map(a=>a.id)")):
         await ev("i=>{location.hash='#chat/'+i}", i); await p.wait_for_timeout(700 if i == 'f1a70c31' else 90)
@@ -287,8 +291,115 @@ async def home_next(r, w, h):
     r.check(not await ev("/[·•]/.test(document.body.innerText)"), 'no dot separators')
 
 
+async def all_seen(r, w, h):
+    """61-65: the 14 titles and replies are on the screen at once, and the chat keeps the other chats under the figure."""
+    p, ev = r.p, r.ev
+    await r.load(); await p.wait_for_timeout(1200)
+    for x in await ev("""()=>{const out=[],feed=document.querySelector('.feed'),add=document.querySelector('.home>.add').getBoundingClientRect(),g=document.querySelector('.gauges');
+      const boxes=[],use=[...g.querySelectorAll('.five,.week')].map(e=>e.getBoundingClientRect());
+      if(feed.scrollHeight>feed.clientHeight+1) out.push('it scrolls '+feed.scrollHeight+'/'+feed.clientHeight);
+      for(const a of kitStore.sorted()){const it=feed.querySelector(`.orb[data-agent="${a.id}"]`).closest('.item'),last=[...a.msgs].reverse().find(m=>m.from==='agent')?.text||'Todavía no ha contestado';
+        if(!a.name.startsWith(it.querySelector('.name').textContent.replace('…',''))) out.push('title '+a.name);
+        const said=it.querySelector('.reply').textContent.replace('…','').trim(); if(said.length<6||!last.startsWith(said)) out.push('reply '+said);
+        for(const s of ['.name','.reply']) for(const q of it.querySelector(s).getClientRects()){
+          if(q.width<8) continue; // the space that hangs at the end of a line
+          const t=document.elementFromPoint(q.x+Math.min(20,q.width/2),q.y+q.height/2);
+          if(q.height<12||q.width<3||q.top<0||q.left<0||q.right>innerWidth||q.bottom>innerHeight||!it.contains(t)) out.push(`${s} hidden ${a.name} ${[q.x,q.y,q.right,q.bottom].map(Math.round)}`);
+          for(const o of [add,...use]) if(q.left<o.right-1&&q.right>o.left+1&&q.top<o.bottom-3&&q.bottom>o.top+3) out.push(`${s} under the button or the usage: ${a.name}`);
+          boxes.push([a.name+s,q,getComputedStyle(it.querySelector(s)).display==='inline'])}}
+      boxes.forEach(([x,a,inl],i)=>boxes.slice(i+1).forEach(([y,b])=>{const k=inl?9:2;if(a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-k&&a.bottom>b.top+k)out.push(`overlap ${x} / ${y}`)}));
+      return out.slice(0,8)}"""):
+        r.check(False, f'home {w}x{h}: {x}')
+    await r.load('?agents=30')
+    r.check(await ev("""()=>{const feed=document.querySelector('.feed');return [...document.querySelectorAll('.item')].length===30&&[...document.querySelectorAll('.item')].every(it=>{it.scrollIntoView({block:'center'});const f=feed.getBoundingClientRect();return ['.name','.reply'].every(s=>{const q=it.querySelector(s).getBoundingClientRect();return q.height>=12&&q.top>=f.top-2&&q.bottom<=f.bottom+2})})}"""), '30 chats can be reached by scrolling')
+    # the other chats, inside a chat
+    await r.load('', '#chat/1c5fa96e'); await p.wait_for_timeout(300)
+    r.check(await ev("(()=>{const o=[...document.querySelectorAll('.other')];return o.length===13&&!o.some(e=>e.firstChild.dataset.agent==='1c5fa96e')&&o.every(e=>e.querySelector('.name').textContent&&e.querySelector('.reply').textContent)})()"), 'the other 13 chats, with title and reply')
+    b = await p.locator('.others').bounding_box(); y = b['y'] + b['height'] / 2
+    await r.swipe(w * .8, y, w * .2, y); await p.wait_for_timeout(700)
+    r.check(await ev("document.querySelector('.others').scrollLeft") > 60 and await r.chat_id() == '1c5fa96e', 'the strip slides')
+    await ev("document.querySelector('.others').scrollLeft=0"); await p.wait_for_timeout(200)
+    first = await ev("document.querySelector('.other .orb').dataset.agent"); depth = await ev('history.length')
+    await p.locator('.other').first.tap(); await p.wait_for_timeout(700)
+    r.check(await r.chat_id() == first and await ev('history.length') == depth, 'touching one changes the chat')
+    await p.go_back(); r.check(await r.closed(), 'and back goes home')
+
+
+async def chooser(r, w, h):
+    """61-65: every picker has real radio buttons and its own gesture."""
+    p, ev = r.p, r.ev
+    chosen = lambda: ev("(a=>a.model+' '+a.effort)(kitStore.get('1c5fa96e'))")
+    async def opened(model='Sonnet', effort='medio'):
+        await r.load(); await ev("([m,e])=>kitStore.set('1c5fa96e',{model:m,effort:e})", [model, effort])
+        await ev("location.hash='#chat/1c5fa96e'"); await p.wait_for_timeout(900)
+        await p.locator('.setup').tap(); await p.wait_for_timeout(1100)
+    await opened()
+    r.check(await chosen() == 'Sonnet medio', f'opening changes nothing: {await chosen()}')
+    for a in await ev(AUDIT):
+        r.check(False, f'picker {w}x{h}: {a}')
+    r.check(await ev("(()=>{const d=document.querySelector('dialog[open]');return d.scrollHeight<=d.clientHeight+1&&d.getBoundingClientRect().top>=0})()"), 'the whole picker fits')
+    for k, words in (('m', ['Haiku', 'Fable', 'Opus', 'Sonnet']), ('e', ['alto', 'bajo', 'medio'])):
+        for word in words:
+            at = await ev("([k,v])=>{const e=[...document.querySelectorAll(`.group-${k} .opt`)].find(x=>x.textContent===v);if(document.querySelector('.group').scrollHeight>document.querySelector('.group').clientHeight+4)e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();return [q.x+Math.min(q.width/2,60),q.y+q.height/2,q.width,q.height,q.left,q.right]}", [k, word])
+            r.check(at[2] >= 43 and at[3] >= 43 and at[4] >= 0 and at[5] <= w, f'{word} can be tapped {at}')
+            await p.touchscreen.tap(at[0], at[1]); await p.wait_for_timeout(700)
+            r.check(word in (await chosen()).split(), f'tap chooses {word}: {await chosen()}')
+            r.check(word in await p.locator('.chosen').text_content(), f'{word} is written')
+    await ev("document.querySelector('.group-m input:checked').focus()"); await p.keyboard.press('ArrowDown'); await p.wait_for_timeout(500)
+    r.check(await chosen() == 'Haiku medio', f'arrow keys choose too: {await chosen()}')
+    n = r.name[:2]; await opened(); b = await p.locator('.choose').bounding_box()
+    x0, y0, cw, ch = b['x'], b['y'], b['width'], b['height']
+    if n == '61':
+        await r.swipe(x0 + cw * .5, y0 + ch * .4, x0 + cw * .93, y0 + ch * .82); await p.wait_for_timeout(400)
+        r.check(await chosen() == 'Sonnet alto', f'opening the fan: {await chosen()}')
+        await r.swipe(x0 + cw * .9, y0 + ch * .82, x0 + cw * .58, y0 + ch * .2); await p.wait_for_timeout(400)
+        r.check(await chosen() == 'Sonnet bajo', f'closing the fan: {await chosen()}')
+    if n == '62':
+        g = await p.locator('.group-m').bounding_box(); x, y = g['x'] + 60, g['y'] + g['height'] / 2
+        await r.swipe(x, y, x, y - 62, hold=30); await p.wait_for_timeout(1300)
+        r.check((await chosen()).split()[0] == 'Haiku', f'turning the word: {await chosen()}')
+    if n == '63':
+        await r.swipe(x0 + cw / 2, y0 + ch * .42, x0 + cw * .85, y0 + ch * .05); await p.wait_for_timeout(400)
+        r.check((await chosen()).split()[0] == 'Opus', f'dragging to a corner: {await chosen()}')
+        await opened()
+        await r.swipe(x0 + cw * .4, y0 + ch * .42, x0 + cw * .4 + 75, y0 + ch * .42); await p.wait_for_timeout(400)
+        r.check(await chosen() == 'Sonnet alto', f'stretching divides it: {await chosen()}')
+    if n == '64':
+        q = await p.locator('.group-m .opt').first.bounding_box(); x, y = q['x'] + q['width'] / 2, q['y'] + q['height'] * .6
+        for ms, want in ((520, 'Fable bajo'), (960, 'Fable medio'), (1600, 'Fable alto')):
+            await opened()
+            await r.swipe(x, y, x, y, steps=1, hold=ms); await p.wait_for_timeout(500)
+            r.check(await chosen() == want, f'{ms} ms: {await chosen()}')
+    if n == '65':
+        cx, cy, R = x0 + cw / 2, y0 + ch / 2, min(cw, ch) / 2 - 4
+        for radius, want in ((.84, 'Opus medio'), (.5, 'Opus bajo')):
+            turn = math.pi / 2 if radius > .6 else math.pi * 2 / 3
+            pts = [(cx + R * radius * math.cos(-math.pi / 2 + turn * i / 14), cy + R * radius * math.sin(-math.pi / 2 + turn * i / 14)) for i in range(15)]
+            await r.cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': pts[0][0], 'y': pts[0][1]}]})
+            for px, py in pts[1:]:
+                await r.cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': px, 'y': py}]}); await p.wait_for_timeout(16)
+            await r.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await p.wait_for_timeout(400)
+            r.check(await chosen() == want, f'turning a ring: {await chosen()} / {want}')
+    await p.go_back(); await p.wait_for_timeout(400)
+    r.check(await p.locator('dialog[open]').count() == 0 and await r.chat_id() == '1c5fa96e', 'back closes only the picker')
+    r.check((await chosen()).split()[0] in await p.locator('.setup').inner_text(), 'the button shows the choice')
+
+
+async def g61(r, w, h):
+    p, ev = r.p, r.ev
+    await r.load(); await p.wait_for_timeout(900)
+    b = await p.locator('.feed').bounding_box()
+    at = lambda: ev("[...document.querySelectorAll('.item')].findIndex(e=>e.classList.contains('open'))")
+    r.check(await at() == 0, f'the first fold starts open: {await at()}')
+    await r.swipe(w / 2, b['y'] + 20, w / 2, b['y'] + b['height'] * 9.5 / 14, ms=30); await p.wait_for_timeout(1000)
+    r.check(await at() == 9 and await r.chat_id() is None, f'sliding opens the fold under the finger: {await at()}')
+    want = await ev("document.querySelector('.item.open .orb').dataset.agent")
+    await p.locator('.item.open').tap(); await p.wait_for_timeout(700)
+    r.check(await r.chat_id() == want, 'touching it opens its chat')
+
+
 async def picker(r, w, h):
-    """41-50: one gesture chooses model and effort."""
+    """41-60: one gesture chooses model and effort."""
     p, ev = r.p, r.ev
     await r.load('', '#chat/1c5fa96e'); await p.wait_for_timeout(300)
     chosen = lambda: ev("(a=>a.model+' '+a.effort)(kitStore.get('1c5fa96e'))")
@@ -332,7 +443,7 @@ async def new_chat(r, w, h):
     """41-50: a new chat is a chat, with the same options, and is born with its first message."""
     p, ev = r.p, r.ev
     options = lambda: ev("[...document.querySelectorAll('dialog[open] .row')].map(e=>e.firstChild.textContent)")
-    controls = lambda: ev("[...document.querySelectorAll('.chat button,.chat textarea')].filter(e=>!e.closest('.log')&&e.checkVisibility()).map(e=>e.className)")
+    controls = lambda: ev("[...document.querySelectorAll('.chat button,.chat textarea')].filter(e=>!e.closest('.log,.others')&&e.checkVisibility()).map(e=>e.className)")
     await r.load('', '#chat/1c5fa96e'); await p.wait_for_timeout(300)
     old = await controls()
     await p.locator('.head .icon').last.tap(); await p.wait_for_timeout(350); old_rows = await options()
@@ -347,8 +458,11 @@ async def new_chat(r, w, h):
     await p.locator('.head .icon').last.tap(); await p.wait_for_timeout(350)
     r.check(await options() == old_rows and len(old_rows) == 6, f'same options: {await options()} / {old_rows}')
     await p.get_by_text('Modelo y esfuerzo').first.tap(); await p.wait_for_timeout(500)
-    spot = p.locator('.spot').nth(8); b = await spot.bounding_box()
-    await p.touchscreen.tap(b['x'] + 24, b['y'] + 24); await p.wait_for_timeout(100)
+    if r.name >= '61':
+        await ev("document.querySelector('.group-m .opt:nth-child(3) input').click();document.querySelector('.group-e .opt:nth-child(3) input').click()"); await p.wait_for_timeout(700)
+    else:
+        spot = p.locator('.spot').nth(8); b = await spot.bounding_box()
+        await p.touchscreen.tap(b['x'] + 24, b['y'] + 24); await p.wait_for_timeout(100)
     await p.go_back(); await p.wait_for_timeout(400)
     await p.locator('.project').tap(); await p.wait_for_timeout(400)
     await p.locator('dialog [name=project]').fill('Faro'); await p.get_by_text('Usar este proyecto').tap(); await p.wait_for_timeout(400)
@@ -366,7 +480,7 @@ async def new_chat(r, w, h):
     r.check(await p.locator('.hello').count() == 0, 'the welcome text goes away')
     await p.wait_for_function("i=>kitStore.get(i).msgs.some(m=>m.from==='agent')", arg=fresh, timeout=20000)
     await p.go_back(); r.check(await r.closed(), 'back from the new chat')
-    r.check(await ev("i=>{const it=document.querySelector(`.feed .orb[data-agent=\"${i}\"]`)?.closest('.item');return !!it&&it.querySelector('.reply').textContent===[...kitStore.get(i).msgs].reverse().find(m=>m.from==='agent').text}", fresh), 'it is on the home with its reply')
+    r.check(await ev("i=>{const it=document.querySelector(`.feed .orb[data-agent=\"${i}\"]`)?.closest('.item');return !!it&&it.querySelector('.reply').textContent.replace('…','')&&[...kitStore.get(i).msgs].reverse().find(m=>m.from==='agent').text.startsWith(it.querySelector('.reply').textContent.replace('…',''))}", fresh), 'it is on the home with its reply')
     r.check(await ev("!document.querySelector('.home .orb.away')&&!document.querySelector('.flight')"), 'no figure is left hidden or flying')
     await p.locator('.home>.add').tap(); await p.wait_for_timeout(900)
     r.check(await r.chat_id() not in (None, fresh), 'the next one is another chat')
@@ -376,7 +490,7 @@ async def stress(r, w, h):
     p, ev, new = r.p, r.ev, r.name >= '41'
     await r.load()
     # usage sheet and demo reset (two taps)
-    await p.locator('.gauges' if new else '.usage').tap(); await p.wait_for_timeout(350)
+    await p.locator('.gauges .five' if r.name >= '61' else '.gauges' if new else '.usage').tap(); await p.wait_for_timeout(350)
     reset = p.get_by_text('Restablecer demo'); await reset.tap()
     await p.get_by_text('Toca otra vez para borrar').tap(); await p.wait_for_timeout(500)
     r.check(await ev("kitStore.state.agents.length") == 14, 'demo reset')
@@ -676,7 +790,7 @@ async def holds(r, w, h):
     p, ev = r.p, r.ev
     await r.load()
     hit = await ev("""()=>{for(const c of document.querySelectorAll('.home .orb')){if(!c.checkVisibility({opacityProperty:true}))continue;const q=c.getBoundingClientRect(),x=q.x+q.width/2,y=q.y+q.height/2;
-      const t=document.elementFromPoint(x,y);if(q.width>40&&t&&t.closest('button')?.contains(c))return{x,y,id:c.dataset.agent}}}""")
+      const t=document.elementFromPoint(x,y);if(q.width>24&&t&&t.closest('button,a')?.contains(c))return{x,y,id:c.dataset.agent}}}""")
     r.check(bool(hit), 'a figure can be pressed')
     if not hit:
         return
@@ -705,7 +819,8 @@ async def main():
                 page.on('pageerror', lambda e, r=r: r.check(False, f'page error: {e}'))
                 page.on('console', lambda m, r=r: r.check(False, f'console: {m.text}') if m.type == 'error' else None)
                 new = f[:2] >= '41'
-                for part in (common, globals().get(f'g{f[:2]}'), home_next if new else None, picker if new else None, holds,
+                for part in (common, globals().get(f'g{f[:2]}'), home_next if new else None, all_seen if f[:2] >= '61' else None,
+                             (chooser if f[:2] >= '61' else picker) if new else None, holds,
                              new_chat if new else home_actions, stress, flow if k != 1 else None):
                     if not part:
                         continue

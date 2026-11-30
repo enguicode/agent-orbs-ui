@@ -1,6 +1,7 @@
 // App shell for designs 31-50: history layers, chat, sheets, new task and the figure's flight.
 // Each design passes its own home and its own chat pieces to start().
-// 41-50 use `next: true`: every task is a chat, and they also pass `usage`, `stage` and `picker` drawings.
+// 41-60 use `next: true`: every task is a chat, and they also pass `usage`, `stage` and `picker` drawings.
+// 61-65 swap `picker` for `choose` (their own gesture), may draw usage anywhere with api.used(), and add `others` inside the chat.
 import { createStore, PHASES, MODELS, EFFORTS } from './store.js';
 import { art } from './data.js';
 import { orb, setOrb, pokeOrb, tint } from './orbs.js';
@@ -156,7 +157,7 @@ export function start(D) {
     el.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 9) cancel(); });
     for (const t of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(t, cancel);
     el.addEventListener('contextmenu', e => { e.preventDefault(); if (!held && !D.ownHold) { cancel(); held = true; actions(id); } });
-    el.addEventListener('click', e => { if (held) { held = false; e.stopImmediatePropagation(); return; } tap(e); });
+    el.addEventListener('click', e => { if (el.href) e.preventDefault(); if (held) { held = false; e.stopImmediatePropagation(); return; } tap(e); });
   }
 
   /* ---------- layers: sheets, photo, new task ---------- */
@@ -276,7 +277,8 @@ export function start(D) {
     const five = text('five'), week = text('week'), cv = h('canvas');
     const el = h('button.gauges', { onclick: usageSheet }, cv, five, week);
     const v = { five: 0, week: 0 };
-    sketch(cv, (ctx, w, hh, t) => {
+    if (!D.usage) cv.hidden = true;
+    else sketch(cv, (ctx, w, hh, t) => {
       const u = store.state.usage, k = still.matches ? 1 : 0.06;
       v.five = mix(v.five, u.five / 100, k); v.week = mix(v.week, u.week / 100, k);
       D.usage.draw(ctx, w, hh, t, v);
@@ -284,8 +286,10 @@ export function start(D) {
     const paint = () => {
       const u = store.state.usage;
       const put = (box, a, b) => { box.firstChild.textContent = a; box.lastChild.textContent = b; };
+      const until = new Date(u.weekReset).toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+      if (D.sentence) el.replaceChildren(...D.sentence(u, clock(u.fiveReset), until));
       put(five, `5 horas ${u.five} %`, `hasta ${clock(u.fiveReset)}`);
-      put(week, `Semana ${u.week} %`, `hasta ${new Date(u.weekReset).toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', '')}`);
+      put(week, `Semana ${u.week} %`, `hasta ${until}`);
       el.setAttribute('aria-label', `Uso: ${u.five} % en 5 horas, ${u.week} % esta semana. Ver detalles`);
     };
     paint(); store.on(paint);
@@ -294,8 +298,36 @@ export function start(D) {
 
   /* ---------- 41-50: model, effort and project ---------- */
   const setupText = a => `${a.model}, esfuerzo ${a.effort}`;
+  /** 61-65: the design builds its own picker. `group(k)` gives the real radio buttons of models ('m') or efforts ('e'). */
+  function chooseSheet() {
+    const id = cur, a = store.get(id), lists = { m: MODELS, e: EFFORTS }, hooks = [], inputs = { m: [], e: [] };
+    const s = { m: Math.max(0, MODELS.indexOf(a.model)), e: Math.max(0, EFFORTS.indexOf(a.effort)) };
+    const chosen = h('p.chosen', { 'aria-live': 'polite' });
+    function paint() {
+      for (const k of ['m', 'e']) inputs[k].forEach((r, i) => { r.checked = i === s[k]; });
+      chosen.replaceChildren(h('b', {}, MODELS[s.m]), ' ', h('span', {}, `esfuerzo ${EFFORTS[s.e]}`));
+      for (const f of hooks) f(s);
+    }
+    const ctx = {
+      id, s, MODELS, EFFORTS, on: f => hooks.push(f), orb: (cls = 'thumb') => orb(id, a.phase, cls),
+      set(next) {
+        const m = next.m ?? s.m, e = next.e ?? s.e;
+        if (m === s.m && e === s.e) return;
+        Object.assign(s, { m, e }); navigator.vibrate?.(8);
+        store.set(id, { model: MODELS[m], effort: EFFORTS[e] }); paint();
+      },
+      group: k => h(`.group.group-${k}`, { role: 'radiogroup', 'aria-label': k === 'm' ? 'Modelo' : 'Esfuerzo' }, lists[k].map((v, i) => {
+        const r = inputs[k][i] = h('input', { type: 'radio', name: `choose-${k}`, 'aria-label': v, onchange: () => ctx.set({ [k]: i }) });
+        return h('label.opt', { 'data-i': String(i) }, r, h('span', {}, v));
+      })),
+    };
+    const pad = h('.choose');
+    D.choose(pad, ctx); paint();
+    dialog('setup', d => d.append(dhead('Modelo y esfuerzo'), chosen, pad), { swap: true });
+  }
   /** Twelve places, one per model and effort. Drag the figure, tap a place or use the arrow keys. */
   function pickerSheet() {
+    if (D.choose) { chooseSheet(); return; }
     const id = cur, a = store.get(id), P = D.picker;
     const sel = { m: Math.max(0, MODELS.indexOf(a.model)), e: Math.max(0, EFFORTS.indexOf(a.effort)) };
     [sel.x, sel.y] = P.pos(sel.m, sel.e);
@@ -455,7 +487,17 @@ export function start(D) {
   const project = h('button.btn.slim.project', { onclick: projectSheet }, h('span.clamp1'));
   const tools = D.next && h('.tools', {}, setup, project);
   const foot = h('footer.foot', {}, workbar, queue, replying, att.tray, att.pick, ...(tools ? [tools] : []), box);
-  chat.append(head, logwrap, foot);
+  const others = D.others && h('nav.others', { 'aria-label': 'Los demás chats' });
+  chat.append(head, ...(others ? [others] : []), logwrap, foot);
+  /** 61-65: the title and last reply of every other chat stay under the figure. */
+  function paintOthers() {
+    if (!others || !cur) return;
+    keyed(others, store.sorted().filter(a => a.id !== cur), a => a.id, a => {
+      const el = h('button.other', {}, orb(a.id, a.phase), h('span.otxt', {}, h('span.oname', {}, glyph(), fact('name', 'clamp1')), fact('reply', 'clamp1')));
+      bind(el, a.id);
+      return el;
+    }, (el, a) => { fill(el, a); setOrb(el.firstChild, a.id, a.phase); el.setAttribute('aria-label', `Cambiar a ${describe(a)}`); });
+  }
   if (D.next) {
     app.classList.add('next'); head.classList.add('stage');
     const cv = h('canvas.set');
@@ -565,6 +607,7 @@ export function start(D) {
       project.lastChild.textContent = a.project; project.setAttribute('aria-label', `Proyecto: ${a.project}`);
     }
     chat.dataset.phase = a.phase;
+    paintOthers();
     chat.style.setProperty('--mem', a.mem);
     const stick = first || pinnedEnd, lastAgent = a.msgs.findLast(m => m.from !== 'me')?.id;
     paintFoot(); paintLog();
@@ -581,6 +624,7 @@ export function start(D) {
     cur = id; missed = 0; newMark = null;
     const a = store.get(id);
     if (a.unread) newMark = a.msgs.filter(m => m.from === 'agent').at(-a.unread)?.id || null;
+    if (others) others.scrollLeft = 0;
     log.replaceChildren(); log._nodes = new Map(); queue.replaceChildren(); queue._nodes = new Map();
     input.value = a.draft; chat.hidden = false;
     att.use(hold(id).items);
@@ -644,7 +688,7 @@ export function start(D) {
     D.chat?.after?.(id);
     render(); homeUI.reveal?.(id);
     const target = homeUI.orb(id);
-    target?.parentElement?.closest('button')?.focus({ preventScroll: true });
+    target?.parentElement?.closest('button,a')?.focus({ preventScroll: true });
     if (!still.matches) {
       const frames = (D.enter || DEFAULT_IN)(target?.getBoundingClientRect()).reverse();
       if (dragged) frames[0] = { ...frames[0], transform: dragged };
@@ -751,14 +795,14 @@ export function start(D) {
 
   /* ---------- home ---------- */
   const api = {
-    store, home, chat, head, log, foot, fig, h, orb, setOrb, pokeOrb, keyed, fill, fact, tint, glyph, stateTag, describe, ago, bind, usageEl, twoTap, toast, PHASES,
+    store, home, chat, head, log, foot, fig, h, orb, setOrb, pokeOrb, keyed, fill, fact, tint, glyph, stateTag, describe, ago, bind, usageEl, used: () => ({ five: store.state.usage.five / 100, week: store.state.usage.week / 100 }), twoTap, toast, PHASES,
     open, actions, newTask, switchTo, back, rename, get current() { return cur; }, get still() { return still.matches; },
     newButton: (label = D.next ? 'Chat nuevo' : 'Encargo nuevo', cls = 'btn.main.add') => h(`button.${cls}`, { onclick: newTask }, label),
   };
   /** 41-50: every agent with its title and last reply always written. `after(el, agent, index)` adds what each design needs. */
-  api.list = (box, after) => {
+  api.list = (box, after, tag = 'button') => {
     const make = a => {
-      const el = h('button.item', {}, orb(a.id, a.phase), h('span.txt', {}, fact('name', 'clamp2'),
+      const el = h(`${tag}.item`, tag === 'a' ? { href: `#chat/${a.id}`, draggable: 'false' } : {}, orb(a.id, a.phase), h('span.txt', {}, fact('name', 'clamp2'),
         h('span.line', {}, stateTag(), fact('new'), fact('at'), fact('pin')), fact('reply', 'clamp3')));
       bind(el, a.id);
       return el;
