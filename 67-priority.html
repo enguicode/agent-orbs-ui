@@ -15,8 +15,6 @@
 .gauges span{top:5px;display:flex;gap:6px;align-items:baseline}
 .gauges{font-stretch:78%}
 .gauges .five{left:12px}.gauges .week{right:auto;left:calc(50% + 6px)}
-.item.duo .line{grid-area:auto;position:absolute;left:calc(-1*var(--pl) + 2px);bottom:calc(50% - 20px);flex-direction:column-reverse;gap:8px}
-.item.duo .txt{grid-template-columns:minmax(0,max-content) 0 minmax(0,1fr)}
 .next .stage{--gx:72%}
 .next .stage>.orb{height:88%;left:72%}
 .stage .who{left:16px;right:54%;top:48px}
@@ -60,7 +58,6 @@ function home(el, api) {
     }
     return { cells, height: y, long };
   }, (L, all) => {
-    L.cells.forEach((c, i) => feed.firstChild.children[i].classList.toggle('duo', !!c.duo));
     glows = L.long ? [] : L.cells.filter((c, i) => calls(all[i])).map((c, i, a) => [c.ox + c.o / 2, feed.offsetTop + c.y + c.h / 2, c.o, all.filter(calls)[i].phase === 'block' ? '#ff6b85' : AMBER]);
   });
   sketch(world, (ctx, w, hh, t) => {

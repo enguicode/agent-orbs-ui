@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>71 Protagonista</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.gauges{height:44px!important}
+.gauges span{top:4px}.gauges .five{left:12px}.gauges .week{right:12px}
+.next .stage{--gx:72%}
+.next .stage>.orb{height:66%;left:72%}
+.stage .who{left:16px;right:54%;top:48px}
+.stage .who .name{font-size:19px;overflow-wrap:normal}
+.choose{height:min(76vw,310px,calc(var(--vh,100dvh) - 140px))}
+@media (max-height:500px){.next .stage .who{left:60px;right:46%;top:4px}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, clamp, mix, rgba, TAU } from './kit/scene.js';
+import { fitList, fade, CYAN, AMBER } from './kit/evolve.js';
+import { calls, rowsOf, heights, cellsOf, inOrder, behind, glow, sparks, spotPicker, move } from './kit/priority.js';
+
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed'), v = { five: 0, week: 0 };
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let all = [], cells = [], sun = null;
+  const list = fitList(feed, api, (agents, W, H) => {
+    const lead = agents.find(calls) || agents[0], left = agents.filter(a => a !== lead);
+    const first = [lead], small = agents.length > 4; first.hero = true;
+    const rows = [first, ...rowsOf(left.filter(calls), () => false), ...rowsOf(left.filter(a => a.phase === 'work'), () => small), ...rowsOf(left.filter(a => !calls(a) && a.phase !== 'work'), () => small)];
+    const { long, hs } = heights(rows, H, { hero: [112, 5, 250], call: [54, 4, 104] });
+    const out = []; let y = 0, side = 0;
+    rows.forEach((r, i) => {
+      const hh = hs[i];
+      if (r.hero) {
+        const R = Math.min(hh / 2 - 3, W * 0.212, 110), o = (R - 13) * 2.12, x = R + 8;
+        sun = { x, y: hh / 2, R };
+        out.push({ id: lead.id, x: 0, y, w: W, h: hh, o, ox: x - o / 2, pl: x + R + 8, pr: 8, nl: 3, fs: 18 });
+      } else out.push(...cellsOf(r, y, hh, W, r.length < 2 && side++ % 2 === 0));
+      y += hh;
+    });
+    return { cells: inOrder(agents, out), height: y, long };
+  }, (L, agents) => { all = agents; cells = L.cells; });
+  sketch(world, (ctx, w, hh, t) => {
+    const u = api.used(), k = api.still ? 1 : 0.06;
+    v.five = mix(v.five, u.five, k); v.week = mix(v.week, u.week, k);
+    if (!sun || !all.length) return;
+    behind(ctx, w, feed, () => {
+      glow(ctx, w, t, all, cells);
+      const dot = clamp(sun.R / 46, 0.72, 1.5);
+      for (const [r, val, c] of [[sun.R - 9 * dot, v.five, CYAN], [sun.R - 1, v.week, AMBER]]) sparks(ctx, 100, val, t, c, i => { const a = -TAU / 4 + i / 100 * TAU; return [sun.x + Math.cos(a) * r, sun.y + Math.sin(a) * r, dot]; }, 1.7, 0.9);
+    });
+  });
+  return list;
+}
+
+/** A crown of four rows round the figure: the usage strip of 67, bent. */
+function stage(ctx, w, hh, t, { mem, x, y }) {
+  const R = Math.min(hh / 2, w - x) - 5, gap = R * 0.085;
+  sparks(ctx, 100, mem, t, CYAN, i => { const a = -TAU / 4 + (Math.floor(i / 4) + 0.5) / 25 * TAU, r = R - (3 - i % 4) * gap; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; }, 2.6, 1.3);
+}
+
+/* ---------- a fan open from side to side ---------- */
+const choose = (pad, c) => {
+  spotPicker(pad, c, {
+    place(w, hh, models) {
+      const R = Math.min(w / 2 - 4, hh - 92), cx = w / 2, cy = hh - 64, inner = R * 0.2, rim = R * 0.75, deep = (rim - inner) / 3, part = Math.PI / 4, spots = [];
+      for (let m = 0; m < 4; m++) {
+        const a = Math.PI + (m + 0.5) * part;
+        for (let e = 0; e < 3; e++) spots.push([cx + Math.cos(a) * (inner + (e + 0.5) * deep), cy + Math.sin(a) * (inner + (e + 0.5) * deep), deep * 1.2]);
+        models[m].parentNode.classList.add('free'); move(models[m], clamp(cx + Math.cos(a) * R * 0.98, 34, w - 34), cy + Math.sin(a) * R * 0.98);
+      }
+      return { spots, cx, cy, inner, deep, part };
+    },
+    draw(ctx, w, hh, t, g, lit) {
+      for (let i = 0; i < 12; i++) {
+        const m = Math.floor(i / 3), e = i % 3, a = Math.PI + m * g.part, r = g.inner + e * g.deep;
+        ctx.beginPath(); ctx.arc(g.cx, g.cy, r + g.deep - 3, a + 0.02, a + g.part - 0.02); ctx.arc(g.cx, g.cy, r, a + g.part - 0.02, a + 0.02, true); ctx.closePath();
+        ctx.fillStyle = '#1f2e34'; ctx.fill(); ctx.globalAlpha = lit[i] * (0.5 + e * 0.25); ctx.fillStyle = CYAN; ctx.fill(); ctx.globalAlpha = 1;
+      }
+    },
+  });
+};
+
+start({
+  id: '71', next: true, others: true, home, choose, stage: { draw: stage }, enter: fade,
+  empty: { title: 'Falta el protagonista', text: 'Empieza un chat y nacerá el primer orbe.' },
+});
+</script>
+</body>
+</html>

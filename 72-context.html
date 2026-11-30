@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>72 Contexto</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.gauges{height:58px!important}
+.gauges span{top:10px}
+.gauges .five{left:62px}.gauges .week{right:auto;left:calc(50% + 62px);text-align:left}
+.next .stage{--gx:72%}
+.next .stage>.orb{height:54%;left:72%}
+.stage .who{left:16px;right:54%;top:48px}
+.stage .who .name{font-size:19px;overflow-wrap:normal}
+.choose{height:min(92vw,360px,calc(var(--vh,100dvh) - 140px))}
+@media (max-height:500px){.next .stage .who{left:60px;right:46%;top:4px}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, clamp, TAU } from './kit/scene.js';
+import { fitList, fade, CYAN, AMBER } from './kit/evolve.js';
+import { rowsOf, heights, cellsOf, inOrder, behind, glow, seed, sparks, spotPicker, move } from './kit/priority.js';
+
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed');
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let all = [], cells = [];
+  const list = fitList(feed, api, (agents, W, H) => {
+    const rows = agents.length > 4 ? rowsOf(agents) : agents.map(a => [a]), { long, hs } = heights(rows, H), out = []; let y = 0, side = 0;
+    rows.forEach((r, i) => {
+      for (const c of cellsOf(r, y, hs[i], W, r.length < 2 && side++ % 2 === 1)) {
+        // the ring of context is a little bigger than the figure: both stay whole on the screen
+        if (!c.duo) { const k = c.o; c.o *= 0.86; c.ox = c.right ? W - k + (k - c.o) / 2 - 1 : (k - c.o) / 2 + 1; if (c.right) c.pr = k + 3; else c.pl = k + 3; } else { c.o -= 4; c.ox = 4; }
+        out.push(c);
+      }
+      y += hs[i];
+    });
+    return { cells: inOrder(agents, out), height: y, long };
+  }, (L, agents) => { all = agents; cells = L.cells; });
+  sketch(world, (ctx, w, hh, t) => behind(ctx, w, feed, () => {
+    glow(ctx, w, t, all, cells);
+    all.forEach((a, i) => {
+      const c = cells[i];
+      if (!c) return;
+      const n = c.o > 90 ? 50 : c.o > 60 ? 32 : 20, x = c.x + c.ox + c.o / 2, y = c.y + c.h / 2, r = c.o / 2 + (c.duo ? 0 : c.o * 0.045), dot = c.o > 90 ? 1 : c.o > 60 ? 0.85 : 0.72;
+      sparks(ctx, n, a.mem / 100, t, api.tint(a.id), q => { const ang = -TAU / 4 + (q + 0.5) / n * TAU; return [x + Math.cos(ang) * r, y + Math.sin(ang) * r, dot]; });
+    });
+  }));
+  return list;
+}
+
+/** Two sunflowers of a hundred seeds. */
+function usage(ctx, w, hh, t, v) {
+  for (const [x, k, c] of [[34, v.five, CYAN], [w / 2 + 34, v.week, AMBER]]) sparks(ctx, 100, k, t, c, i => seed(i, 100, x, hh / 2, 0, 25), 1.75, 0.9);
+}
+
+/** The sunflower grows from the figure outwards. */
+function stage(ctx, w, hh, t, { mem, x, y, r }) {
+  sparks(ctx, 100, mem, t, CYAN, i => seed(i, 100, x, y, r * 0.98, Math.min(hh / 2, w - x) - 5), 3, 1.5);
+}
+
+/* ---------- a lever: where you push is the model, how far is the effort ---------- */
+const choose = (pad, c) => spotPicker(pad, c, {
+  place(w, hh, models) {
+    const free = hh - 50, cx = w / 2, cy = free / 2, X = Math.min(w / 2 - 46, 150), Y = free / 2 - 48, spots = [];
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy], m) => {
+      [0.36, 0.65, 1].forEach((k, e) => spots.push([cx + dx * X * k, cy + dy * Y * k, 24 + e * 5]));
+      models[m].parentNode.classList.add('free'); move(models[m], cx + dx * X, cy + dy * (Y + 34));
+    });
+    return { spots, cx, cy };
+  },
+  draw(ctx, w, hh, t, g, lit) {
+    sparks(ctx, 40, 0, t, CYAN, i => seed(i, 40, g.cx, g.cy, 0, 17), 2, 1.2);
+    g.spots.forEach(([x, y], i) => {
+      const e = i % 3, n = [10, 18, 28][e], r = 9 + e * 3.2;
+      if (lit[i] > 0.02) { const gl = ctx.createRadialGradient(x, y, 0, x, y, r * 2); gl.addColorStop(0, `rgba(111,214,232,${0.4 * lit[i]})`); gl.addColorStop(1, 'rgba(111,214,232,0)'); ctx.fillStyle = gl; ctx.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); }
+      sparks(ctx, n, lit[i], t, CYAN, q => seed(q, n, x, y, 0, r), 1.9, 1.3);
+    });
+  },
+});
+
+start({
+  id: '72', next: true, others: true, home, choose, usage: { draw: usage }, stage: { draw: stage }, enter: fade,
+  empty: { title: 'Sin contexto todavía', text: 'Empieza un chat y nacerá el primer orbe.' },
+});
+</script>
+</body>
+</html>

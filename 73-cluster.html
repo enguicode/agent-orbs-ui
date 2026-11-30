@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>73 Cúmulo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.gauges{height:44px!important}
+.gauges span{top:0;display:flex;gap:6px;align-items:baseline}
+.gauges{font-stretch:78%}
+.gauges .five{left:12px}.gauges .week{right:12px}
+.next .stage{--gx:72%}
+.next .stage>.orb{height:70%;left:72%}
+.stage .who{left:16px;right:54%;top:48px}
+.stage .who .name{font-size:19px;overflow-wrap:normal}
+.choose{height:min(100vw,384px,calc(var(--vh,100dvh) - 140px))}
+.group-m{position:absolute;left:0;right:0;bottom:46px;display:grid;grid-template-columns:repeat(4,1fr)}
+@media (max-height:500px){.next .stage .who{left:60px;right:46%;top:4px}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, clamp, TAU } from './kit/scene.js';
+import { fitList, fade, CYAN, AMBER } from './kit/evolve.js';
+import { calls, rests, behind, glow, heights, seed, sparks, spotPicker } from './kit/priority.js';
+
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed');
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let all = [], cells = [];
+  const list = fitList(feed, api, (agents, W, H) => {
+    const { long, hs } = heights(agents.map(a => [a]), H, { call: [46, 5, 170], one: [35.2, 1, 110] });
+    const wide = clamp(W * 0.33, 108, 150), cells = []; let y = 0;
+    agents.forEach((a, i) => {
+      // three sizes, packed: big ones fill the width, the rest take turns on each side
+      const hh = hs[i], o = calls(a) ? clamp(hh * 1.75, 96, wide * 1.12) : rests(a) ? clamp(hh * 1.75, 60, 78) : clamp(hh * 2, 72, 92);
+      const free = wide - o, ox = calls(a) ? (i % 2 ? free + 2 : -6) : [0.06, 0.94][i % 2] * free;
+      cells.push({ x: 0, y, w: W, h: hh, o, ox, pl: wide + 6, pr: 10, nl: hh > 66 ? 2 : 1, fs: calls(a) ? 18 : 16 });
+      y += hh;
+    });
+    return { cells, height: y, long };
+  }, (L, agents) => { all = agents; cells = L.cells; });
+  sketch(world, (ctx, w, hh, t) => behind(ctx, w, feed, () => glow(ctx, w, t, all, cells)));
+  return list;
+}
+
+/** Two comets: the tail is what is spent, and it swells up to the head. */
+function usage(ctx, w, hh, t, v) {
+  for (const [x0, k, c] of [[14, v.five, CYAN], [w / 2 + 10, v.week, AMBER]]) {
+    const len = w / 2 - 26, y = 31, head = Math.round(k * 100);
+    sparks(ctx, 100, k, t, c, i => { const s = i < head ? i / head : 0.5; return [x0 + (i + 0.5) / 100 * len, y + (i < head ? Math.sin(i * 2.4) * 5.5 * s * (1 - 0.6 * s) : 0), i < head ? 0.4 + s * 0.75 : 0.8]; }, 2.2, 0.9);
+    const x = x0 + k * len, g = ctx.createRadialGradient(x, y, 0, x, y, 10); g.addColorStop(0, '#fff'); g.addColorStop(0.4, c); g.addColorStop(1, `${c}00`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill();
+  }
+}
+
+/** The comet goes round the figure; a whole turn is a full context. */
+function stage(ctx, w, hh, t, { mem, x, y }) {
+  const R = Math.min(hh / 2, w - x) - 11, head = Math.max(1, Math.round(mem * 100)), at = k => [x + Math.cos(-TAU / 4 + k * TAU) * R, y + Math.sin(-TAU / 4 + k * TAU) * R];
+  sparks(ctx, 100, mem, t, CYAN, i => {
+    const s = i < head ? i / head : 0.5, a = -TAU / 4 + (i + 0.5) / 100 * TAU, r = R + (i < head ? Math.sin(i * 2.4) * 9 * s * (1 - 0.5 * s) : 0);
+    return [x + Math.cos(a) * r, y + Math.sin(a) * r, i < head ? 0.5 + s * 0.8 : 1];
+  }, 3, 1.2);
+  if (mem < 0.005) return;
+  const [hx, hy] = at(mem), g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 16); g.addColorStop(0, '#fff'); g.addColorStop(0.35, CYAN); g.addColorStop(1, '#6fd6e800');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, 16, 0, TAU); ctx.fill();
+}
+
+/* ---------- a figure for every choice: the bigger, the more effort ---------- */
+const choose = (pad, c) => spotPicker(pad, c, {
+  upTo: false,
+  place(w, hh) {
+    const free = hh - 100, big = Math.min(w / 8 - 2, free * 0.18), spots = [];
+    for (let m = 0; m < 4; m++) [[0.86, 0.42], [0.57, 0.68], [0.2, 1]].forEach(([y, k]) => spots.push([(m + 0.5) * w / 4, free * y + 2, big * 2.2 * k]));
+    return { spots };
+  },
+  draw(ctx, w, hh, t, g, lit) {
+    g.spots.forEach(([x, y, size], i) => {
+      const r = size / 2.2;
+      ctx.fillStyle = '#1f2e34'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      ctx.globalAlpha = lit[i]; ctx.fillStyle = '#6fd6e83d'; ctx.fill(); ctx.strokeStyle = CYAN; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+      const n = [8, 20, 44][i % 3]; sparks(ctx, n, 0, t, CYAN, q => seed(q, n, x, y, 0, r * 0.82), 1, 1.5);
+    });
+  },
+});
+
+start({
+  id: '73', next: true, others: true, home, choose, usage: { draw: usage }, stage: { draw: stage }, enter: fade,
+  empty: { title: 'Todavía no hay orbes', text: 'Empieza un chat y nacerá el primero.' },
+});
+</script>
+</body>
+</html>

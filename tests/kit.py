@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Touch tests for designs 31-70, with real touch events (CDP) in headless Chromium.
+"""Touch tests for designs 31-75, with real touch events (CDP) in headless Chromium.
 
 Usage: python3 -m http.server 8391 --bind 127.0.0.1   (from the repo root, in another shell)
        python3 tests/kit.py [31 32 ...]
@@ -327,7 +327,7 @@ async def all_seen(r, w, h):
 
 
 async def chooser(r, w, h):
-    """61-70: every picker has real radio buttons and its own gesture."""
+    """61-75: every picker has real radio buttons and its own gesture."""
     p, ev = r.p, r.ev
     chosen = lambda: ev("(a=>a.model+' '+a.effort)(kitStore.get('1c5fa96e'))")
     async def opened(model='Sonnet', effort='medio'):
@@ -401,6 +401,9 @@ async def chooser(r, w, h):
             a = math.pi * (1.04 + m * .307); dx, dy = -math.cos(a) * (cw / 2 - 40), by - 138 - math.sin(a) * 66; d = math.hypot(dx, dy)
             return bx + dx / d * power, by + dy / d * power
         moves = [((bx, by), pull(1, 98), 'Opus alto'), ((bx, by), pull(3, 40), 'Haiku bajo'), ((bx, by), (bx, by - 60), 'Haiku bajo')]
+    if n >= '71':
+        spots = await ev("document.querySelector('.choose').spots")
+        moves = [(spots[a][:2], spots[b][:2], want) for a, b, want in ((7, 2, 'Fable alto'), (2, 9, 'Haiku bajo'), (9, 4, 'Opus medio'))]
     for (ax, ay), (zx, zy), want in moves:
         await r.swipe(x0 + ax, y0 + ay, x0 + zx, y0 + zy, hold=60); await p.wait_for_timeout(1100)
         r.check(await chosen() == want, f'gesture: {await chosen()} / {want}')
@@ -420,6 +423,17 @@ async def g61(r, w, h):
     want = await ev("document.querySelector('.item.open .orb').dataset.agent")
     await p.locator('.item.open').tap(); await p.wait_for_timeout(700)
     r.check(await r.chat_id() == want, 'touching it opens its chat')
+
+
+async def bigger(r, w, h):
+    """71-75: the chats that need you have the biggest figures, with any number of chats."""
+    for q in (1, 6, 14, 30):
+        await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900)
+        size = await r.ev("[...document.querySelectorAll('.item')].map(e=>[/wait|block/.test(e.dataset.phase),e.querySelector('.orb').getBoundingClientRect().width])")
+        need, rest = [s for c, s in size if c], [s for c, s in size if not c]
+        r.check(not need or not rest or min(need) > max(rest), f'{q} chats: {min(need or [0]):.0f} / {max(rest or [0]):.0f}')
+    if r.name[:2] == '75':
+        r.check(await r.ev("(()=>{const f=document.querySelector('.feed').getBoundingClientRect(),q=document.querySelector('.item').getBoundingClientRect();return q.top>=f.top&&q.bottom<=f.bottom+1})()"), 'with 30 chats the urgent one is on the screen')
 
 
 async def picker(r, w, h):
@@ -843,7 +857,7 @@ async def main():
                 page.on('pageerror', lambda e, r=r: r.check(False, f'page error: {e}'))
                 page.on('console', lambda m, r=r: r.check(False, f'console: {m.text}') if m.type == 'error' else None)
                 new = f[:2] >= '41'
-                for part in (common, globals().get(f'g{f[:2]}'), home_next if new else None, all_seen if f[:2] >= '61' else None,
+                for part in (common, globals().get(f'g{f[:2]}'), home_next if new else None, all_seen if f[:2] >= '61' else None, bigger if f[:2] >= '71' else None,
                              (chooser if f[:2] >= '61' else picker) if new else None, holds,
                              new_chat if new else home_actions, stress, flow if k != 1 else None):
                     if not part:

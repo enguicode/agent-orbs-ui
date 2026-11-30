@@ -1,4 +1,4 @@
-// Shared by designs 66-70, the ones that grow from the current Orbes app.
+// Shared by designs 66-75, the ones that grow from the current Orbes app.
 import { h } from './app.js';
 import { trim } from './text.js';
 
@@ -21,7 +21,7 @@ export function fitList(feed, api, layout, placed = () => {}) {
     feed.classList.toggle('long', !!L.long); box.style.height = `${Math.floor(L.height)}px`;
     L.cells.forEach((c, i) => {
       const it = box.children[i], s = it.style;
-      it.classList.toggle('right', !!c.right); it.dataset.small = '';
+      it.classList.toggle('right', !!c.right); it.classList.toggle('duo', !!c.duo); it.dataset.small = '';
       for (const [k, v] of Object.entries({ x: c.x, y: c.y, w: c.w, hh: c.h, o: c.o, ox: c.ox, oy: c.oy || 0, pl: c.pl, pr: c.pr, fs: c.fs || 16 })) s.setProperty(`--${k}`, `${v.toFixed(1)}px`);
       const name = it.querySelector('.name'), reply = it.querySelector('.reply');
       api.fill(it, agents[i]); // the full texts again

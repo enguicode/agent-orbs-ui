@@ -155,3 +155,23 @@ Tanda 14. Encargo, literal: «Puedes hacer 5 versiones que evoluciones desde la 
 - [x] Cumplen lo mismo que 61–65: 14 títulos y respuestas a la vez sin bajar, tira con los demás chats, todo son chats con las mismas opciones, y orbe y contexto entre 1/4 y 1/3 del alto del chat.
 - [x] Se reconoce la app actual: se comparan al lado de una captura suya con chats inventados.
 - [x] `tests/kit.py` prueba los cinco y el gesto de cada selector.
+
+## Diseños 71–75: evoluciones del 67 (`71-*.html` … `75-*.html`)
+
+Tanda 15. Encargo, literal: «El 67 me ha gustado. Puedes hacer 5 más desde ese». El 67 no se toca: es la referencia. `kit/priority.js` guarda lo que comparten las cinco.
+
+**Se conserva del 67:** cuanto más te necesita un chat, más grande es su orbe; los que te esperan o están bloqueados iluminan el fondo; los terminados e inactivos ocupan poco; y el uso y el contexto se cuentan con chispas. También el aspecto de Orbes (66–70).
+
+| N.º | Qué lleva más lejos | Uso de 5 horas y semanal | Contexto en el chat | Modelo y esfuerzo |
+| --- | --- | --- | --- | --- |
+| 71 Protagonista | El chat más urgente ocupa la cabecera, con su pregunta casi entera; los que trabajan también van por parejas | Dos anillos de cien chispas alrededor del protagonista | Corona de cuatro filas de chispas | Abanico abierto de media vuelta |
+| 72 Contexto | Cada orbe de la portada lleva alrededor su contexto en chispas | Dos girasoles de cien chispas | Un girasol que crece desde el orbe | Palanca: cada dirección es un modelo; la distancia, el esfuerzo |
+| 73 Cúmulo | Todos los orbes juntos a la izquierda, con tamaños muy distintos, y todos los textos alineados a su derecha | Dos cometas | Un cometa alrededor del orbe | Tabla de orbes: cada columna es un modelo; cuanto más grande, más esfuerzo |
+| 74 Horizontes | Tres zonas: te necesitan, trabajan y descansan | El límite de 5 horas y el semanal son las líneas que separan las zonas | Un suelo de chispas bajo el orbe | Cuatro columnas de luz que se suben con el dedo |
+| 75 A mano | Al revés: lo más urgente, abajo, junto al pulgar | Arcos de 40 chispas (2,5 % cada una) en la esquina, alrededor de «Chat nuevo» | Arcos desde la esquina | El abanico del 67, hecho de chispas |
+
+- [x] Cumplen lo mismo que 61–70: 14 títulos y respuestas a la vez sin bajar (también con movimiento reducido), tira con los demás chats, todo son chats con las mismas opciones, y orbe y contexto entre 1/4 y 1/3 del alto del chat.
+- [x] En cada una, los orbes de los chats que te necesitan son más grandes que los demás. Se comparan al lado del 67.
+- [x] Revisadas con 0, 1, 6 y 30 chats, con el teclado abierto y en PC. En el 75, con 30 chats, la lista empieza abajo, en lo urgente.
+- [x] `tests/kit.py` prueba las cinco, el gesto de cada selector y los tamaños de los orbes.
+

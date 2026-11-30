@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>75 A mano</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.next .home>.gauges{order:2;height:calc(120px + var(--bottom))!important;margin-top:4px}
+.gauges .five{left:16px;top:14px}.gauges .week{left:16px;right:auto;top:64px;text-align:left}
+.gauges b{font-size:20px;line-height:24px}.gauges small{font-size:15px}
+.next .home>.add{position:absolute;right:0;bottom:var(--bottom);margin:0;width:84px;height:84px;padding:22px 8px 8px 18px;border-radius:84px 0 0 0;line-height:17px;font-size:15px;white-space:normal;text-align:right}
+.next .feed{margin-top:8px}
+.is-empty .gauges{margin-top:auto!important}
+.next .stage{--gx:100%}
+.next .stage>.orb{height:104%;left:84%;top:66%}
+.stage .who{left:16px;right:58%;top:48px}
+.stage .who .name{font-size:19px;overflow-wrap:normal}
+.choose{height:min(94vw,352px,calc(var(--vh,100dvh) - 140px))}
+@media (max-height:500px){.next .stage .who{left:60px;right:50%;top:4px}}
+.near .opt{width:52px;margin:-24px -26px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import { start, h } from './kit/app.js';
+import { sketch, clamp, TAU } from './kit/scene.js';
+import { fitList, fade, CYAN, AMBER } from './kit/evolve.js';
+import { rowsOf, heights, cellsOf, inOrder, behind, glow, sparks, spotPicker, move } from './kit/priority.js';
+
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed');
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let all = [], cells = [], size = '';
+  const list = fitList(feed, api, (agents, W, H) => {
+    const rows = agents.length > 4 ? rowsOf(agents) : agents.map(a => [a]), { long, hs } = heights(rows, H), sum = hs.reduce((a, b) => a + b, 0), out = [];
+    // from the thumb up: the first chat of the list is the last one on the screen
+    const height = long ? sum : H; let y = height, side = 0;
+    rows.forEach((r, i) => { y -= hs[i]; out.push(...cellsOf(r, y, hs[i], W, r.length < 2 && side++ % 2 === 1)); });
+    return { cells: inOrder(agents, out), height, long };
+  }, (L, agents) => {
+    all = agents; cells = L.cells;
+    const now = `${L.long} ${agents.length} ${feed.clientHeight}`;
+    if (L.long && now !== size) feed.scrollTop = feed.scrollHeight;
+    size = now;
+  });
+  sketch(world, (ctx, w, hh, t) => behind(ctx, w, feed, () => glow(ctx, w, t, all, cells)));
+  return list;
+}
+
+/** Forty sparks for each window, in arcs round the corner of the thumb. */
+function usage(ctx, w, hh, t, v) {
+  const y = hh - (hh > 120 ? hh - 120 : 0);
+  for (const [r0, k, c] of [[91, v.five, CYAN], [107, v.week, AMBER]]) sparks(ctx, 40, k, t, c, i => { const a = Math.PI + (Math.floor(i / 2) + 0.5) / 20 * TAU / 4, r = r0 + (i % 2) * 6.5; return [w + Math.cos(a) * r, y + Math.sin(a) * r]; }, 2.1, 1.1);
+}
+
+/** Five arcs from the corner, round the figure. */
+function stage(ctx, w, hh, t, { mem, x, y, r }) {
+  const from = Math.PI * 0.86, to = Math.PI * 1.62, R = r * 0.94;
+  sparks(ctx, 100, mem, t, CYAN, i => { const a = from + (Math.floor(i / 4) + 0.5) / 25 * (to - from), q = R + (i % 4) * r * 0.085; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }, 2.7, 1.4);
+}
+
+/* ---------- the fan of 67, made of sparks ---------- */
+const choose = (pad, c) => spotPicker(pad, c, {
+  row: false,
+  place(w, hh, models, efforts) {
+    const cx = w - 10, cy = hh - 44, R = Math.min(cx - 4, cy - 2), inner = R * 0.2, deep = R * 0.58 / 3, part = TAU / 16, spots = [];
+    for (let m = 0; m < 4; m++) {
+      const a = Math.PI + (m + 0.5) * part;
+      for (let e = 0; e < 3; e++) spots.push([cx + Math.cos(a) * (inner + (e + 0.5) * deep), cy + Math.sin(a) * (inner + (e + 0.5) * deep), deep * 1.1]);
+      models[m].parentNode.classList.add('free'); move(models[m], clamp(cx + Math.cos(a) * R * 0.9, 34, w - 34), cy + Math.sin(a) * R * 0.9);
+    }
+    efforts.forEach((el, e) => { el.parentNode.classList.add('free', 'near'); move(el, cx - inner - (e + 0.5) * deep, cy + 24); });
+    return { spots, cx, cy, inner, deep, part };
+  },
+  draw(ctx, w, hh, t, g, lit) {
+    for (let i = 0; i < 12; i++) {
+      const m = Math.floor(i / 3), e = i % 3, cols = 3 + e, n = cols * 4, a0 = Math.PI + m * g.part;
+      sparks(ctx, n, lit[i], t, CYAN, q => {
+        const a = a0 + (q % cols + 0.5) / cols * g.part * 0.86 + g.part * 0.07, r = g.inner + e * g.deep + (Math.floor(q / cols) + 0.5) / 4 * (g.deep - 4);
+        return [g.cx + Math.cos(a) * r, g.cy + Math.sin(a) * r];
+      }, 3.4, 1.7);
+    }
+  },
+});
+
+start({
+  id: '75', next: true, others: true, home, choose, usage: { draw: usage }, stage: { draw: stage }, enter: fade,
+  empty: { title: 'Aún no hay chats', text: 'Empieza un chat y nacerá el primer orbe.' },
+});
+</script>
+</body>
+</html>
