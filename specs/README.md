@@ -127,14 +127,14 @@ La sorpresa está en cómo funciona cada uno, no en el fondo:
 | 64 Estanque | Los textos están bajo el agua: al tocar, las ondas los deforman y los orbes flotan | Dos ondas alrededor del botón «Chat nuevo» | Medio orbe asoma del agua; el nivel es el contexto | Mantener pulsado un modelo: cuanto más, mayor la gota (esfuerzo) | Una onda sale del orbe y descubre el chat |
 | 65 Relieve | Textos grabados en piedra que iluminan los propios orbes y el dedo | Una grieta de luz que parte la pantalla por la mitad | El orbe es la lámpara de una hornacina e ilumina los mensajes; su arco es el contexto | Dos anillos de piedra que se giran, como una caja fuerte | La luz del orbe inunda la pantalla |
 
-- [ ] **(pendiente)** Con los 14 chats de ejemplo, la portada enseña a la vez los 14 títulos y las 14 respuestas (la respuesta, recortada si es larga), sin bajar ni tocar, a 360×640, 360×780 y 430×932. Con 30 no caben con letra legible y se baja.
-- [ ] **(pendiente)** Dentro del chat, una tira fija bajo el orbe lleva el título y la respuesta de todos los demás; se desliza de lado y al tocar uno se cambia de chat. A la vez caben uno o dos. Con el teclado abierto se esconde.
-- [ ] **(pendiente)** Todo son chats: el nuevo y los ya empezados tienen los mismos controles y opciones, como en 41–60.
-- [ ] **(pendiente)** El orbe y el contexto (dibujo y número) ocupan entre 1/4 y 1/3 del alto del chat, colocados de forma distinta en cada diseño.
-- [ ] **(pendiente)** Uso con porcentaje y hora de reinicio en texto. El selector tiene su propio gesto en cada diseño y también funciona tocando y con el teclado.
-- [ ] **(pendiente)** El estado se entiende sin depender del color. Sin WebGL o con movimiento reducido se lee y se usa todo. Sin «·» ni «•».
-- [ ] **(pendiente)** Fuentes con licencia OFL comprobada y ningún dato privado.
-- [ ] **(pendiente)** `tests/kit.py` prueba los cinco en los tres tamaños de móvil y en PC; los 31–60 siguen pasando.
+- [x] Con los 14 chats de ejemplo, la portada enseña a la vez los 14 títulos y las 14 respuestas (la respuesta, recortada si es larga), sin bajar ni tocar, a 360×640, 360×780 y 430×932. Con 30 no caben con letra legible y se baja.
+- [x] Dentro del chat, una tira fija bajo el orbe lleva el título y la respuesta de todos los demás; se desliza de lado y al tocar uno se cambia de chat. A la vez caben uno o dos. Con el teclado abierto se esconde.
+- [x] Todo son chats: el nuevo y los ya empezados tienen los mismos controles y opciones, como en 41–60.
+- [x] El orbe y el contexto (dibujo y número) ocupan entre 1/4 y 1/3 del alto del chat, colocados de forma distinta en cada diseño.
+- [x] Uso con porcentaje y hora de reinicio en texto. El selector tiene su propio gesto en cada diseño y también funciona tocando y con el teclado.
+- [x] El estado se entiende sin depender del color. Sin WebGL o con movimiento reducido se lee y se usa todo, y la portada sigue enseñando los 14 chats (lo prueba `tests/kit.py`). Sin «·» ni «•».
+- [x] Fuentes con licencia OFL comprobada y ningún dato privado.
+- [x] `tests/kit.py` prueba los cinco en los tres tamaños de móvil y en PC; los 31–60 siguen pasando.
 
 ## Diseños 66–70: evoluciones de Orbes (`66-*.html` … `70-*.html`)
 

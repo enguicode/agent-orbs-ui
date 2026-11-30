@@ -36,6 +36,9 @@ body{font-size:17px}
 /* usage: the outline of the whole screen */
 .outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .next .gauges{height:calc(62px + var(--bottom));overflow:visible}
+.is-empty .gauges{margin-top:auto}
+/* a long list must not show its cells behind the usage */
+.home:has(.feed.long)>.world{clip-path:inset(14px 0 calc(62px + var(--bottom)) 0)}
 .gauges .five{left:18px}.gauges .week{right:18px}.gauges span{top:8px}
 .gauges b{font-size:17px;line-height:20px}.gauges .five b{color:#ffcf7d}.gauges .week b{color:#8dffd2}
 .gauges small{font-size:15px;line-height:18px}
@@ -133,6 +136,7 @@ function home(el, api) {
   const base = api.list(cells, () => {});
   function place(force) {
     const W = feed.clientWidth, H = feed.clientHeight;
+    if (!agents.length) { count = 0; size = ''; }
     if (!W || !H) return;
     const key = `${W} ${H}`;
     if (!force && key === size) return;

@@ -146,4 +146,4 @@ dialog.photo .icon{position:absolute;right:calc(8px + env(safe-area-inset-right,
 .empty h2{font-size:24px;line-height:1.15}.empty p{color:var(--dim);max-width:30ch}
 .in-viewer :is(.dhead,.queue,.workbar){padding-right:40px}
 @media (max-height:500px){.head>.orb{width:48px!important}}
-@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important}}

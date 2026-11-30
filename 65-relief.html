@@ -112,7 +112,9 @@ function home(el, api) {
   const GAP = 60;
   function place() {
     const H = feed.clientHeight, n = agents.length;
-    if (!H || !n) return;
+    // with no chats the crack goes to the top, away from the welcome text
+    if (!n) { crack = 36; near = []; dirty = true; el.style.setProperty('--crack', `${crack}px`); return; }
+    if (!H) return;
     const rows = Math.ceil(n / 2), long = (H - GAP) / rows < 62, hh = long ? 82 : Math.min((H - GAP) / rows, 118);
     feed.classList.toggle('long', long);
     // the crack opens between two rows; in a long wall it stays at the top

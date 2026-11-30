@@ -880,6 +880,10 @@ async def main():
                 await page.add_init_script("const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return /webgl/.test(k)?null:g.call(this,k,...a)}")
                 r.p = page; await r.load()
                 r.check(await page.locator('.item').count() == 14, 'works without WebGL')
+                if f[:2] >= '61':
+                    await page.wait_for_timeout(1200)
+                    hidden = await r.ev("(()=>{const end=document.querySelector('.home>.add').getBoundingClientRect();return [...document.querySelectorAll('.item')].filter(i=>[...i.querySelectorAll('.name,.reply')].some(e=>{const q=e.getBoundingClientRect();return q.height<10||q.top<0||q.bottom>innerHeight+1||q.bottom>end.top+1&&q.right>end.left&&q.left<end.right})).length})()")
+                    r.check(hidden == 0, f'reduced motion still shows all 14 titles and replies: {hidden} hidden')
                 await page.locator('.item').first.click(); await page.wait_for_timeout(500)
                 r.check(bool(await r.chat_id()), 'a chat opens without WebGL')
             total += len(r.fails)
