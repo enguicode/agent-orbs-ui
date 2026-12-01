@@ -1,4 +1,4 @@
-// Shared by designs 66-77, the ones that grow from the current Orbes app.
+// Shared by designs 66-78, the ones that grow from the current Orbes app.
 import { h } from './app.js';
 import { trim } from './text.js';
 

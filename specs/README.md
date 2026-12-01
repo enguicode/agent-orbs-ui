@@ -201,3 +201,13 @@ En el 76, 14 chats ya llenan una pantalla de 360×780. Con los chats más grande
 - [x] Al deslizar se llega a todos los títulos y respuestas; nada se pisa, y la luz de los que te necesitan se mantiene sin cortes.
 - [x] Revisado con 0, 1, 6, 14 y 30 chats, al principio y al final de la lista, con movimiento reducido y en PC, al lado del 76.
 - [x] `tests/kit.py` lo prueba, y el 76 sigue pasando.
+
+## Diseño 78: Limpio (`78-clean.html`)
+
+Tanda 18. Encargo: «Los iconos del título no hacen falta del estado y el círculo del contexto por fuera tampoco» y «Haz la 78», a partir del 77, que no cambia. Los dos cambios son en la portada. Es un prototipo: no cambia la app Orbes.
+
+- [x] La portada no lleva iconos de estado ni anillos de contexto. El estado se ve en el orbe y en su luz, y sigue en la etiqueta para lectores de pantalla.
+- [x] Se quedan la estrella y el número de mensajes nuevos. El contexto se ve dentro del chat, con el cometa.
+- [x] Tamaños, separación y forma de deslizar: como en el 77.
+- [x] Revisado con 0, 1, 6, 14 y 30 chats, con movimiento reducido y en PC, al lado del 77.
+- [x] `tests/kit.py` lo prueba, y el 77 sigue pasando.

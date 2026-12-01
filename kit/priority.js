@@ -1,4 +1,4 @@
-// Shared by designs 71-77, the ones that grow from 67: the more a chat needs you, the bigger its figure.
+// Shared by designs 71-78, the ones that grow from 67: the more a chat needs you, the bigger its figure.
 import { h } from './app.js';
 import { sketch, clamp, mix, random, rgba, TAU } from './scene.js';
 import { drag, AMBER, CYAN } from './evolve.js';
@@ -137,7 +137,7 @@ export const sizes = (pad, c) => spotPicker(pad, c, {
   },
 });
 
-/** Usage of 76 and 77: a hundred sparks for each window, in four rows. */
+/** Usage of 76-78: a hundred sparks for each window, in four rows. */
 export function strips(ctx, w, hh, t, v) {
   const step = (w / 2 - 24) / 24.5;
   for (const [x, k, c] of [[14, v.five, CYAN], [w / 2 + 8, v.week, AMBER]]) sparks(ctx, 100, k, t, c, i => [x + Math.floor(i / 4) * step, 27 + (i % 4) * 5.8]);

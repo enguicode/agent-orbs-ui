@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>78 Limpio</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.gauges{height:56px!important;font-stretch:78%}
+.gauges span{top:5px;display:flex;gap:6px;align-items:baseline}
+.gauges .five{left:12px}.gauges .week{right:auto;left:calc(50% + 6px)}
+.next .stage{--gx:72%}
+.next .stage>.orb{height:70%;left:72%}
+.stage .who{left:16px;right:54%;top:48px}
+.stage .who .name{font-size:19px;overflow-wrap:normal}
+.choose{height:min(100vw,384px,calc(var(--vh,100dvh) - 140px))}
+.group-m{position:absolute;left:0;right:0;bottom:46px;display:grid;grid-template-columns:repeat(4,1fr)}
+@media (max-height:500px){.next .stage .who{left:60px;right:46%;top:4px}}
+/* the figure and its light already show the state; its label keeps it for screen readers */
+.item .state{display:none}
+/* the count of a pair is over the figure, so its text takes the whole width */
+.item.duo .txt{column-gap:0}
+.item.duo .line{bottom:calc(50% + 10px)}
+/* bigger texts; the same line heights go to fitList */
+.next .item .name{line-height:21px}
+.next .item .reply{font-size:15px;line-height:18px}
+.item .new{height:20px;min-width:20px;line-height:20px}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+// 77 without signs of state or rings of context on the home.
+import { start, h } from './kit/app.js';
+import { sketch } from './kit/scene.js';
+import { fitList, fade } from './kit/evolve.js';
+import { behind, calls, comet, glow, heights, inOrder, rowsOf, sizes, strips } from './kit/priority.js';
+
+// least height, share of the free room and most height of each kind of row
+const K = { pair: [92, 1, 140], call: [106, 4, 200], one: [60, 1, 140] }, GAP = 10;
+
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed');
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let all = [], cells = [];
+  const list = fitList(feed, api, (agents, W, H) => {
+    const rows = agents.length > 4 ? rowsOf(agents) : agents.map(a => [a]), kind = r => (r.length > 1 ? K.pair : calls(r[0]) ? K.call : K.one);
+    const least = rows.reduce((s, r) => s + kind(r)[0], 0), few = agents.length < 8 && least <= H;
+    // a few chats share the screen; from there on, every row is at least a fifth higher than in 76
+    const hs = few ? heights(rows, H, K).hs : heights(rows, H).hs.map((v, i) => Math.max(kind(rows[i])[0], v * 1.2));
+    const long = hs.reduce((s, v) => s + v, 0) > H + 1, out = [];
+    let y = long ? 14 : 0, side = 0;
+    rows.forEach((r, i) => {
+      const hh = hs[i], cell = { y: y + GAP / 2, h: hh - GAP };
+      if (r.length > 1) r.forEach((a, k) => out.push({ id: a.id, x: k * W / 2, w: W / 2, ...cell, o: 62, ox: 4, pl: 71, pr: 2, nl: 2, fs: 16, duo: true }));
+      else {
+        const call = calls(r[0]), right = side++ % 2 === 1, o = Math.min(hh * (few ? 1.3 : 1.2), call ? 190 : 128), pad = o * 0.94 + 4;
+        out.push({ id: r[0].id, x: 0, w: W, ...cell, o, right, ox: right ? W - o * 0.95 - 2 : 2 - o * 0.05, pl: right ? 12 : pad, pr: right ? pad : 12, nl: hh > 120 ? 3 : hh > 76 ? 2 : 1, fs: call ? 19 : 17 });
+      }
+      y += hh;
+    });
+    return { cells: inOrder(agents, out), height: y + (long ? 8 : 0), long, lines: [21, 18] };
+  }, (L, agents) => { all = agents; cells = L.cells; });
+  // the light is not cut at the top of the list
+  sketch(world, (ctx, w, hh, t) => behind(ctx, w, feed, () => glow(ctx, w, t, all, cells), false));
+  return list;
+}
+
+start({
+  id: '78', next: true, others: true, home, choose: sizes, usage: { draw: strips }, stage: { draw: comet }, enter: fade,
+  empty: { title: 'Aún no hay chats', text: 'Empieza uno y nacerá el primer orbe.' },
+});
+</script>
+</body>
+</html>
