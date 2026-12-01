@@ -298,8 +298,10 @@ async def all_seen(r, w, h):
     for x in await ev("""()=>{const out=[],feed=document.querySelector('.feed'),add=document.querySelector('.home>.add').getBoundingClientRect(),g=document.querySelector('.gauges');
       const boxes=[],use=[...g.querySelectorAll('.five,.week')].map(e=>e.getBoundingClientRect());
       // figures may stick out of a list that cannot scroll (66-70)
-      if(getComputedStyle(feed).overflowY!=='visible'&&feed.scrollHeight>feed.clientHeight+1) out.push('it scrolls '+feed.scrollHeight+'/'+feed.clientHeight);
+      const roomy=location.pathname.includes('/77-'); // 77 scrolls on purpose
+      if(!roomy&&getComputedStyle(feed).overflowY!=='visible'&&feed.scrollHeight>feed.clientHeight+1) out.push('it scrolls '+feed.scrollHeight+'/'+feed.clientHeight);
       for(const a of kitStore.sorted()){const it=feed.querySelector(`.orb[data-agent="${a.id}"]`).closest('.item'),last=[...a.msgs].reverse().find(m=>m.from==='agent')?.text||'Todavía no ha contestado';
+        if(roomy) it.scrollIntoView({block:'center'});
         if(!a.name.startsWith(it.querySelector('.name').textContent.replace('…',''))) out.push('title '+a.name);
         const said=it.querySelector('.reply').textContent.replace('…','').trim(); if(said.length<6||!last.startsWith(said)) out.push('reply '+said);
         for(const s of ['.name','.reply']) for(const q of it.querySelector(s).getClientRects()){
@@ -307,7 +309,7 @@ async def all_seen(r, w, h):
           const t=document.elementFromPoint(q.x+Math.min(20,q.width/2),q.y+q.height/2);
           if(q.height<12||q.width<3||q.top<0||q.left<0||q.right>innerWidth||q.bottom>innerHeight||!it.contains(t)) out.push(`${s} hidden ${a.name} ${[q.x,q.y,q.right,q.bottom].map(Math.round)}`);
           for(const o of [add,...use]) if(q.left<o.right-1&&q.right>o.left+1&&q.top<o.bottom-3&&q.bottom>o.top+3) out.push(`${s} under the button or the usage: ${a.name}`);
-          boxes.push([a.name+s,q,getComputedStyle(it.querySelector(s)).display==='inline'])}}
+          boxes.push([a.name+s,new DOMRect(q.x,q.y+feed.scrollTop,q.width,q.height),getComputedStyle(it.querySelector(s)).display==='inline'])}}
       boxes.forEach(([x,a,inl],i)=>boxes.slice(i+1).forEach(([y,b])=>{const k=inl?9:2;if(a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-k&&a.bottom>b.top+k)out.push(`overlap ${x} / ${y}`)}));
       return out.slice(0,8)}"""):
         r.check(False, f'home {w}x{h}: {x}')
@@ -426,7 +428,7 @@ async def g61(r, w, h):
 
 
 async def bigger(r, w, h):
-    """71-76: the chats that need you have the biggest figures, with any number of chats."""
+    """71-77: the chats that need you have the biggest figures, with any number of chats."""
     for q in (1, 6, 14, 30):
         await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900)
         size = await r.ev("[...document.querySelectorAll('.item')].map(e=>[/wait|block/.test(e.dataset.phase),e.querySelector('.orb').getBoundingClientRect().width])")
@@ -441,6 +443,16 @@ async def bigger(r, w, h):
             r.name = own
             r.check(len(mine) == len(base) and all(a[0] >= b[0] - 1 for a, b in zip(mine, base)), f'{q} chats: figures at least as big as in 67')
             r.check(all(a[1] for a in mine), f'{q} chats: whole rings on the screen')
+    if r.name[:2] == '77':
+        look = "(()=>{const f=document.querySelector('.feed'),px=(e,s)=>parseFloat(getComputedStyle(e.querySelector(s)).fontSize);return {long:f.classList.contains('long'),high:document.querySelector('.spots').offsetHeight,items:[...document.querySelectorAll('.item')].map(e=>[e.querySelector('.orb').getBoundingClientRect().width,px(e,'.name'),px(e,'.reply')])}})()"
+        for q in (1, 6, 14, 30):
+            await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900); mine = await r.ev(look)
+            r.name, own = '76-blend.html', r.name
+            await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900); base = await r.ev(look)
+            r.name = own
+            first = 0 if q > 6 else 1  # with few chats only the texts are always bigger
+            r.check(len(mine['items']) == q == len(base['items']) and all(a[k] > b[k] for a, b in zip(mine['items'], base['items']) for k in range(first, 3)), f'{q} chats: bigger than in 76')
+            r.check(mine['high'] >= base['high'] * 1.2 if q > 6 else not mine['long'], f"{q} chats: {mine['high']} high, {base['high']} in 76")
     if r.name[:2] == '75':
         r.check(await r.ev("(()=>{const f=document.querySelector('.feed').getBoundingClientRect(),q=document.querySelector('.item').getBoundingClientRect();return q.top>=f.top&&q.bottom<=f.bottom+1})()"), 'with 30 chats the urgent one is on the screen')
 
@@ -905,7 +917,7 @@ async def main():
                 r.check(await page.locator('.item').count() == 14, 'works without WebGL')
                 if f[:2] >= '61':
                     await page.wait_for_timeout(1200)
-                    hidden = await r.ev("(()=>{const end=document.querySelector('.home>.add').getBoundingClientRect();return [...document.querySelectorAll('.item')].filter(i=>[...i.querySelectorAll('.name,.reply')].some(e=>{const q=e.getBoundingClientRect();return q.height<10||q.top<0||q.bottom>innerHeight+1||q.bottom>end.top+1&&q.right>end.left&&q.left<end.right})).length})()")
+                    hidden = await r.ev("(()=>{const end=document.querySelector('.home>.add').getBoundingClientRect();return [...document.querySelectorAll('.item')].filter(i=>{if(location.pathname.includes('/77-'))i.scrollIntoView({block:'center'});return [...i.querySelectorAll('.name,.reply')].some(e=>{const q=e.getBoundingClientRect();return q.height<10||q.top<0||q.bottom>innerHeight+1||q.bottom>end.top+1&&q.right>end.left&&q.left<end.right})}).length})()")
                     r.check(hidden == 0, f'reduced motion still shows all 14 titles and replies: {hidden} hidden')
                 await page.locator('.item').first.click(); await page.wait_for_timeout(500)
                 r.check(bool(await r.chat_id()), 'a chat opens without WebGL')

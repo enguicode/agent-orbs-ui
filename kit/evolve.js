@@ -1,4 +1,4 @@
-// Shared by designs 66-75, the ones that grow from the current Orbes app.
+// Shared by designs 66-77, the ones that grow from the current Orbes app.
 import { h } from './app.js';
 import { trim } from './text.js';
 
@@ -6,8 +6,9 @@ export const CYAN = '#6fd6e8', AMBER = '#f4b84a';
 
 /**
  * A home where each design says the place of every chat.
- * layout(agents, W, H) returns { cells: [{ x, y, w, h, o, ox, oy, pl, pr, right, nl, fs }], height, long }:
- * `o` is the size of the figure, `ox`/`oy` its place, `pl`/`pr` the room the text leaves, `right` the side it leans to.
+ * layout(agents, W, H) returns { cells: [{ x, y, w, h, o, ox, oy, pl, pr, right, nl, fs }], height, long, lines }:
+ * `o` is the size of the figure, `ox`/`oy` its place, `pl`/`pr` the room the text leaves, `right` the side it leans to,
+ * `lines` the line heights of title and reply when they are not 18 and 17.
  */
 export function fitList(feed, api, layout, placed = () => {}) {
   const box = h('.spots'), list = api.list(box, () => {}), render = list.render;
@@ -17,7 +18,7 @@ export function fitList(feed, api, layout, placed = () => {}) {
   function place() {
     const W = feed.clientWidth, H = feed.clientHeight;
     if (!W || !H || !agents.length) return;
-    const L = layout(agents, W, H);
+    const L = layout(agents, W, H), [title, said] = L.lines || [18, 17];
     feed.classList.toggle('long', !!L.long); box.style.height = `${Math.floor(L.height)}px`;
     L.cells.forEach((c, i) => {
       const it = box.children[i], s = it.style;
@@ -26,10 +27,10 @@ export function fitList(feed, api, layout, placed = () => {}) {
       const name = it.querySelector('.name'), reply = it.querySelector('.reply');
       api.fill(it, agents[i]); // the full texts again
       name.style.width = '';
-      trim(name, () => name.offsetHeight <= (c.nl || 1) * 18 + 2);
+      trim(name, () => name.offsetHeight <= (c.nl || 1) * title + 2);
       // a wrapped title takes the width of its longest line, so its sign stays next to it
       range.selectNodeContents(name); name.style.width = `${Math.ceil(Math.max(...[...range.getClientRects()].map(r => r.width)) + (agents[i].pinned ? 22 : 1))}px`;
-      const room = Math.max(1, Math.floor((c.h - Math.max(name.offsetHeight, it.querySelector('.line').offsetHeight * !c.duo)) / 17)) * 17 + 2;
+      const room = Math.max(1, Math.floor((c.h - Math.max(name.offsetHeight, it.querySelector('.line').offsetHeight * !c.duo)) / said)) * said + 2;
       trim(reply, () => reply.offsetHeight <= room);
     });
     placed(L, agents);

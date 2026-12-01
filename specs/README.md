@@ -190,3 +190,14 @@ Tanda 16. Encargo: «72 73 y 67 me gustan» y «Haz el 76», la mezcla propuesta
 - [x] Revisado con 0, 1, 6, 14 y 30 chats, con el teclado abierto y en PC, al lado de 67, 72 y 73.
 - [x] `tests/kit.py` lo prueba, y 72 y 73 siguen pasando.
 
+## Diseño 77: Amplio (`77-roomy.html`)
+
+Tanda 17. Encargo: «Haz un 77 haciendo los chats algo más grandes y espaciados», a partir del 76. Se entiende por «chats» los de la portada; dentro del chat, el uso y el selector son los del 76, que no cambia. Es un prototipo: no cambia la app Orbes.
+
+En el 76, 14 chats ya llenan una pantalla de 360×780. Con los chats más grandes **hay que deslizar la portada**: es la única regla de 71–76 que cambia.
+
+- [x] Con 14 y 30 chats, en cualquier pantalla, orbes, títulos y respuestas son mayores que en el 76, y la lista es al menos un 20 % más alta.
+- [x] Con 1 y 6 chats todo cabe sin deslizar y los textos también son mayores.
+- [x] Al deslizar se llega a todos los títulos y respuestas; nada se pisa, y la luz de los que te necesitan se mantiene sin cortes.
+- [x] Revisado con 0, 1, 6, 14 y 30 chats, al principio y al final de la lista, con movimiento reducido y en PC, al lado del 76.
+- [x] `tests/kit.py` lo prueba, y el 76 sigue pasando.

@@ -1,4 +1,4 @@
-// Shared by designs 71-76, the ones that grow from 67: the more a chat needs you, the bigger its figure.
+// Shared by designs 71-77, the ones that grow from 67: the more a chat needs you, the bigger its figure.
 import { h } from './app.js';
 import { sketch, clamp, mix, random, rgba, TAU } from './scene.js';
 import { drag, AMBER, CYAN } from './evolve.js';
@@ -36,10 +36,10 @@ export function cellsOf(r, y, hh, W, right, most = hh + 24) {
 export const inOrder = (all, cells) => { const by = new Map(cells.map(c => [c.id, c])); return all.map(a => by.get(a.id)); };
 
 /** Draw behind the list, in its own coordinates, also when it scrolls. */
-export function behind(ctx, w, feed, draw) {
+export function behind(ctx, w, feed, draw, clip = true) {
   const long = feed.classList.contains('long');
   ctx.save();
-  if (long) { ctx.beginPath(); ctx.rect(0, feed.offsetTop, w, feed.clientHeight); ctx.clip(); }
+  if (long && clip) { ctx.beginPath(); ctx.rect(0, feed.offsetTop, w, feed.clientHeight); ctx.clip(); }
   ctx.translate(0, feed.offsetTop - (long ? feed.scrollTop : 0)); draw(); ctx.restore();
 }
 
@@ -136,3 +136,9 @@ export const sizes = (pad, c) => spotPicker(pad, c, {
     });
   },
 });
+
+/** Usage of 76 and 77: a hundred sparks for each window, in four rows. */
+export function strips(ctx, w, hh, t, v) {
+  const step = (w / 2 - 24) / 24.5;
+  for (const [x, k, c] of [[14, v.five, CYAN], [w / 2 + 8, v.week, AMBER]]) sparks(ctx, 100, k, t, c, i => [x + Math.floor(i / 4) * step, 27 + (i % 4) * 5.8]);
+}

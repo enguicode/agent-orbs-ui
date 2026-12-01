@@ -28,8 +28,8 @@
 // The blend: sizes and usage of 67, rings of context of 72, comet and picker of 73.
 import { start, h } from './kit/app.js';
 import { sketch } from './kit/scene.js';
-import { fitList, fade, CYAN, AMBER } from './kit/evolve.js';
-import { behind, cellsOf, comet, glow, heights, inOrder, rings, rowsOf, sizes, sparks } from './kit/priority.js';
+import { fitList, fade } from './kit/evolve.js';
+import { behind, cellsOf, comet, glow, heights, inOrder, rings, rowsOf, sizes, strips } from './kit/priority.js';
 
 function home(el, api) {
   const world = h('canvas.world'), feed = h('.feed');
@@ -55,14 +55,8 @@ function home(el, api) {
   return list;
 }
 
-/** A hundred sparks for each window, in four rows. */
-function usage(ctx, w, hh, t, v) {
-  const step = (w / 2 - 24) / 24.5;
-  for (const [x, k, c] of [[14, v.five, CYAN], [w / 2 + 8, v.week, AMBER]]) sparks(ctx, 100, k, t, c, i => [x + Math.floor(i / 4) * step, 27 + (i % 4) * 5.8]);
-}
-
 start({
-  id: '76', next: true, others: true, home, choose: sizes, usage: { draw: usage }, stage: { draw: comet }, enter: fade,
+  id: '76', next: true, others: true, home, choose: sizes, usage: { draw: strips }, stage: { draw: comet }, enter: fade,
   empty: { title: 'Aún no hay chats', text: 'Empieza uno y nacerá el primer orbe.' },
 });
 </script>
