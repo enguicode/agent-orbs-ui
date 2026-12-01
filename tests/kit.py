@@ -426,12 +426,21 @@ async def g61(r, w, h):
 
 
 async def bigger(r, w, h):
-    """71-75: the chats that need you have the biggest figures, with any number of chats."""
+    """71-76: the chats that need you have the biggest figures, with any number of chats."""
     for q in (1, 6, 14, 30):
         await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900)
         size = await r.ev("[...document.querySelectorAll('.item')].map(e=>[/wait|block/.test(e.dataset.phase),e.querySelector('.orb').getBoundingClientRect().width])")
         need, rest = [s for c, s in size if c], [s for c, s in size if not c]
         r.check(not need or not rest or min(need) > max(rest), f'{q} chats: {min(need or [0]):.0f} / {max(rest or [0]):.0f}')
+    if r.name[:2] == '76':
+        sizes = "[...document.querySelectorAll('.item:not(.duo) .orb')].map(e=>{const q=e.getBoundingClientRect(),f=e.closest('.feed').getBoundingClientRect(),x=q.x+q.width/2-f.x,R=q.width*.425+2;return [q.width,x-R>=0&&x+R<=f.width]})"
+        for q in (1, 6, 14, 30):
+            await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900); mine = await r.ev(sizes)
+            r.name, own = '67-priority.html', r.name
+            await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900); base = await r.ev(sizes)
+            r.name = own
+            r.check(len(mine) == len(base) and all(a[0] >= b[0] - 1 for a, b in zip(mine, base)), f'{q} chats: figures at least as big as in 67')
+            r.check(all(a[1] for a in mine), f'{q} chats: whole rings on the screen')
     if r.name[:2] == '75':
         r.check(await r.ev("(()=>{const f=document.querySelector('.feed').getBoundingClientRect(),q=document.querySelector('.item').getBoundingClientRect();return q.top>=f.top&&q.bottom<=f.bottom+1})()"), 'with 30 chats the urgent one is on the screen')
 

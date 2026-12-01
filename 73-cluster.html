@@ -29,7 +29,7 @@
 import { start, h } from './kit/app.js';
 import { sketch, clamp, TAU } from './kit/scene.js';
 import { fitList, fade, CYAN, AMBER } from './kit/evolve.js';
-import { calls, rests, behind, glow, heights, seed, sparks, spotPicker } from './kit/priority.js';
+import { calls, rests, behind, comet, glow, heights, sizes, sparks } from './kit/priority.js';
 
 function home(el, api) {
   const world = h('canvas.world'), feed = h('.feed');
@@ -61,38 +61,8 @@ function usage(ctx, w, hh, t, v) {
   }
 }
 
-/** The comet goes round the figure; a whole turn is a full context. */
-function stage(ctx, w, hh, t, { mem, x, y }) {
-  const R = Math.min(hh / 2, w - x) - 11, head = Math.max(1, Math.round(mem * 100)), at = k => [x + Math.cos(-TAU / 4 + k * TAU) * R, y + Math.sin(-TAU / 4 + k * TAU) * R];
-  sparks(ctx, 100, mem, t, CYAN, i => {
-    const s = i < head ? i / head : 0.5, a = -TAU / 4 + (i + 0.5) / 100 * TAU, r = R + (i < head ? Math.sin(i * 2.4) * 9 * s * (1 - 0.5 * s) : 0);
-    return [x + Math.cos(a) * r, y + Math.sin(a) * r, i < head ? 0.5 + s * 0.8 : 1];
-  }, 3, 1.2);
-  if (mem < 0.005) return;
-  const [hx, hy] = at(mem), g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 16); g.addColorStop(0, '#fff'); g.addColorStop(0.35, CYAN); g.addColorStop(1, '#6fd6e800');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, 16, 0, TAU); ctx.fill();
-}
-
-/* ---------- a figure for every choice: the bigger, the more effort ---------- */
-const choose = (pad, c) => spotPicker(pad, c, {
-  upTo: false,
-  place(w, hh) {
-    const free = hh - 100, big = Math.min(w / 8 - 2, free * 0.18), spots = [];
-    for (let m = 0; m < 4; m++) [[0.86, 0.42], [0.57, 0.68], [0.2, 1]].forEach(([y, k]) => spots.push([(m + 0.5) * w / 4, free * y + 2, big * 2.2 * k]));
-    return { spots };
-  },
-  draw(ctx, w, hh, t, g, lit) {
-    g.spots.forEach(([x, y, size], i) => {
-      const r = size / 2.2;
-      ctx.fillStyle = '#1f2e34'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-      ctx.globalAlpha = lit[i]; ctx.fillStyle = '#6fd6e83d'; ctx.fill(); ctx.strokeStyle = CYAN; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
-      const n = [8, 20, 44][i % 3]; sparks(ctx, n, 0, t, CYAN, q => seed(q, n, x, y, 0, r * 0.82), 1, 1.5);
-    });
-  },
-});
-
 start({
-  id: '73', next: true, others: true, home, choose, usage: { draw: usage }, stage: { draw: stage }, enter: fade,
+  id: '73', next: true, others: true, home, choose: sizes, usage: { draw: usage }, stage: { draw: comet }, enter: fade,
   empty: { title: 'Todavía no hay orbes', text: 'Empieza un chat y nacerá el primero.' },
 });
 </script>

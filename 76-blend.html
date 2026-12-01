@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e1518">
+<title>76 Mezcla</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="kit/next.css">
+<link rel="stylesheet" href="kit/evolve.css">
+<style>
+.gauges{height:56px!important;font-stretch:78%}
+.gauges span{top:5px;display:flex;gap:6px;align-items:baseline}
+.gauges .five{left:12px}.gauges .week{right:auto;left:calc(50% + 6px)}
+.next .stage{--gx:72%}
+.next .stage>.orb{height:70%;left:72%}
+.stage .who{left:16px;right:54%;top:48px}
+.stage .who .name{font-size:19px;overflow-wrap:normal}
+.choose{height:min(100vw,384px,calc(var(--vh,100dvh) - 140px))}
+.group-m{position:absolute;left:0;right:0;bottom:46px;display:grid;grid-template-columns:repeat(4,1fr)}
+@media (max-height:500px){.next .stage .who{left:60px;right:46%;top:4px}}
+</style>
+</head>
+<body><div id="app"></div>
+<script type="module">
+// The blend: sizes and usage of 67, rings of context of 72, comet and picker of 73.
+import { start, h } from './kit/app.js';
+import { sketch } from './kit/scene.js';
+import { fitList, fade, CYAN, AMBER } from './kit/evolve.js';
+import { behind, cellsOf, comet, glow, heights, inOrder, rings, rowsOf, sizes, sparks } from './kit/priority.js';
+
+function home(el, api) {
+  const world = h('canvas.world'), feed = h('.feed');
+  el.append(world, api.usageEl(), feed, api.newButton());
+  let all = [], cells = [];
+  const list = fitList(feed, api, (agents, W, H) => {
+    const rows = agents.length > 4 ? rowsOf(agents) : agents.map(a => [a]), { long, hs } = heights(rows, H), out = []; let y = long ? 14 : 0, side = 0;
+    rows.forEach((r, i) => {
+      for (const c of cellsOf(r, y, hs[i], W, r.length < 2 && side++ % 2 === 1, 128)) {
+        // no spark is cut by the side of the screen
+        if (c.duo) { c.o -= 4; c.ox = 4; } else { c.ox += c.right ? -2 : 2; c[c.right ? 'pr' : 'pl'] += 2; c[c.right ? 'pl' : 'pr'] -= 2; }
+        out.push(c);
+      }
+      y += hs[i];
+    });
+    return { cells: inOrder(agents, out), height: y, long };
+  }, (L, agents) => { all = agents; cells = L.cells; });
+  sketch(world, (ctx, w, hh, t) => behind(ctx, w, feed, () => {
+    if (!feed.classList.contains('long')) glow(ctx, w, t, all, cells);
+    // inside the halo, so a ring never reaches the text or the usage
+    rings(ctx, t, all, cells, api.tint, o => o * -0.075);
+  }));
+  return list;
+}
+
+/** A hundred sparks for each window, in four rows. */
+function usage(ctx, w, hh, t, v) {
+  const step = (w / 2 - 24) / 24.5;
+  for (const [x, k, c] of [[14, v.five, CYAN], [w / 2 + 8, v.week, AMBER]]) sparks(ctx, 100, k, t, c, i => [x + Math.floor(i / 4) * step, 27 + (i % 4) * 5.8]);
+}
+
+start({
+  id: '76', next: true, others: true, home, choose: sizes, usage: { draw: usage }, stage: { draw: comet }, enter: fade,
+  empty: { title: 'Aún no hay chats', text: 'Empieza uno y nacerá el primer orbe.' },
+});
+</script>
+</body>
+</html>

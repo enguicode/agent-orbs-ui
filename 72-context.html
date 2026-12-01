@@ -27,7 +27,7 @@
 import { start, h } from './kit/app.js';
 import { sketch, clamp, TAU } from './kit/scene.js';
 import { fitList, fade, CYAN, AMBER } from './kit/evolve.js';
-import { rowsOf, heights, cellsOf, inOrder, behind, glow, seed, sparks, spotPicker, move } from './kit/priority.js';
+import { rowsOf, heights, cellsOf, inOrder, behind, glow, rings, seed, sparks, spotPicker, move } from './kit/priority.js';
 
 function home(el, api) {
   const world = h('canvas.world'), feed = h('.feed');
@@ -47,12 +47,7 @@ function home(el, api) {
   }, (L, agents) => { all = agents; cells = L.cells; });
   sketch(world, (ctx, w, hh, t) => behind(ctx, w, feed, () => {
     glow(ctx, w, t, all, cells);
-    all.forEach((a, i) => {
-      const c = cells[i];
-      if (!c) return;
-      const n = c.o > 90 ? 50 : c.o > 60 ? 32 : 20, x = c.x + c.ox + c.o / 2, y = c.y + c.h / 2, r = c.o / 2 + (c.duo ? 0 : c.o * 0.045), dot = c.o > 90 ? 1 : c.o > 60 ? 0.85 : 0.72;
-      sparks(ctx, n, a.mem / 100, t, api.tint(a.id), q => { const ang = -TAU / 4 + (q + 0.5) / n * TAU; return [x + Math.cos(ang) * r, y + Math.sin(ang) * r, dot]; });
-    });
+    rings(ctx, t, all, cells, api.tint, o => o * 0.045);
   }));
   return list;
 }

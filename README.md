@@ -1,6 +1,6 @@
 # Agent Orbs UI
 
-75 mobile-first futuristic UI prototypes for monitoring and chatting with several AI agents at once, each agent wearing a living [poly-orb](https://enguicode.github.io/poly-orb/) face. Companion to [agent-hub-ui](https://enguicode.github.io/agent-hub-ui/).
+76 mobile-first futuristic UI prototypes for monitoring and chatting with several AI agents at once, each agent wearing a living [poly-orb](https://enguicode.github.io/poly-orb/) face. Companion to [agent-hub-ui](https://enguicode.github.io/agent-hub-ui/).
 
 **Live gallery:** <https://enguicode.github.io/agent-orbs-ui/>
 
@@ -10,9 +10,10 @@
 - **61–65** (batch 13): five designs built from scratch, each with its own home, usage, picker and opening. With the 14 demo chats, every title and reply (long ones are cut) is on the home at once, without scrolling, and a strip inside each chat keeps the others close.
 - **66–70** (batch 14): five evolutions of the zigzag list of the Orbes app, from the closest to the boldest. They keep its colours, type and bubbles. Shared code is in `kit/evolve.js` and `kit/evolve.css`.
 - **71–75** (batch 15): five designs that grow from 67, where the chats that need you have the biggest figures. Shared code is in `kit/priority.js`.
+- **76** (batch 16): a blend of 67 (figure sizes, usage), 72 (a ring of context round each figure) and 73 (comet, picker).
 
 All data is fictional. Fonts come from Google Fonts (OFL).
-Touch tests for 31–75: `python3 tests/kit.py` (instructions inside).
+Touch tests for 31–76: `python3 tests/kit.py` (instructions inside).
 
 No build step: open `index.html` or run `python3 -m http.server 8080`.
 

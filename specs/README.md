@@ -175,3 +175,18 @@ Tanda 15. Encargo, literal: «El 67 me ha gustado. Puedes hacer 5 más desde ese
 - [x] Revisadas con 0, 1, 6 y 30 chats, con el teclado abierto y en PC. En el 75, con 30 chats, la lista empieza abajo, en lo urgente.
 - [x] `tests/kit.py` prueba las cinco, el gesto de cada selector y los tamaños de los orbes.
 
+## Diseño 76: Mezcla (`76-blend.html`)
+
+Tanda 16. Encargo: «72 73 y 67 me gustan» y «Haz el 76», la mezcla propuesta. Es un prototipo: no cambia la app Orbes. Los diseños 67, 72 y 73 se ven y funcionan igual que antes.
+
+| Pieza | De dónde sale |
+| --- | --- |
+| Tamaño de los orbes, luz de aviso y franja de cien chispas para cada límite (5 horas y semanal) | 67 |
+| Zigzag, con el contexto de cada chat en chispas alrededor de su orbe; los orbes sueltos no se encogen respecto al 67 y los anillos van dentro del halo, enteros y sin pisar textos ni uso | 72 |
+| Cometa de contexto en el chat y selector con más esfuerzo cuanto más grande es el círculo | 73 |
+
+- [x] Cumple lo mismo que 71–75 (14 chats a la vez, también con movimiento reducido; todo son chats; orbe y contexto entre 1/4 y 1/3; los que te necesitan, más grandes).
+- [x] Con los mismos chats y pantalla, los orbes sueltos miden al menos lo mismo que en el 67, y los anillos no se salen por los lados.
+- [x] Revisado con 0, 1, 6, 14 y 30 chats, con el teclado abierto y en PC, al lado de 67, 72 y 73.
+- [x] `tests/kit.py` lo prueba, y 72 y 73 siguen pasando.
+
