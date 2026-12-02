@@ -211,3 +211,14 @@ Tanda 18. Encargo: «Los iconos del título no hacen falta del estado y el círc
 - [x] Tamaños, separación y forma de deslizar: como en el 77.
 - [x] Revisado con 0, 1, 6, 14 y 30 chats, con movimiento reducido y en PC, al lado del 77.
 - [x] `tests/kit.py` lo prueba, y el 77 sigue pasando.
+
+## Diseño 79: Tarjetas (`79-cards.html`)
+
+Tanda 19. Encargo (2-dic-2026, con una captura de Orbes): «Necesito que se pueda distinguir mejor cada chat, puedes generar otra versión», a partir del 78, que no cambia. En la captura, las luces y los orbes de un chat se juntan con los textos del de al lado y no se sabe qué orbe es de qué texto. Es un prototipo: no cambia la app Orbes.
+
+- [x] Cada chat de la portada es una tarjeta redondeada, con un fondo y un borde del color de su orbe; entre tarjetas hay hueco y ninguna pisa a otra.
+- [x] El orbe queda dentro de su tarjeta (no la desborda), y el número de mensajes nuevos de las parejas también.
+- [x] El título lleva un toque del color de su orbe; los que te necesitan tienen el borde más vivo, y los inactivos, la tarjeta más apagada.
+- [x] Lo demás, como en el 78: sin iconos de estado ni anillos, y se desliza con muchos chats.
+- [x] Revisado con 0, 1, 6, 14 y 30 chats, con movimiento reducido y en PC, al lado del 78.
+- [x] `tests/kit.py` lo prueba, y el 78 sigue pasando.

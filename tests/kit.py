@@ -298,7 +298,7 @@ async def all_seen(r, w, h):
     for x in await ev("""()=>{const out=[],feed=document.querySelector('.feed'),add=document.querySelector('.home>.add').getBoundingClientRect(),g=document.querySelector('.gauges');
       const boxes=[],use=[...g.querySelectorAll('.five,.week')].map(e=>e.getBoundingClientRect());
       // figures may stick out of a list that cannot scroll (66-70)
-      const roomy=/\\/7[78]-/.test(location.pathname); // 77 and 78 scroll on purpose
+      const roomy=/\\/7[789]-/.test(location.pathname); // 77 to 79 scroll on purpose
       if(!roomy&&getComputedStyle(feed).overflowY!=='visible'&&feed.scrollHeight>feed.clientHeight+1) out.push('it scrolls '+feed.scrollHeight+'/'+feed.clientHeight);
       for(const a of kitStore.sorted()){const it=feed.querySelector(`.orb[data-agent="${a.id}"]`).closest('.item'),last=[...a.msgs].reverse().find(m=>m.from==='agent')?.text||'Todavía no ha contestado';
         if(roomy) it.scrollIntoView({block:'center'});
@@ -428,7 +428,7 @@ async def g61(r, w, h):
 
 
 async def bigger(r, w, h):
-    """71-78: the chats that need you have the biggest figures, with any number of chats."""
+    """71-79: the chats that need you have the biggest figures, with any number of chats."""
     for q in (1, 6, 14, 30):
         await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900)
         size = await r.ev("[...document.querySelectorAll('.item')].map(e=>[/wait|block/.test(e.dataset.phase),e.querySelector('.orb').getBoundingClientRect().width])")
@@ -443,10 +443,19 @@ async def bigger(r, w, h):
             r.name = own
             r.check(len(mine) == len(base) and all(a[0] >= b[0] - 1 for a, b in zip(mine, base)), f'{q} chats: figures at least as big as in 67')
             r.check(all(a[1] for a in mine), f'{q} chats: whole rings on the screen')
-    if r.name[:2] == '78':
+    if r.name[:2] in ('78', '79'):
         await r.load()
         r.check(await r.ev("[...document.querySelectorAll('.item')].every(e=>!e.querySelector('.glyph').checkVisibility()&&e.getAttribute('aria-label').includes(e.querySelector('[data-f=state]').textContent))"), 'no signs of state, but the label says it')
         r.check(await r.ev("(n=>n.length===kitStore.state.agents.filter(a=>a.unread).length&&n.every(e=>e.checkVisibility()))([...document.querySelectorAll('.item .new:not([hidden])')])"), 'the new messages are still counted')
+    if r.name[:2] == '79':
+        cards = "[...document.querySelectorAll('.item')].map(e=>{const q=e.getBoundingClientRect(),o=e.querySelector('.orb').getBoundingClientRect(),t=e.style.getPropertyValue('--tint');return [q.top,q.bottom,q.left,q.right,o.top>=q.top-1&&o.bottom<=q.bottom+1&&o.left>=q.left-1&&o.right<=q.right+1,t,kitTint(e.querySelector('.orb').dataset.agent)]})"
+        for q in (1, 6, 14, 30):
+            await r.load(f'?agents={q}'); await r.p.wait_for_timeout(900)
+            await r.ev("import('./kit/orbs.js').then(m=>{window.kitTint=m.tint})")
+            c = await r.ev(cards)
+            r.check(all(x[4] for x in c), f'{q} chats: every figure inside its card')
+            r.check(all(x[5] and x[5] == x[6] for x in c), f'{q} chats: every card in the colour of its figure')
+            r.check(all(not (a[0] < b[1] - 1 and b[0] < a[1] - 1 and a[2] < b[3] - 1 and b[2] < a[3] - 1) for i, a in enumerate(c) for b in c[i + 1:]), f'{q} chats: no card over another')
     if r.name[:2] in ('77', '78'):
         look = "(()=>{const f=document.querySelector('.feed'),px=(e,s)=>parseFloat(getComputedStyle(e.querySelector(s)).fontSize);return {long:f.classList.contains('long'),high:document.querySelector('.spots').offsetHeight,items:[...document.querySelectorAll('.item')].map(e=>[e.querySelector('.orb').getBoundingClientRect().width,px(e,'.name'),px(e,'.reply')])}})()"
         for q in (1, 6, 14, 30):
@@ -921,7 +930,7 @@ async def main():
                 r.check(await page.locator('.item').count() == 14, 'works without WebGL')
                 if f[:2] >= '61':
                     await page.wait_for_timeout(1200)
-                    hidden = await r.ev("(()=>{const end=document.querySelector('.home>.add').getBoundingClientRect();return [...document.querySelectorAll('.item')].filter(i=>{if(/\\/7[78]-/.test(location.pathname))i.scrollIntoView({block:'center'});return [...i.querySelectorAll('.name,.reply')].some(e=>{const q=e.getBoundingClientRect();return q.height<10||q.top<0||q.bottom>innerHeight+1||q.bottom>end.top+1&&q.right>end.left&&q.left<end.right})}).length})()")
+                    hidden = await r.ev("(()=>{const end=document.querySelector('.home>.add').getBoundingClientRect();return [...document.querySelectorAll('.item')].filter(i=>{if(/\\/7[789]-/.test(location.pathname))i.scrollIntoView({block:'center'});return [...i.querySelectorAll('.name,.reply')].some(e=>{const q=e.getBoundingClientRect();return q.height<10||q.top<0||q.bottom>innerHeight+1||q.bottom>end.top+1&&q.right>end.left&&q.left<end.right})}).length})()")
                     r.check(hidden == 0, f'reduced motion still shows all 14 titles and replies: {hidden} hidden')
                 await page.locator('.item').first.click(); await page.wait_for_timeout(500)
                 r.check(bool(await r.chat_id()), 'a chat opens without WebGL')
